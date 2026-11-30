@@ -730,8 +730,8 @@
    "Comune di Palermo"
   ],
   "fonte": {
-   "it": "Particelle catastali: S.I.T.R. Regione Siciliana e Agenzia delle Entrate (2026); PRG 2004 e vincoli: Comune di Palermo, rielaborazione OpenDataSicilia; numeri civici: Comune di Palermo / ANNCSU (2026); zone OMI: Agenzia delle Entrate (2025-S2); immobili comunali: Comune di Palermo (2024). Licenza CC BY 4.0.",
-   "en": "Cadastral parcels: S.I.T.R. Sicilian Region and Revenue Agency (2026); 2004 PRG and constraints: Comune di Palermo, OpenDataSicilia reprocessing; house numbers: Comune di Palermo / ANNCSU (2026); OMI zones: Revenue Agency (2025-H2); municipal properties: Comune di Palermo (2024). Licence CC BY 4.0."
+   "it": "Particelle catastali: S.I.T.R. Regione Siciliana e Agenzia delle Entrate (2026); PRG 2004 e vincoli: Comune di Palermo, rielaborazione OpenDataSicilia; numeri civici: Comune di Palermo / ANNCSU (2026); zone OMI: Agenzia delle Entrate (2026-S1, CC BY 4.0); immobili comunali: Comune di Palermo (2024). Licenza CC BY 4.0.",
+   "en": "Cadastral parcels: S.I.T.R. Sicilian Region and Revenue Agency (2026); 2004 PRG and constraints: Comune di Palermo, OpenDataSicilia reprocessing; house numbers: Comune di Palermo / ANNCSU (2026); OMI zones: Revenue Agency (2026-H1, CC BY 4.0); municipal properties: Comune di Palermo (2024). Licence CC BY 4.0."
   },
   "link": {
    "it": [

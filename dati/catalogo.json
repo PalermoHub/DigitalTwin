@@ -269,7 +269,10 @@
     "minzoom": 12,
     "maxzoom": 18
    }
-  ]
+  ],
+  "fonte": "Agenzia delle Entrate — Osservatorio del Mercato Immobiliare, zone OMI",
+  "data": "2026-S1",
+  "licenza": "CC BY 4.0"
  },
  {
   "percorso": "civici-omi/immobili_comunali_2024.pmtiles",
