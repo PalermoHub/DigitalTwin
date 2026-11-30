@@ -48,7 +48,7 @@ def scarica(k, cache):
     corpo = urllib.parse.urlencode({"data": query(k)}).encode()
     for url in SERVER:
         try:
-            req = urllib.request.Request(url, corpo, {"User-Agent": "PalermoDigitalTwin/1.0 (gbvitrano@gmail.com)"})
+            req = urllib.request.Request(url, corpo, {"User-Agent": "DigitalTwinPalermo/1.0"})
             with urllib.request.urlopen(req, timeout=120) as r:
                 dati = json.load(r)
             if f:
