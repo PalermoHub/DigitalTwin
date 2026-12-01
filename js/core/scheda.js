@@ -18,6 +18,7 @@ import { raggioVicini, cerchioVisibile, EVENTO_RAGGIO } from './raggio-vicini.js
 import { inModoEmergenza, moduliAlClic } from './modo-emergenza.js';
 import { ICONE_RAIL } from './rail.js';
 import { paroleScheda } from './scheda-parole.js';
+import { creaGrafo3D } from '../flussi/grafo3d.js';
 
 const R = 4; // tolleranza in pixel attorno al clic
 
@@ -72,6 +73,9 @@ function creaMirino() {
 }
 
 function mostra(contenitore, lngLat, dati, chiusura, adattaVista, pref, tabIniziale = null) {
+  apriSezioneCorrente = () => {};
+  grafoScheda?.distruggi();
+  grafoScheda = null;
   const { contesto, sezioni, legale } = dati;
   let corrente = dati; // le sezioni RNDT arrivano dopo: `aggiungi` le fonde qui e ridisegna il corpo
   const titoloTesto = titoloScheda(sezioni);
@@ -149,6 +153,50 @@ function mostra(contenitore, lngLat, dati, chiusura, adattaVista, pref, tabInizi
     e.preventDefault();
   }, { passive: false });
   const corpo = el('div', 'scheda-corpo');
+  // Grafo 3D della scheda: una voce per card/sezione, cliccabile per aprire il tab.
+  const grafoBox = el('section', 'scheda-grafo');
+  const grafoTesta = el('div', 'scheda-grafo-testa');
+  grafoTesta.append(el('h3', null, tr('scheda.grafo.titolo')));
+  const grafoAzioni = el('div', 'scheda-grafo-azioni');
+  const grafoFinestra = el('button', 'scheda-grafo-toggle', tr('scheda.grafo.finestra'));
+  grafoFinestra.type = 'button';
+  grafoFinestra.title = tr('scheda.grafo.finestra.tip');
+  grafoFinestra.setAttribute('aria-label', tr('scheda.grafo.finestra.tip'));
+  grafoFinestra.addEventListener('click', apriGrafoInFinestra);
+  const grafoToggle = el('button', 'scheda-grafo-toggle', tr('scheda.grafo.mostra'));
+  grafoToggle.type = 'button';
+  grafoToggle.setAttribute('aria-expanded', 'false');
+  grafoAzioni.append(grafoFinestra, grafoToggle);
+  grafoTesta.append(grafoAzioni);
+  const grafoTela = el('div', 'scheda-grafo-tela');
+  const grafoCanvas = el('canvas', 'scheda-grafo-canvas');
+  grafoCanvas.tabIndex = 0;
+  grafoCanvas.setAttribute('aria-label', tr('scheda.grafo.aria'));
+  grafoTela.append(grafoCanvas);
+  const grafoNota = el('p', 'scheda-grafo-nota', tr('scheda.grafo.nota'));
+  grafoBox.append(grafoTesta, grafoTela, grafoNota);
+  let grafoVisibile = true; // sempre aperto quando la scheda si apre
+  let grafoScelto = null;
+  const mostraGrafo = visibile => {
+    grafoVisibile = visibile;
+    grafoTela.hidden = !visibile;
+    grafoNota.hidden = !visibile;
+    grafoToggle.textContent = tr(visibile ? 'scheda.grafo.nascondi' : 'scheda.grafo.mostra');
+    grafoToggle.setAttribute('aria-expanded', String(visibile));
+  };
+  mostraGrafo(grafoVisibile);
+  let grafoDisponibile = false;
+  nascondiGrafoCorrente = () => { grafoBox.hidden = true; };
+  ripristinaGrafoCorrente = () => {
+    if (!grafoBox.isConnected || !grafoDisponibile) return;
+    grafoBox.hidden = false;
+    mostraGrafo(true);
+    grafoScheda?.aggiorna({});
+  };
+  grafoToggle.addEventListener('click', () => {
+    mostraGrafo(!grafoVisibile);
+    if (grafoVisibile) grafoScheda?.aggiorna({});
+  });
   let attiva = tabIniziale ?? new URLSearchParams(location.search).get('tab'); // il tab chiesto da uno strato vince su quello ricordato
   const TITOLI_SUNTO = { mercato: () => tr('scheda.suntoMercato') }; // titolo sopra il riepilogo, dove serve
   let sunti = new Map(); // riepilogo in testa a certe schede: id -> celle { valore, chiave }
@@ -184,10 +232,62 @@ function mostra(contenitore, lngLat, dati, chiusura, adattaVista, pref, tabInizi
     }
     corpo.scrollTop = 0;
   };
+  const apriSezione = id => {
+    if (id === 'centro') { corpo.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    if (!id.startsWith('tab:')) return;
+    const tab = id.slice(4);
+    indice.querySelector(`[data-tab="${CSS.escape(tab)}"]`)?.click();
+    grafoScelto = id;
+    grafoScheda?.aggiorna({ selezione: id });
+    grafoPopup?.aggiorna({ selezione: id });
+    corpo.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  apriSezioneCorrente = apriSezione;
+
+  const aggiornaGrafo = visibili => {
+    const centro = titoloTesto === tr('scheda.titoloGenerico') ? tr('scheda.tab.luogo') : titoloTesto;
+    const nodi = [{ id: 'centro', etichetta: tl(centro), categoria: 'centro', colore: '#e8edf5', valore: 1 }];
+    const archi = [];
+    const categorie = new Set(['centro']);
+    const perTab = new Map();
+    for (const s of visibili.sezioni) {
+      const tab = tabDi(+s.peso, s.chiave);
+      perTab.set(tab, (perTab.get(tab) ?? 0) + 1);
+    }
+    for (const [tab, n] of perTab) {
+      const nome = SCHEDE.find(([id]) => id === tab)?.[1] ?? tab;
+      categorie.add(tab);
+      nodi.push({
+        id: `tab:${tab}`, etichetta: `${nome}${n > 1 ? ` · ${n}` : ''}`,
+        categoria: tab, colore: COLORE_TAB[tab] ?? '#9aa3ad', valore: n,
+      });
+      archi.push({ da: 'centro', a: `tab:${tab}`, peso: n });
+    }
+    if (grafoScelto && !nodi.some(n => n.id === grafoScelto)) grafoScelto = null;
+    popupDati = { nodi, archi, accese: categorie };
+    if (grafoInFinestra) {
+      if (grafoPopup) grafoPopup.aggiorna(popupDati);
+      return;
+    }
+    if (!grafoScheda) {
+      grafoScheda = creaGrafo3D(grafoCanvas, {
+        nodi, archi, accese: categorie, selezione: grafoScelto,
+        movimento: !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+        onScelta: apriSezione,
+      });
+    } else {
+      grafoScheda.aggiorna({ nodi, archi, accese: categorie, selezione: grafoScelto });
+    }
+    if (grafoPopup) grafoPopup.aggiorna(popupDati);
+  };
+
   const aggiorna = () => {
     const visibili = applicaPreferenze(corrente, pref.leggi());
     corpo.replaceChildren(...visibili.sezioni.map(disegnaSezione));
     if (!visibili.sezioni.length) corpo.append(el('p', 'scheda-vuota', tr('scheda.tuttoNascosto')));
+    grafoDisponibile = visibili.sezioni.length >= 2;
+    grafoBox.hidden = grafoInFinestra || !grafoDisponibile;
+    if (grafoInFinestra || grafoDisponibile) aggiornaGrafo(visibili);
     // ogni pulsante di approfondimento resta legato al tab della sua sezione: compare solo lì
     const visti = new Set(); // lo stesso indirizzo (es. più zone OMI) compare una volta sola per tab
     const links = [...corpo.querySelectorAll('.scheda-link')].filter(l => {
@@ -301,6 +401,7 @@ function mostra(contenitore, lngLat, dati, chiusura, adattaVista, pref, tabInizi
   const testo = testoContesto(contesto);
   if (testo) testata.append(el('p', 'scheda-contesto', testo));
   testata.append(pannelloPref, tabs);
+  testata.append(grafoBox);
 
   aggiorna();
   // annuncio breve per i lettori di schermo: la scheda intera non è una regione live
@@ -390,6 +491,80 @@ const DISCLAIMER_STAMPA = tr('scheda.disclaimer');
 
 let richiestaLuogo = 0;
 let ascoltoStrati = null;
+let grafoScheda = null; // motore del grafo 3D della scheda aperta
+if (typeof window !== 'undefined') window.dtSchedaGrafo = () => grafoScheda?.scelte() ?? [];
+const COLORE_TAB = {
+  luogo: '#d6283c', walkably: '#16a085', strumenti: '#7a52c7', mercato: '#b8478f',
+  popolazione: '#2f6fd6', terreno: '#8a6d4a', servizi: '#e08600', pnrr: '#0e8a9e',
+  opere: '#b5651d', piano: '#178a63', 'pronto-soccorso': '#c46f00', rndt: '#6b7280',
+};
+let grafoPopup = null; // grafo nella finestra staccata
+let grafoInFinestra = false;
+let nascondiGrafoCorrente = () => {};
+let ripristinaGrafoCorrente = () => {};
+let popupEl = null;
+let popupCanvas = null;
+let popupDati = { nodi: [], archi: [], accese: new Set() };
+let apriSezioneCorrente = () => {};
+
+// Finestra staccata: si sposta trascinando la testata e si chiude solo dal suo pulsante.
+function creaPopupGrafo() {
+  if (popupEl) return popupEl;
+  popupEl = el('div', 'scheda-grafo-popup');
+  popupEl.hidden = true;
+  popupEl.setAttribute('role', 'dialog');
+  popupEl.setAttribute('aria-label', tr('scheda.grafo.titolo'));
+  const testa = el('div', 'scheda-grafo-popup-testa');
+  testa.append(el('strong', null, tr('scheda.grafo.titolo')));
+  const chiudi = el('button', 'scheda-grafo-popup-chiudi', '×');
+  chiudi.type = 'button';
+  chiudi.title = tr('scheda.grafo.chiudi');
+  chiudi.setAttribute('aria-label', tr('scheda.grafo.chiudi'));
+  testa.append(chiudi);
+  const tela = el('div', 'scheda-grafo-popup-tela');
+  popupCanvas = el('canvas', 'scheda-grafo-canvas');
+  popupCanvas.tabIndex = 0;
+  popupCanvas.setAttribute('aria-label', tr('scheda.grafo.aria'));
+  tela.append(popupCanvas);
+  popupEl.append(testa, tela);
+  document.body.append(popupEl);
+  chiudi.addEventListener('click', () => {
+    popupEl.hidden = true;
+    grafoPopup?.distruggi();
+    grafoPopup = null;
+    grafoInFinestra = false;
+    ripristinaGrafoCorrente();
+  });
+  let presa = null;
+  testa.addEventListener('pointerdown', e => {
+    if (e.target.closest('button')) return;
+    const r = popupEl.getBoundingClientRect();
+    presa = { x: e.clientX, y: e.clientY, left: r.left, top: r.top };
+    testa.setPointerCapture?.(e.pointerId);
+  });
+  testa.addEventListener('pointermove', e => {
+    if (!presa) return;
+    const left = Math.max(4, Math.min(window.innerWidth - popupEl.offsetWidth - 4, presa.left + e.clientX - presa.x));
+    const top = Math.max(4, Math.min(window.innerHeight - popupEl.offsetHeight - 4, presa.top + e.clientY - presa.y));
+    popupEl.style.left = `${left}px`;
+    popupEl.style.top = `${top}px`;
+  });
+  testa.addEventListener('pointerup', () => { presa = null; });
+  testa.addEventListener('pointercancel', () => { presa = null; });
+  return popupEl;
+}
+
+function apriGrafoInFinestra() {
+  const popup = creaPopupGrafo();
+  popup.hidden = false;
+  grafoInFinestra = true;
+  nascondiGrafoCorrente();
+  if (!grafoPopup) {
+    grafoPopup = creaGrafo3D(popupCanvas, { ...popupDati, onScelta: id => apriSezioneCorrente(id) });
+  } else {
+    grafoPopup.aggiorna(popupDati);
+  }
+}
 
 export function collegaScheda(map, moduli, contenitore, opzioni = {}) {
   const rndt = opzioni.rndt;
@@ -577,7 +752,7 @@ export function collegaScheda(map, moduli, contenitore, opzioni = {}) {
       adattaVistaMappa(map, centro, raggioCerchio, centro ? ancora : null);
       if (centro) ancora = null;
     };
-    const chiudiScheda = () => { spegniStratiDaScheda(); aggiornaUrl(null); document.dispatchEvent(new CustomEvent('scheda:chiusa')); mirino?.remove(); mirino = null; contenitore.hidden = true; contenitore.classList.remove('scheda-piena'); cancellaEvidenza(map); nascondiCerchio(map); adattaVista(); };
+    const chiudiScheda = () => { apriSezioneCorrente = () => {}; nascondiGrafoCorrente = () => {}; ripristinaGrafoCorrente = () => {}; grafoScheda?.distruggi(); grafoScheda = null; spegniStratiDaScheda(); aggiornaUrl(null); document.dispatchEvent(new CustomEvent('scheda:chiusa')); mirino?.remove(); mirino = null; contenitore.hidden = true; contenitore.classList.remove('scheda-piena'); cancellaEvidenza(map); nascondiCerchio(map); adattaVista(); };
     const dati = unisci(voci);
     if (!dati.sezioni.length) { // clic su un punto vuoto
       chiudiScheda();

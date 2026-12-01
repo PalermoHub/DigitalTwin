@@ -100,13 +100,21 @@ export function proietta(p, camera, larghezza, altezza) {
   const z2 = p.y * sp + z1 * cp;
   const distanza = camera.distanza ?? 3.1;
   const f = distanza / Math.max(0.25, distanza + z2);
-  const scala = Math.min(larghezza, altezza) * 0.34 * (camera.zoom ?? 1);
+  const scala = Math.min(larghezza, altezza) * 0.40 * (camera.zoom ?? 1);
   return {
     x: larghezza / 2 + x1 * f * scala,
     y: altezza / 2 + y1 * f * scala,
     z: z2,
     f,
   };
+}
+
+/** Restituisce l'id del nodo la cui etichetta contiene il punto, o null. */
+export function colpisce(etichette, x, y) {
+  for (const e of etichette) {
+    if (x >= e.x && x <= e.x + e.w && y >= e.y && y <= e.y + e.h) return e.id;
+  }
+  return null;
 }
 
 /** Colore del collegamento: quello della fonte; il tratteggio è l'affidabilità. */
@@ -118,11 +126,14 @@ const TRATTEGGIO = { certa: [], probabile: [7, 3], stima: [2, 3], zona: [11, 4],
  */
 export function creaGrafo3D(canvas, opzioni) {
   const contesto = canvas.getContext('2d');
+  const FONT = opzioni.font ?? null;
   const stato = {
     nodi: opzioni.nodi ?? [],
     archi: opzioni.archi ?? [],
     accese: opzioni.accese ?? new Set(['fonti', 'temi', 'centro']),
     selezione: opzioni.selezione ?? null,
+    hover: null,
+    etichette: [],
     movimento: opzioni.movimento ?? true,
     onScelta: opzioni.onScelta ?? (() => {}),
     camera: { yaw: -0.45, pitch: 0.24, zoom: 1, distanza: 3.1 },
@@ -232,23 +243,26 @@ export function creaGrafo3D(canvas, opzioni) {
     }
 
     // etichette: prima il centro, poi le altre; se due si sovrappongono vince la prima
-    contesto.font = '600 12px Montserrat, system-ui, sans-serif';
+    const fontPx = Math.max(9, Math.min(12, Math.round(Math.min(w, h) / 28)));
+    contesto.font = FONT ?? `600 ${fontPx}px Montserrat, system-ui, sans-serif`;
     contesto.textBaseline = 'middle';
     const centro = stato.schermo.find((s) => s.id === 'e');
     const ordine = centro ? [centro, ...stato.schermo.filter((s) => s.id !== 'e')] : stato.schermo;
     const occupati = [];
+    stato.etichette = [];
     const sovrapposto = (r) => occupati.some((o) => !(r.x + r.w < o.x || r.x > o.x + o.w || r.y + r.h < o.y || r.y > o.y + o.h));
     for (const { nodo, p, raggio } of ordine) {
       if (!nodo?.etichetta) continue;
       const spento = scelto && !connessi.has(nodo.id);
       contesto.globalAlpha = spento ? 0.18 : 1;
-      const aDestra = p.x >= w / 2;
+      const aDestra = p.x < w / 2;
       contesto.textAlign = aDestra ? 'left' : 'right';
       const larghezza = contesto.measureText(nodo.etichetta).width;
       const x = p.x + (aDestra ? raggio + 6 : -raggio - 6);
       const r = { x: aDestra ? x : x - larghezza, y: p.y - 8, w: larghezza, h: 16 };
       if (sovrapposto(r)) continue;
       occupati.push(r);
+      stato.etichette.push({ id: nodo.id, x: r.x, y: r.y, w: r.w, h: r.h });
       contesto.lineWidth = 3;
       contesto.strokeStyle = '#0b0f16';
       contesto.strokeText(nodo.etichetta, x, p.y + 1);
@@ -256,6 +270,23 @@ export function creaGrafo3D(canvas, opzioni) {
       contesto.fillText(nodo.etichetta, x, p.y + 1);
     }
     contesto.globalAlpha = 1;
+
+    // nome del nodo sotto il puntatore: compare anche se l'etichetta fissa è stata nascosta
+    if (stato.hover) {
+      const s = stato.schermo.find((x) => x.id === stato.hover);
+      if (s?.nodo?.etichetta) {
+        const testo = s.nodo.etichetta;
+        const larghezza = contesto.measureText(testo).width;
+        const x = Math.min(w - larghezza - 6, Math.max(6, s.p.x + s.raggio + 6));
+        const y = Math.max(14, Math.min(h - 8, s.p.y - 14));
+        contesto.fillStyle = 'rgba(11, 15, 22, .94)';
+        contesto.fillRect(x - 4, y - 9, larghezza + 8, 18);
+        contesto.fillStyle = '#eef3fa';
+        contesto.textAlign = 'left';
+        contesto.fillText(testo, x, y);
+        stato.etichette.push({ id: s.id, x: x - 4, y: y - 9, w: larghezza + 8, h: 18 });
+      }
+    }
 
     if (stato.movimento && !stato.trascinando) {
       stato.camera.yaw += 0.0022;
@@ -270,6 +301,8 @@ export function creaGrafo3D(canvas, opzioni) {
   }
 
   function trovaNodo(x, y) {
+    const daEtichetta = colpisce(stato.etichette, x, y);
+    if (daEtichetta) return daEtichetta;
     let migliore = null;
     for (const s of stato.schermo) {
       const d = Math.hypot(s.p.x - x, s.p.y - y);
@@ -289,7 +322,12 @@ export function creaGrafo3D(canvas, opzioni) {
     const rect = canvas.getBoundingClientRect();
     const x = e.clientX - rect.left; const y = e.clientY - rect.top;
     if (!stato.trascinando) {
-      canvas.style.cursor = trovaNodo(x, y) ? 'pointer' : 'grab';
+      const id = trovaNodo(x, y);
+      canvas.style.cursor = id ? 'pointer' : 'grab';
+      if (id !== stato.hover) {
+        stato.hover = id;
+        if (!stato.raf) disegna();
+      }
       return;
     }
     const dx = e.clientX - stato.ultimo.x; const dy = e.clientY - stato.ultimo.y;
@@ -308,6 +346,10 @@ export function creaGrafo3D(canvas, opzioni) {
       const id = trovaNodo(x, y);
       if (id) stato.onScelta(id);
     }
+  };
+  const suPointerLeave = () => {
+    if (stato.hover) { stato.hover = null; if (!stato.raf) disegna(); }
+    if (!stato.trascinando) canvas.style.cursor = 'grab';
   };
   const suWheel = (e) => {
     e.preventDefault();
@@ -330,6 +372,7 @@ export function creaGrafo3D(canvas, opzioni) {
   canvas.addEventListener('pointermove', suPointerMove);
   canvas.addEventListener('pointerup', suPointerUp);
   canvas.addEventListener('pointercancel', suPointerUp);
+  canvas.addEventListener('pointerleave', suPointerLeave);
   canvas.addEventListener('wheel', suWheel, { passive: false });
   canvas.addEventListener('keydown', suTastiera);
   const osservatore = new ResizeObserver(() => { if (!stato.raf) disegna(); });
@@ -357,6 +400,7 @@ export function creaGrafo3D(canvas, opzioni) {
       canvas.removeEventListener('pointermove', suPointerMove);
       canvas.removeEventListener('pointerup', suPointerUp);
       canvas.removeEventListener('pointercancel', suPointerUp);
+      canvas.removeEventListener('pointerleave', suPointerLeave);
       canvas.removeEventListener('wheel', suWheel);
       canvas.removeEventListener('keydown', suTastiera);
     },

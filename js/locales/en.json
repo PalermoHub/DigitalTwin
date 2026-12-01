@@ -3991,5 +3991,13 @@
   "lbl.righe": "rows",
   "lbl.con_valore": "with value",
   "lbl.Che cosa sappiamo di questo edificio": "What we know about this building",
-  "lbl.apre una nuova pagina": "opens a new page"
+  "lbl.apre una nuova pagina": "opens a new page",
+  "scheda.grafo.titolo": "Data graph",
+  "scheda.grafo.nota": "Click a node to open its tab and card.",
+  "scheda.grafo.aria": "Three-dimensional graph of the sheet information. Drag to rotate, click a node to open its tab.",
+  "scheda.grafo.mostra": "Show",
+  "scheda.grafo.nascondi": "Hide",
+  "scheda.grafo.finestra": "Window",
+  "scheda.grafo.finestra.tip": "Open the graph in a movable window",
+  "scheda.grafo.chiudi": "Close"
 }

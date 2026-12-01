@@ -2837,3 +2837,44 @@ html.solo-scheda #scheda .scheda-x, html.solo-scheda #scheda .scheda-espandi,
 html.solo-scheda #scheda .scheda-personalizza, html.solo-scheda #scheda .scheda-link-primario,
 html.solo-scheda #scheda .scheda-maniglia { display: none !important; }
 html.solo-scheda #scheda .scheda-corpo { overflow-y: auto; }
+
+/* Grafo 3D dentro la scheda del luogo: una card per nodo, clic per aprire il tab */
+.scheda-grafo { margin: 0 0 10px; border: 1px solid var(--border); border-radius: var(--r-sm); background: radial-gradient(circle at 50% 45%, #1b2433 0%, #0b0f16 75%); color: #eef3fa; overflow: hidden; }
+.scheda-grafo[hidden] { display: none; }
+.scheda-grafo-testa { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 10px; background: rgba(255, 255, 255, .05); }
+.scheda-grafo-testa h3 { margin: 0; font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .05em; color: #aab4c3; }
+.scheda-grafo-toggle { font: inherit; font-size: var(--fs-xs); font-weight: 600; color: #eef3fa; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .18); border-radius: 999px; padding: 2px 9px; cursor: pointer; }
+.scheda-grafo-toggle:hover, .scheda-grafo-toggle:focus-visible { background: rgba(255, 255, 255, .16); }
+.scheda-grafo-tela { height: 320px; }
+.scheda-grafo-canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.scheda-grafo-canvas:active { cursor: grabbing; }
+.scheda-grafo-canvas:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.scheda-grafo-nota { margin: 0; padding: 0 10px 8px; color: #aab4c3; font-size: 10px; }
+@media (max-width: 720px) { .scheda-grafo-tela { height: 220px; } }
+
+/* Il grafo 3D sta nella testata fissa della scheda, subito dopo i tab */
+.scheda-grafo { margin: 6px 0 0; border: 1px solid var(--border); border-radius: var(--r-sm); background: radial-gradient(circle at 50% 45%, #1b2433 0%, #0b0f16 75%); color: #eef3fa; overflow: hidden; }
+.scheda-grafo[hidden] { display: none; }
+.scheda-grafo-testa { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 9px; background: rgba(255, 255, 255, .05); }
+.scheda-grafo-testa h3 { margin: 0; font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .05em; color: #aab4c3; }
+.scheda-grafo-azioni { display: flex; gap: 4px; flex: none; }
+.scheda-grafo-toggle { font: inherit; font-size: var(--fs-2xs); font-weight: 600; color: #eef3fa; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .18); border-radius: 999px; padding: 2px 8px; cursor: pointer; }
+.scheda-grafo-toggle:hover, .scheda-grafo-toggle:focus-visible { background: rgba(255, 255, 255, .16); }
+.scheda-grafo-tela { height: clamp(120px, 17vh, 160px); }
+.scheda-grafo-canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.scheda-grafo-canvas:active { cursor: grabbing; }
+.scheda-grafo-canvas:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.scheda-grafo-nota { margin: 0; padding: 0 9px 4px; color: #aab4c3; font-size: 9px; }
+
+/* Finestra staccata: si sposta trascinando la testata, si chiude solo dal pulsante */
+.scheda-grafo-popup { position: fixed; z-index: 1400; left: 24px; top: 92px; width: min(600px, calc(100vw - 24px)); background: var(--surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 14px 44px rgb(0 0 0 / .38); overflow: hidden; }
+.scheda-grafo-popup[hidden] { display: none; }
+.scheda-grafo-popup-testa { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; background: var(--surface); border-bottom: 1px solid var(--border); cursor: move; user-select: none; touch-action: none; }
+.scheda-grafo-popup-testa strong { font-size: var(--fs-sm); }
+.scheda-grafo-popup-chiudi { display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--text-muted); font: inherit; font-size: 20px; line-height: 1; cursor: pointer; }
+.scheda-grafo-popup-chiudi:hover, .scheda-grafo-popup-chiudi:focus-visible { background: var(--surface-hover); color: var(--text); }
+.scheda-grafo-popup-tela { height: min(440px, 60vh); background: radial-gradient(circle at 50% 45%, #1b2433 0%, #0b0f16 75%); }
+@media (max-width: 620px) {
+  .scheda-grafo-popup { left: 8px; top: 8px; width: calc(100vw - 16px); }
+  .scheda-grafo-popup-tela { height: min(320px, 52vh); }
+}

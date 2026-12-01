@@ -1,8 +1,8 @@
 {
  "data": "2026-12-01",
  "cosa": [
-  "Grafo",
   "Edifici",
+  "Parte dal grafo 3D e porta al fascicolo dalla mappa",
   "Aggiunge la mappa dei flussi per edificio",
   "Toglie la sezione «Collegamenti» dalla scheda e sistema la legenda"
  ]

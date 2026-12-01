@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { posizioniIniziali, disponi3D, proietta } from '../../js/flussi/grafo3d.js';
+import { posizioniIniziali, disponi3D, proietta, colpisce } from '../../js/flussi/grafo3d.js';
 
 test('posizioniIniziali: un punto per nodo, tutti dentro la sfera e vicini alla loro categoria', () => {
   const nodi = [
@@ -67,4 +67,17 @@ test('proietta: ruotando, un punto sull\'asse x si sposta', () => {
   const dritto = proietta(p, { yaw: 0, pitch: 0, zoom: 1, distanza: 3 }, 1000, 600);
   const ruotato = proietta(p, { yaw: Math.PI / 2, pitch: 0, zoom: 1, distanza: 3 }, 1000, 600);
   assert.ok(Math.abs(dritto.x - ruotato.x) > 10);
+});
+
+test('colpisce: l\'etichetta è cliccabile come il punto', () => {
+  const etichette = [
+    { id: 'a', x: 10, y: 20, w: 80, h: 16 },
+    { id: 'b', x: 100, y: 20, w: 40, h: 16 },
+  ];
+  assert.equal(colpisce(etichette, 11, 21), 'a');
+  assert.equal(colpisce(etichette, 50, 28), 'a');
+  assert.equal(colpisce(etichette, 89, 35), 'a');
+  assert.equal(colpisce(etichette, 101, 21), 'b');
+  assert.equal(colpisce(etichette, 141, 21), null);
+  assert.equal(colpisce(etichette, 50, 10), null);
 });

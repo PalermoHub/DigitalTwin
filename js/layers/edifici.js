@@ -48,14 +48,12 @@ export default {
       const f = primo(trovati, 'edifici-hit');
       if (!f) return [];
       const p = f.properties;
-      const fid = f.id ?? p.bld_id ?? p.fid; // l'id del tile è il fid (tippecanoe --use-attribute-for-id=bld_id)
       return [{
         chiave: 'edificio',
         peso: 30,
         strato: 'edificato',
         titolo: 'Edificio',
         icona: 'edificio',
-        link: fid != null ? { url: `mappa-edificio.html?fid=${fid}`, testo: 'Che cosa sappiamo di questo edificio', icona: 'edificio', etichetta: 'apre una nuova pagina', primario: true } : undefined,
         gruppi: [{ righe: [
           ...righe([['Altezza', p.altezza != null ? `${Number(p.altezza).toFixed(1)} m` : null]]),
           rigaUso(p.occupancy), // UNK è debole: monumenti, scuole e seggi lo migliorano nella stessa scheda

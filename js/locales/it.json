@@ -3991,5 +3991,13 @@
   "lbl.righe": "righe",
   "lbl.con_valore": "con_valore",
   "lbl.Che cosa sappiamo di questo edificio": "Che cosa sappiamo di questo edificio",
-  "lbl.apre una nuova pagina": "apre una nuova pagina"
+  "lbl.apre una nuova pagina": "apre una nuova pagina",
+  "scheda.grafo.titolo": "Grafo dei dati",
+  "scheda.grafo.nota": "Clicca un nodo per aprire il tab e la sua card.",
+  "scheda.grafo.aria": "Grafo tridimensionale delle informazioni della scheda. Trascina per ruotare, clic su un nodo per aprire il tab.",
+  "scheda.grafo.mostra": "Mostra",
+  "scheda.grafo.nascondi": "Nascondi",
+  "scheda.grafo.finestra": "Finestra",
+  "scheda.grafo.finestra.tip": "Apri il grafo in una finestra che puoi spostare",
+  "scheda.grafo.chiudi": "Chiudi"
 }
