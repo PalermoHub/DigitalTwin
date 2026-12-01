@@ -191,8 +191,10 @@ function evidenziaEdificio(map, geoms) {
 }
 
 // { gruppo, nota } da aggiungere alla voce della particella, oppure null se il percorso Urbanistica non è attivo o la mappa non basta
-export function analisiParticella(map, foglio, particella, { zoneOmi = [] } = {}) {
-  if (!map || !urbanisticaAttiva()) return null;
+export function analisiParticella(map, foglio, particella, { zoneOmi = [], forzata = false } = {}) {
+  // `forzata`: il grafo della scheda chiede la scheda completa della particella anche con gli strati
+  // dell'urbanistica spenti (i livelli di interrogazione catasto-hit e prg-*-hit sono sempre disegnati)
+  if (!map || (!forzata && !urbanisticaAttiva())) return null;
   const pezzi = pezziParticella(map, foglio, particella);
   if (!pezzi.length) return null;
   const { geom, pezziUniti } = geometriaParticella(pezzi);

@@ -1,9 +1,9 @@
 {
  "data": "2026-12-01",
  "cosa": [
-  "Edifici",
+  "Scheda particella catastale",
+  "Porta il grafo 3D nella scheda e lo apre in una finestra staccata",
   "Parte dal grafo 3D e porta al fascicolo dalla mappa",
-  "Aggiunge la mappa dei flussi per edificio",
-  "Toglie la sezione «Collegamenti» dalla scheda e sistema la legenda"
+  "Aggiunge la mappa dei flussi per edificio"
  ]
 }

@@ -19,6 +19,7 @@ import { inModoEmergenza, moduliAlClic } from './modo-emergenza.js';
 import { ICONE_RAIL } from './rail.js';
 import { paroleScheda } from './scheda-parole.js';
 import { creaGrafo3D } from '../flussi/grafo3d.js';
+import { analisiParticella } from '../layers/scheda-particella-analisi.js';
 
 const R = 4; // tolleranza in pixel attorno al clic
 
@@ -72,7 +73,7 @@ function creaMirino() {
   return e;
 }
 
-function mostra(contenitore, lngLat, dati, chiusura, adattaVista, pref, tabIniziale = null) {
+function mostra(contenitore, lngLat, dati, chiusura, adattaVista, pref, tabIniziale = null, map = null) {
   apriSezioneCorrente = () => {};
   grafoScheda?.distruggi();
   grafoScheda = null;
@@ -240,28 +241,29 @@ function mostra(contenitore, lngLat, dati, chiusura, adattaVista, pref, tabInizi
     grafoScheda?.aggiorna({ selezione: null });
     grafoPopup?.aggiorna({ selezione: null });
   };
-  const apriSchedaCatasto = sezione => {
-    // Una finestra sua: nel corpo della scheda il grafo e il piede lasciano poco spazio,
-    // quindi la scheda completa della particella si legge in un dialogo alto, con il suo scorrimento.
-    const dialogo = el('dialog', 'scheda-catasto-dialog');
-    dialogo.setAttribute('aria-label', tr('scheda.grafo.catastoCompleta'));
-    const testa = el('div', 'scheda-catasto-dialog-testa');
-    testa.append(el('h2', null, tr('scheda.grafo.catastoCompleta')));
-    const chiudi = el('button', 'scheda-x');
-    chiudi.type = 'button';
-    chiudi.title = tr('scheda.chiudiEsc');
-    chiudi.setAttribute('aria-label', tr('scheda.chiudi'));
-    chiudi.innerHTML = ICONA_X;
-    testa.append(chiudi);
-    const corpoDialogo = el('div', 'scheda-catasto-dialog-corpo');
-    corpoDialogo.append(disegnaSezione(sezione)); // stessi contenuti della scheda della mappa: analisi, sagoma, link
-    dialogo.append(testa, corpoDialogo);
-    document.body.append(dialogo);
-    const smonta = () => { document.removeEventListener('scheda:chiusa', smonta); dialogo.close(); dialogo.remove(); };
-    chiudi.addEventListener('click', () => dialogo.close());
-    dialogo.addEventListener('close', () => { document.removeEventListener('scheda:chiusa', smonta); dialogo.remove(); ripristinaGrafo(); });
-    document.addEventListener('scheda:chiusa', smonta, { once: true }); // la scheda del luogo chiusa: si chiude anche il dialogo
-    dialogo.showModal();
+  // La scheda completa della particella si mostra dentro la scheda del luogo, nel tab Strumenti urbanistici.
+  // Se la scheda è nata con gli strati dell'urbanistica spenti l'analisi non c'è: la si calcola qui
+  // (i livelli di interrogazione catasto-hit e prg-*-hit sono sempre disegnati), così il nodo mostra
+  // sempre la stessa scheda che si vede con lo strato Catasto acceso.
+  const completaSezione = sezione => {
+    if (sezione.gruppi.some(g => g.titolo === 'Analisi della particella')) return sezione;
+    const righe = sezione.gruppi.flatMap(g => g.righe);
+    const valore = nome => righe.find(r => r.etichetta === nome)?.valore;
+    const foglio = valore('Foglio');
+    const particella = valore('Particella');
+    const analisi = map && foglio != null && particella != null
+      ? analisiParticella(map, foglio, particella, { forzata: true }) : null;
+    if (!analisi) return sezione;
+    return {
+      ...sezione,
+      gruppi: [
+        ...sezione.gruppi,
+        ...(analisi.gruppo ? [analisi.gruppo] : []),
+        ...(analisi.extra?.particella ?? []),
+      ],
+      nota: [sezione.nota, analisi.nota].filter(Boolean).join(' ') || undefined,
+      ...(analisi.dinamico ? { dinamico: analisi.dinamico, dinamicoEsteso: true } : {}),
+    };
   };
   const apriSezione = id => {
     if (!id) return;
@@ -282,7 +284,26 @@ function mostra(contenitore, lngLat, dati, chiusura, adattaVista, pref, tabInizi
     if (sezione) {
       const chiave = sezione.slice(2).join(':');
       const modello = sezioniVisibili.find(s => String(s.chiave) === chiave);
-      if (modello) { apriSchedaCatasto(modello); return; }
+      if (modello) {
+        const completa = completaSezione(modello);
+        if (completa !== modello) {
+          // il modello della scheda si aggiorna: il tab resta coerente anche ai ridisegni successivi
+          corrente = { ...corrente, sezioni: corrente.sezioni.map(s => (String(s.chiave) === chiave ? completa : s)) };
+          aggiorna();
+        }
+        // niente popup: la scheda completa sta nel tab, con i dettagli accesi e il grafo che lascia il posto
+        corpo.querySelector('.scheda-dettagli[aria-checked="false"]')?.click();
+        indice.querySelector(`[data-tab="${CSS.escape(tab)}"]`)?.click();
+        mostraGrafo(false);
+        const scelta = [...corpo.querySelectorAll('.scheda-sez')]
+          .find(sz => sz.dataset.chiave === chiave && sz.dataset.tab === tab);
+        if (scelta) {
+          scelta.open = true;
+          const cima = scelta.getBoundingClientRect().top - corpo.getBoundingClientRect().top + corpo.scrollTop - 8;
+          corpo.scrollTo({ top: Math.max(0, cima), behavior: 'smooth' });
+        }
+        return;
+      }
     }
     corpo.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -849,7 +870,7 @@ export function collegaScheda(map, moduli, contenitore, opzioni = {}) {
     // ogni Marker ascolta i clic della mappa (per il suo popup, che qui non c'è) leggendo `originalEvent.target`:
     // con i clic generati dal codice (frecce, link condiviso) andrebbe in errore
     map.off('click', mirino._onMapClick);
-    const scheda = mostra(contenitore, lngLat, dati, chiudiScheda, adattaVista, pref, tabIniziale);
+    const scheda = mostra(contenitore, lngLat, dati, chiudiScheda, adattaVista, pref, tabIniziale, map);
     if (vistaPrima?.sopra != null) rimettiBarra(contenitore, vistaPrima.sopra);
     if (risposte) {
       const punto = contenitore.dataset.punto;
