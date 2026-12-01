@@ -10,6 +10,7 @@ geometrica: nessun database, solo file JSON statici letti dal browser.
 | `meta.json` | Metadati: numero di edifici, blocchi, soglie (`tau`, `max_civico_m`), copertura, fonti e licenze, data di generazione. |
 | `edifici/<fid % blocchi>.json` | Record per edificio (chiave = `fid`): particelle (`pa`), civici (`cv`), zona PRG (`zto`), centro storico (`ns`), vincoli (`va`), zona OMI (`omi`), sezione di censimento (`sz`). Oggi **nessuna pagina li legge**: servono al fascicolo dell'edificio (piano B2), non ancora realizzato. |
 | `tabella_edifici.json` | Tabella «Edifici e collegamenti»: `colonne` + `righe` (una riga per edificio, 111.844 righe), con un punto interno per edificio. Scaricata solo su richiesta dalla Tabella dei dati. |
+| `flussi/` | Fascicolo-flusso per la pagina `mappa-edificio.html`: temi, affidabilità, motivi e fonti per ogni edificio. Formato e rigenerazione in `flussi/README.md`. |
 
 ## Rigenerazione
 

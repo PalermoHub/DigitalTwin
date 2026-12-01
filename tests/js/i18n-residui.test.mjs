@@ -13,6 +13,7 @@ export const ECCEZIONI = [
   'js/core/palette.js', // copia identica dell'originale (vedi il test «palette.js è la copia identica…»)
   'js/consenso.js', // script classico con la propria tabella IT/EN
   'js/core/gerarchia.js', 'js/core/zone.js', // nomi propri di circoscrizioni, quartieri e UPL (dati)
+  'js/flussi/', // pagina sperimentale mappa-edificio.html, per ora solo in italiano: i testi passano ai dizionari quando entra nel menu del sito
 ];
 
 const ACCENTATE = /[àèéìòùÀÈÉÌÒÙ]/;

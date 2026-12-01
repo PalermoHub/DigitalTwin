@@ -1,0 +1,157 @@
+/* Pagina «Che cosa sappiamo di un edificio»: diagramma dei flussi e scheda.
+   Usa i token di css/app.css (tema chiaro e scuro), quindi non definisce colori propri
+   tranne quelli delle fonti e dei temi, che sono il linguaggio del diagramma. */
+
+html.pagina-flussi { height: auto; overflow: auto; }
+body.pagina-flussi {
+  height: auto;
+  min-height: 100dvh;
+  grid-template-rows: auto auto auto;
+  overflow: visible;
+}
+body.pagina-flussi #corpo {
+  overflow: visible;
+  contain: none;
+  display: block;
+  padding: 18px 20px 40px;
+}
+body.pagina-flussi #app-footer { position: static; }
+
+.flussi { max-width: 1500px; margin: 0 auto; }
+
+.flussi-introduzione { max-width: 90ch; }
+.flussi-introduzione h1 { margin: 0 0 6px; font-size: clamp(22px, 2.6vw, 30px); line-height: 1.15; }
+.flussi-introduzione p { margin: 0 0 16px; color: var(--text-muted); }
+
+.flussi-barra {
+  position: relative; z-index: 3;
+  display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px;
+  padding: 12px; margin-bottom: 12px;
+  background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px;
+}
+.flussi-campo { display: flex; flex-direction: column; gap: 3px; min-width: 120px; }
+.flussi-campo label { font-size: var(--fs-xs); font-weight: 600; color: var(--text-muted); }
+.flussi-campo-largo { flex: 1 1 230px; }
+.flussi-campo input, .flussi-campo select {
+  font: inherit; color: var(--text); background: var(--surface);
+  border: 1px solid var(--border-ui); border-radius: 6px; padding: 6px 8px; min-height: 34px;
+}
+.flussi-campo input:focus-visible, .flussi-campo select:focus-visible, .flussi-pulsante:focus-visible {
+  outline: 2px solid var(--focus); outline-offset: 2px;
+}
+.flussi-oppure { align-self: center; color: var(--text-muted); font-size: var(--fs-xs); }
+.flussi-pulsante {
+  font: inherit; font-size: var(--fs-sm); font-weight: 600; color: var(--text); background: var(--surface);
+  border: 1px solid var(--border-ui); border-radius: 6px; padding: 7px 12px; min-height: 34px; cursor: pointer;
+}
+.flussi-pulsante:hover { background: var(--surface-hover); }
+.flussi-pulsante[aria-pressed="true"] { border-color: var(--accent-strong); box-shadow: inset 0 0 0 1px var(--accent-strong); }
+
+.flussi-risultati { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+.flussi-risultati button {
+  font: inherit; font-size: var(--fs-sm); text-align: left; color: var(--link);
+  background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 4px 10px; cursor: pointer;
+}
+.flussi-risultati button:hover { background: var(--surface-hover); }
+.flussi-risultati .flussi-vuoto { color: var(--text-muted); font-size: var(--fs-sm); }
+
+.flussi-corpo { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 16px; align-items: start; }
+@media (max-width: 980px) { .flussi-corpo { grid-template-columns: minmax(0, 1fr); } }
+
+.flussi-scena {
+  min-width: 0; min-height: 420px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  padding: 12px;
+}
+.flussi-messaggio { max-width: 80ch; padding: 8px 4px 16px; }
+.flussi-messaggio h2 { margin: 0 0 8px; font-size: 20px; }
+.flussi-messaggio p { margin: 0 0 10px; color: var(--text-muted); }
+.flussi-messaggio code { background: var(--surface-alt); padding: 1px 5px; border-radius: 4px; }
+.flussi-esempi { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 12px 0 0; }
+.flussi-esempi button {
+  font: inherit; font-size: var(--fs-sm); color: var(--link); background: var(--surface-alt);
+  border: 1px solid var(--border); border-radius: 999px; padding: 5px 11px; cursor: pointer;
+}
+.flussi-esempi button:hover { background: var(--surface-hover); }
+
+.flussi-tela { overflow: auto; max-width: 100%; }
+.flussi-tela svg { display: block; max-width: none; }
+.flussi-tela text { fill: var(--text); font-size: 12px; paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }
+.flussi-tela text.flussi-conteggio { fill: var(--text-muted); font-size: 11px; }
+.flussi-tela g.nodo { cursor: pointer; }
+.flussi-tela g.nodo:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
+.flussi-tela g.nodo[aria-pressed="true"] rect.flussi-rect { stroke: var(--accent-strong); stroke-width: 2.5; }
+
+.flussi-nota { margin: 10px 2px 0; color: var(--text-muted); font-size: var(--fs-xs); max-width: 90ch; }
+
+.flussi-legenda {
+  display: flex; flex-wrap: wrap; gap: 18px 26px; align-items: flex-start;
+  padding: 10px 12px; margin-bottom: 12px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px; font-size: var(--fs-xs);
+}
+.flussi-legenda h2 { margin: 0 0 6px; font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .05em; color: var(--text-muted); }
+.flussi-legenda ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.flussi-legenda li { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.flussi-campione { width: 22px; height: 0; border-top: 4px solid; border-radius: 2px; flex: none; }
+.flussi-pallino { width: 11px; height: 11px; border-radius: 2px; flex: none; }
+
+.flussi-scheda {
+  min-width: 0; align-self: start;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  padding: 16px;
+}
+.flussi-scheda h2 { margin: 0 0 2px; font-size: 20px; line-height: 1.2; overflow-wrap: anywhere; }
+.flussi-scheda h3 { margin: 18px 0 6px; font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .05em; color: var(--text-muted); }
+.flussi-scheda p { margin: 0 0 8px; }
+.flussi-scheda ul { margin: 4px 0 10px; padding-left: 18px; }
+.flussi-scheda li { margin-bottom: 5px; }
+.flussi-sottotitolo { color: var(--text-muted); font-size: var(--fs-sm); margin: 0 0 10px; }
+.flussi-chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 12px; }
+.flussi-chip { font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 999px; background: var(--surface-alt); border: 1px solid var(--border); color: var(--text-muted); }
+.flussi-badge { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; white-space: nowrap; }
+.flussi-badge.certa { background: #dcfce7; color: #166534; }
+.flussi-badge.probabile { background: #fef9c3; color: #854d0e; }
+.flussi-badge.stima { background: #dbeafe; color: #1e40af; }
+.flussi-badge.zona { background: #ede9fe; color: #5b21b6; }
+.flussi-badge.assente { background: var(--surface-alt); color: var(--text-muted); }
+:root[data-tema="scuro"] .flussi-badge.certa { background: #14532d; color: #bbf7d0; }
+:root[data-tema="scuro"] .flussi-badge.probabile { background: #713f12; color: #fef08a; }
+:root[data-tema="scuro"] .flussi-badge.stima { background: #1e3a8a; color: #bfdbfe; }
+:root[data-tema="scuro"] .flussi-badge.zona { background: #4c1d95; color: #ddd6fe; }
+
+.flussi-riga { border-top: 1px solid var(--border); padding: 9px 0; }
+.flussi-riga:first-of-type { border-top: 0; }
+.flussi-riga-testa { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }
+.flussi-riga-testa strong { overflow-wrap: anywhere; }
+.flussi-riga-testa .flussi-fonte { flex: 1 1 100%; color: var(--text-muted); font-size: 11px; margin-left: 0; overflow-wrap: anywhere; }
+.flussi-riga dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px 10px; margin: 5px 0 0; font-size: var(--fs-sm); }
+.flussi-riga dt { color: var(--text-muted); }
+.flussi-riga dd { margin: 0; overflow-wrap: anywhere; }
+.flussi-motivo { color: var(--text-muted); font-size: var(--fs-sm); margin: 4px 0 0; }
+.flussi-condivisa { color: var(--accent-strong); font-size: var(--fs-xs); margin: 4px 0 0; }
+.flussi-azioni { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; }
+.flussi-azioni a, .flussi-azioni button {
+  font: inherit; font-size: var(--fs-sm); font-weight: 600; text-decoration: none; color: var(--text);
+  background: var(--surface-alt); border: 1px solid var(--border-ui); border-radius: 6px; padding: 6px 10px; cursor: pointer;
+}
+.flussi-azioni a:hover, .flussi-azioni button:hover { background: var(--surface-hover); }
+.flussi-fonti { font-size: var(--fs-xs); color: var(--text-muted); }
+.flussi-fonti li { margin-bottom: 3px; }
+.flussi-fonti a { color: var(--link); }
+
+.flussi-elenco { overflow: auto; }
+.flussi-elenco table { border-collapse: collapse; width: 100%; font-size: var(--fs-sm); }
+.flussi-elenco th, .flussi-elenco td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; vertical-align: top; }
+.flussi-elenco th { background: var(--surface-alt); position: sticky; top: 0; }
+.flussi-elenco td:nth-child(3) { overflow-wrap: anywhere; }
+
+.flussi-errore { color: var(--pericolo); }
+.flussi-attesa { color: var(--text-muted); }
+
+@media (max-width: 620px) {
+  body.pagina-flussi #corpo { padding: 12px 10px 28px; }
+  .flussi-barra { gap: 6px; }
+  .flussi-campo, .flussi-campo-largo { flex: 1 1 100%; }
+  .flussi-oppure { display: none; }
+  .flussi-scheda { padding: 12px; }
+}

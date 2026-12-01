@@ -1,0 +1,298 @@
+{
+ "generato": "2026-12-01",
+ "edifici": 111844,
+ "blocchi": 128,
+ "metodo": "flussi-edificio-v1",
+ "fonti": {
+  "ctc": {
+   "nome": "Comune di Palermo — unità volumetriche CTC",
+   "data": "2006",
+   "licenza": "CC BY 4.0",
+   "url": "https://geocatalog.comune.palermo.it/"
+  },
+  "dasim": {
+   "nome": "Stima degli abitanti per edificio (modello dasimetrico)",
+   "data": "2021",
+   "licenza": "CC BY 4.0",
+   "url": "https://github.com/coseerobe/palermo_popolazione"
+  },
+  "istat": {
+   "nome": "ISTAT — Censimento permanente della popolazione e delle abitazioni 2021",
+   "data": "2021",
+   "licenza": "CC BY 4.0",
+   "url": "https://www.istat.it/notizia/basi-territoriali-e-variabili-censuarie/"
+  },
+  "sit": {
+   "nome": "S.I.T.R. Regione Siciliana e Agenzia delle Entrate — particelle catastali",
+   "data": "2026-09",
+   "licenza": "CC BY 4.0",
+   "url": "https://www.sitr.regione.sicilia.it/"
+  },
+  "prg": {
+   "nome": "Comune di Palermo — Variante generale al PRG 2004",
+   "data": "2004",
+   "licenza": "CC BY 4.0",
+   "url": "https://www.comune.palermo.it/"
+  },
+  "omi": {
+   "nome": "Agenzia delle Entrate — Osservatorio del Mercato Immobiliare, zone e quotazioni",
+   "data": "2026-S1",
+   "licenza": "CC BY 4.0",
+   "url": "https://www.agenziaentrate.gov.it/portale/web/guest/schede/fabbricatiterreni/omi"
+  },
+  "civici": {
+   "nome": "Comune di Palermo — numeri civici (ANNCSU)",
+   "data": "2026-02",
+   "licenza": "CC BY 4.0",
+   "url": "https://www.anncsu.gov.it/it/consultazione-dellarchivio/open-data/"
+  },
+  "comune": {
+   "nome": "Comune di Palermo — monumenti, scuole, seggi, uffici",
+   "data": "2017-2026",
+   "licenza": "CC BY 4.0",
+   "url": "https://www.comune.palermo.it/"
+  },
+  "mef": {
+   "nome": "Ministero dell'economia e delle finanze — Censimento degli immobili pubblici",
+   "data": "2023",
+   "licenza": "CC BY 4.0",
+   "url": "https://www.mef.gov.it/"
+  },
+  "peba": {
+   "nome": "Comune di Palermo — Piano di eliminazione delle barriere architettoniche (PEBA)",
+   "data": "2024",
+   "licenza": "CC BY 4.0",
+   "url": "https://www.comune.palermo.it/"
+  },
+  "walkably": {
+   "nome": "Walkably (Raian Pollock) — punteggi di camminabilità, su dati © OpenStreetMap",
+   "data": "2026.10-m5",
+   "licenza": "ODbL 1.0",
+   "url": "https://walkably.org"
+  },
+  "nessuna": {
+   "nome": "Nessuna fonte",
+   "data": "",
+   "licenza": "",
+   "url": ""
+  }
+ },
+ "temi": {
+  "edificio": "Forma e uso",
+  "identita": "Identità e nome",
+  "funzioni": "Che cosa ospita",
+  "abitanti": "Abitanti",
+  "proprieta": "Proprietà pubblica",
+  "accessibilita": "Accessibilità",
+  "urbanistica": "Urbanistica e catasto",
+  "mercato": "Mercato immobiliare",
+  "ambiente": "Ambiente e mobilità",
+  "nonnoto": "Che cosa non sappiamo"
+ },
+ "affidabilita": {
+  "certa": "Il dato è dell'edificio",
+  "probabile": "Attribuzione probabile",
+  "stima": "Stima",
+  "zona": "Dato della zona, non dell'edificio",
+  "assente": "Nessuna fonte lo dice"
+ },
+ "motivi": {
+  "stima": "modello dasimetrico, non un conteggio",
+  "zona_sezione": "il conteggio è della sezione di censimento, non dell'edificio",
+  "zona_omi": "la quotazione è della zona, non dell'edificio",
+  "zona_cella": "classe della cella di circa 95 m in cui cade l'edificio",
+  "mef": "immobile dichiarato al MEF: la posizione va verificata caso per caso",
+  "vicino": "il punto della fonte è vicino all'edificio, non dentro",
+  "corpo": "la fonte indica questo edificio come corpo del bene",
+  "pa": "l'edificio tocca la particella per il {pct}%",
+  "zto": "la zona copre il {pct}% dell'edificio",
+  "netto": "copre il {pct}% dell'edificio",
+  "vincolo": "copre il {pct}% dell'edificio",
+  "civico": "il civico dista {m} m dall'edificio",
+  "insieme": "il dato riguarda un insieme di {n} edifici",
+  "abbinamento": "abbinamento «{valore}» della fonte"
+ },
+ "ordine_temi": [
+  "edificio",
+  "identita",
+  "funzioni",
+  "abitanti",
+  "proprieta",
+  "accessibilita",
+  "urbanistica",
+  "mercato",
+  "ambiente",
+  "nonnoto"
+ ],
+ "ordine_fonti": [
+  "ctc",
+  "dasim",
+  "istat",
+  "sit",
+  "prg",
+  "omi",
+  "civici",
+  "comune",
+  "mef",
+  "peba",
+  "walkably",
+  "nessuna"
+ ],
+ "ordine_affidabilita": [
+  "certa",
+  "probabile",
+  "stima",
+  "zona",
+  "assente"
+ ],
+ "usi": {
+  "RES": "Residenziale",
+  "RES1": "Residenziale monofamiliare",
+  "RES2": "Residenziale plurifamiliare",
+  "COM": "Commerciale e pubblico",
+  "MIX": "Uso misto",
+  "IND": "Industriale",
+  "AGR": "Agricolo",
+  "ASS": "Luoghi di riunione",
+  "GOV": "Pubblica amministrazione",
+  "EDU": "Istruzione",
+  "UNK": "Sconosciuto",
+  "OCO": "Altro uso"
+ },
+ "zone_prg": {
+  "A1": "Manufatti storici e relative pertinenze e fondi di rilevante pregio storico ed ambientale",
+  "A2": "Tessuti urbani storici",
+  "B": "",
+  "B0a": "Aree urbane che ripropongono e proseguono l'impianto urbanistico delle zone A2 facenti parte del centro urbano di Palermo",
+  "B0b": "Aree urbane che ripropongono e proseguono l'impianto urbanistico delle zone A2 facenti parte delle borgate",
+  "B1": "Aree urbane caratterizzate da edilizia residenziale a bassa densità con tipologia a casa unifamiliare",
+  "B2": "Aree urbane caratterizzate da edilizia residenziale con densità  pari o inferiore a 4mc/mq.",
+  "B3": "Aree urbane caratterizzate da edilizia residenziale con densità  superiore a 4mc/mq.",
+  "B4A": "Parte di territorio urbanizzate sulla base di piani di edilizia economica e popolare o sovvenzionata realizzate fino agli anni 50.",
+  "B4b": "Parte di territorio urbanizzate sulla base di piani di edilizia economica e popolare o sovvenzionata realizzate dopo gli anni 50.",
+  "B5": "Parti di territoiro agricolo che hanno subito massiccia edificazione",
+  "C": "",
+  "CM": "Centri Municipalità",
+  "Ca": "Aree di nuova edificazione",
+  "Cb": "Aree di nuova edificazione che discendono dal declassamento delle B1",
+  "D1": "Aree di insediamenti produttivi esistenti",
+  "D2": "Nuove aree per Insediamenti Produttivi da assoggettare a P.I.P. o a P.E.",
+  "E": "",
+  "E1": "Parti di territorio prevalentemente pianeggianti caratterizzate da colture agricole",
+  "E2": "Parti di territorio prevalentemente collinari caratterizzati da vegetazione di tipo spontaneo",
+  "F1": "Istituti di istruzione secondaria superiore",
+  "F1-S2": "",
+  "F10": "Caserme e aree militari",
+  "F11": "Università",
+  "F11F24": "Istituto Universiatario Zootecnico",
+  "F12": "Attrezzature museali, culturali ed espos.",
+  "F12F15": "",
+  "F12F15F16": "",
+  "F13": "Impianti tecnologici",
+  "F14": "Attrezzature assistenziali",
+  "F15": "Uffici e sedi direzionali sovracomunali",
+  "F16": "Aree ferroviarie o portuali",
+  "F17": "Aeroporto",
+  "F18": "Discariche R.S.U. e speciali",
+  "F19": "Luna park",
+  "F1F2": "",
+  "F1F3F15": "",
+  "F1S2": "",
+  "F2": "Ospedali, luoghi di cura presidi sanitari e medicina di base",
+  "F2-F15": "",
+  "F23": "Laboratorio di astrofisica spaziale",
+  "F2F12": "",
+  "F3": "Attrezzature sportive",
+  "F4": "Parchi urbani e territoriali",
+  "F4F10F11": "",
+  "F5": "Mercati generali",
+  "F7": "Servizi giudiziari e penitenziari",
+  "F8": "Cimiteri",
+  "F9": "Fiera espositiva",
+  "Fascia_costiera": "Fascia Costiera",
+  "IC1": "Chiese e Centri Religiosi",
+  "IC11": "Centri di formazione",
+  "IC12": "Mercatini rionali",
+  "IC13": "Attrezzature per l'igiene ambientale",
+  "IC14": "Canile municipale",
+  "IC1F14": "",
+  "IC1IC11F14": "",
+  "IC1IC4": "",
+  "IC1IC5": "",
+  "IC2": "Edifici per il tempo libero",
+  "IC2IC3IC4": "",
+  "IC2IC4IC10": "",
+  "IC2IC4IC5IC6IC10": "",
+  "IC2IC4IC9": "",
+  "IC2IC5IC6": "",
+  "IC3": "Edifici per la pubblica amministrazione",
+  "IC3IC10": "",
+  "IC3IC5": "",
+  "IC3IC7": "",
+  "IC4": "Centri culturali",
+  "IC4IC6IC10": "",
+  "IC4IC8": "",
+  "IC4IC9": "",
+  "IC5": "Centri sociali e sanitari,  presidi sanitari e medicina di base",
+  "IC5IC6": "",
+  "IC6": "Consultori",
+  "IC7": "Uffici PP.TT. Carabinieri…",
+  "IC8": "Teatri",
+  "IC9": "Case di riposo",
+  "IDC": "Impianto Distributore Carburanti – (IDC)",
+  "Parcheggi": "Parcheggi",
+  "S1": "Asilo Nido",
+  "S1S2": "",
+  "S2": "Scuole dell'obbligo",
+  "Sede_stradale": "Sede stradale",
+  "V": "",
+  "V1": "Campi gioco bimbi",
+  "V1V2": "",
+  "V1V3": "",
+  "V2": "Campi sportivi",
+  "V2V3": "",
+  "V2V4": "",
+  "V2V5": "",
+  "V3": "Spazi pubblici a verde",
+  "V3+VS": "",
+  "V3IC2IC4": "",
+  "V4": "Aree attrezzate a parco",
+  "V4IC2": "",
+  "V5": "Impianti sportivi",
+  "VS": "Verde Storico"
+ },
+ "non_noto": [
+  [
+   "appartamenti",
+   "Appartamenti, piani e interni",
+   "Le fonti censite non hanno le unità immobiliari: le piante esistono solo per l'edificio dei Crociferi."
+  ],
+  [
+   "abitanti",
+   "Chi abita e quante persone davvero",
+   "Solo la stima per edificio e il conteggio ISTAT della sezione; nomi e famiglie sono dati personali e non si cercano."
+  ],
+  [
+   "proprietari",
+   "Proprietari privati",
+   "Dalla particella c'è il link alla visura SISTER, non l'elenco dei proprietari."
+  ],
+  [
+   "attivita",
+   "Attività private, negozi, studi",
+   "Nessun elenco ufficiale nelle fonti dell'app; OpenStreetMap ne copre una parte, non ancora importata qui."
+  ],
+  [
+   "anno",
+   "Anno di costruzione e stato di conservazione",
+   "Non disponibili per singolo edificio nelle fonti censite."
+  ],
+  [
+   "ape",
+   "Classe energetica, impianti, consumi",
+   "Non disponibili nelle fonti censite."
+  ]
+ ],
+ "nota": "I collegamenti sono informativi e senza valore legale. Vuoto non è no: una voce assente significa che nessuna fonte consultata lo dice, non che la cosa non esista.",
+ "licenza": "CC BY 4.0, con le eccezioni delle fonti (OpenStreetMap e Walkably: ODbL 1.0)"
+}
