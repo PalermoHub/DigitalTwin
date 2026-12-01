@@ -32,6 +32,7 @@ const adsb = t('tabella.fonte.adsb');
 const ais = t('tabella.fonte.ais');
 const ingv = t('tabella.fonte.ingv');
 const pendolarismo = t('tabella.fonte.pendolarismo');
+const grafo = t('tabella.fonte.grafo');
 
 export const SORGENTI = [
   { id: 'terremoti', nome: t('tabella.layer.terremoti'), strati: ['terremoti-hit'], visibili: ['terremoti-punti'], chiave: p => p.id, colonne: ['ora', 'luogo', 'mag', 'tipoMag', 'prof', 'fascia', 'autore'], fonte: ingv, approssimata: false, esporta: true, colore: '#e03131' },
@@ -86,6 +87,8 @@ export const SORGENTI = [
   { id: 'piano-triennale', nome: t('tabella.layer.piano'), strati: ['piano-triennale-hit-punti', 'piano-triennale-hit-linee', 'piano-triennale-hit-poli'], visibili: ['piano-triennale-punti', 'piano-triennale-linee', 'piano-triennale-poli'], chiave: p => p.cod ?? null, collegamenti: { cup: cup => `https://www.opencup.gov.it/portale/progetto/-/cup/${encodeURIComponent(cup)}` }, colonne: ['cod', 'titolo', 'settore_nome', 'annualita', 'importo', 'cup', 'circoscrizione', 'quartiere', 'tipo'], fonte: piano, approssimata: false, esporta: true, colore: '#c2255c' },
   // pendolarismo da/verso Palermo: Palermo (vive e lavora qui) più un punto per comune collegato, con entrata, uscita e saldo
   { id: 'pendolarismo', nome: t('tabella.layer.pendolarismo'), strati: ['pendolarismo-hit'], intera: 'pendolarismo/pendolarismo.geojson', filtro: p => p.tipo !== 'arco', visibili: ['pendolarismo-archi', 'pendolarismo-nodi', 'pendolarismo-palermo'], chiave: p => p.codice ?? null, colonne: ['nome', 'codice', 'entrata', 'uscita', 'saldo'], fonte: pendolarismo, approssimata: false, esporta: true, colore: '#ff4400' },
+  // edifici e collegamenti: un punto interno per edificio (111.844 righe) dal grafo spaziale, tutta la tabella e scaricata solo su richiesta
+  { id: 'edifici', nome: t('tabella.layer.edificiCollegamenti'), strati: ['edifici-hit'], visibili: ['edifici-2d', 'edifici-3d'], intera: 'grafo/tabella_edifici.json', aRichiesta: true, tutteLeRighe: true, chiave: p => p.fid, approssimata: false, puntoInterno: true, fonte: grafo, esporta: true, colore: '#e8590c' },
   { id: 'popolazione', nome: t('tabella.layer.popolazione'), strati: ['pop-hit'], visibili: ['pop-fill'], chiave: p => p.SEZ21_ID, colonne: ['SEZ21_ID', 'Circoscrizione', 'Quartiere', 'UPL', 'POP21', 'Pop_2022', 'FAM21', 'ABI21', 'EDI21', 'Area'], fonte: istat, approssimata: true, esporta: true, colore: '#1c7ed6' },
 ];
 

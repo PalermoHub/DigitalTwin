@@ -2146,6 +2146,16 @@
   "licenza": "CC BY 4.0"
  },
  {
+  "percorso": "grafo/meta.json",
+  "tema": "grafo",
+  "formato": "json",
+  "byte": 1182,
+  "sha256": "37090aa94499feb7bebff0eb7bc6f6c1dfba0026ca819288d708471912922dba",
+  "fonte": "Elaborazione DigitalTwin Palermo: grafo spaziale degli edifici (111.844) e dei collegamenti calcolati per sovrapposizione geometrica con numeri civici, zonizzazione e vincoli del PRG 2004, zone OMI, particelle catastali e sezioni di censimento 2021; metodo grafo-spaziale v1, soglia di collegamento τ=0,3, distanza massima dal civico 10 m, 128 blocchi; da citare: Agenzia delle Entrate — Osservatorio del Mercato Immobiliare, zone OMI",
+  "data": "2026-12-01",
+  "licenza": "CC BY 4.0"
+ },
+ {
   "tipo": "tileset",
   "id": "prg-zto",
   "percorso": "tileset/prg-zto",

@@ -22,9 +22,33 @@ Parole chiave: layer in tabella, quali layer, elenco layer tabella, layer aggiun
 
 Domande tipiche: Il mio layer ha una tabella? Quali layer ci sono?
 
-La tabella conosce questi layer: Colonnine di ricarica, Distributori di carburante, Scuole e asili, Uffici comunali, Fermate del trasporto pubblico, Catasto: particelle, Incidenti stradali, Circoscrizioni, Quartieri, UPL, Distretti idrici AMAP, Sezioni di censimento, Monumenti, Alberi monumentali, Fontanelle pubbliche, Sezioni elettorali (sedi), Immobili comunali, Incidenti per km sulle strade, Le 20 strade più pericolose, Hotspot degli incidenti, Linee bus, Linee tram, Incendi, Numeri civici, Zone OMI 2026, PRG 2004 (zonizzazione, centro storico PPE, vincoli areali, vincoli lineari), Isole di calore, Immobili dichiarati al MEF, PEBA, PNRR, Opere pubbliche, Pendolarismo da e verso Palermo 2021 e Popolazione per sezione. Ci sono inoltre i **temi del PAI** (registrati all'avvio) e i **layer aggiunti da te** (file, WFS, ArcGIS, RNDT): per questi la fonte è «Layer aggiunto da te: fonte e licenza sono quelle del file o del servizio di origine».
+La tabella conosce questi layer: Colonnine di ricarica, Distributori di carburante, Scuole e asili, Uffici comunali, Fermate del trasporto pubblico, Catasto: particelle, Incidenti stradali, Circoscrizioni, Quartieri, UPL, Distretti idrici AMAP, Sezioni di censimento, Monumenti, Alberi monumentali, Fontanelle pubbliche, Sezioni elettorali (sedi), Immobili comunali, Incidenti per km sulle strade, Le 20 strade più pericolose, Hotspot degli incidenti, Linee bus, Linee tram, Incendi, Numeri civici, Zone OMI 2026, PRG 2004 (zonizzazione, centro storico PPE, vincoli areali, vincoli lineari), Isole di calore, Immobili dichiarati al MEF, PEBA, PNRR, Opere pubbliche, Pendolarismo da e verso Palermo 2021, Popolazione per sezione ed **Edifici e collegamenti** (111.844 righe, tutto il comune). Ci sono inoltre i **temi del PAI** (registrati all'avvio) e i **layer aggiunti da te** (file, WFS, ArcGIS, RNDT): per questi la fonte è «Layer aggiunto da te: fonte e licenza sono quelle del file o del servizio di origine».
 
 Per ogni layer la tabella parte con le **colonne principali** (per esempio per il catasto foglio e particella); gli altri campi sono nel menu «Colonne».
+
+---
+
+## La tabella «Edifici e collegamenti»
+
+Parole chiave: edifici e collegamenti, grafo, 111.844 righe, condizioni, riepilogo, colora in mappa, scala di colori, legenda.
+
+Domande tipiche: Quanti edifici ci sono a Palermo? Qual è l'altezza media per zona PRG? Come coloro gli edifici del risultato sulla mappa?
+
+La scheda «Edifici e collegamenti» è un caso a sé: una riga per edificio (111.844 in tutto il comune, un **punto interno** per ciascuno, non l'impronta), letta dal file `dati/grafo/tabella_edifici.json`, scaricato **solo su richiesta** quando apri la scheda. A differenza degli altri layer **non chiede** di restringere la vista oltre le 20.000 righe (le carica tutte), ma in pagina mostra le prime **2.000** («Mostrate le prime 2000 righe»). Le colonne principali sono `fid`, via e civici, circoscrizione/quartiere/UPL, altezza, area, particelle, zona PRG, vincoli, zona OMI e sezione di censimento; le altre stanno nel menu «Colonne».
+
+- **Condizioni** (menu «Condizioni»): righe «colonna · operatore · valore», tutte insieme (E). Gli operatori sono uguale, diverso, contiene, voce (un valore in un elenco), maggiore, minore, vuoto, non vuoto.
+- **Riepilogo** (menu «Riepiloga»): raggruppa le righe per una colonna («Raggruppa per»), può «contare ogni voce» degli elenchi (civici, particelle, zone PRG, centro storico, vincoli) e calcolare somma, media, minimo o massimo su una colonna. Un clic su un gruppo torna alle righe che lo compongono.
+- **«Colora in mappa»** (solo questa scheda, spento in partenza): colora i volumi 3D degli edifici del risultato. Con «Colore: unico» tutti gli edifici del risultato prendono lo stesso colore; con «Colore: per [colonna]» la scala (viridis, al massimo 5 classi) colora per altezza, area o conteggi (civici, particelle, vincoli). La **legenda** in basso a sinistra mostra le classi (colore, intervallo, conteggio) e «senza valore» (celle vuote, in grigio); «Togli colori» ripristina. Finché il colore è attivo **gli altri colori dei volumi sono sospesi** (per esempio quelli di monumenti o scuole): tornano quando spegni «Colora in mappa», chiudi la tabella o cambi scheda.
+
+Sette domande d'esempio (verificate con gli stessi risultati sui dati):
+
+1. Edifici senza altezza (condizione `altezza` vuoto) → **1.796**.
+2. Edifici oltre 20 m con un vincolo (`altezza` maggiore di 20 e `n_vincoli` maggiore di 0) → **7.693**.
+3. Altezza media per zona PRG (riepilogo per `zona_prg`, media di `altezza`) → **95 zone** (es. A2: 21.074 righe, 20.981 con valore, media 11,38 m).
+4. I 10 edifici più alti con i civici (ordina `altezza` discendente) → dal fid 59160 (71,1 m) in giù.
+5. Edifici sulla particella 58/114 (condizione `particelle` voce) → **204**.
+6. Particelle con più di un edificio (riepilogo per `particelle`, conta ogni voce, gruppi con `particelle` non vuoto e `righe` maggiore di 1) → **31.562** su 71.409.
+7. Edifici senza civico per quartiere (`n_civici` uguale a 0, riepilogo per `quartiere`) → **26 quartieri** (Partanna Mondello 11.715, Villagrazia-Falsomiele 7.899, …).
 
 ---
 

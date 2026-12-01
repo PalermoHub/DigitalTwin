@@ -25,28 +25,57 @@ export function attiva(map, sorgente) {
   return sorgente.visibili.some(id => map.getLayer(id) && map.getLayoutProperty(id, 'visibility') !== 'none');
 }
 
-// Sorgenti con `intera` (file GeoJSON in dati/): la tabella le elenca per intero, non solo ciò che è in vista.
+// Sorgenti con `intera` (file in dati/): la tabella le elenca per intero, non solo ciò che è in vista.
 // Il file si legge una volta; finché non è pronto la tabella è vuota e `caricaIntera` dice quando ridisegnare.
-const intere = new Map(); // id sorgente -> feature[] | Promise
+const intere = new Map(); // id sorgente -> { righe, colonne, carica } | Promise
 export const haIntera = sorgente => Boolean(sorgente.intera);
+
+const pronta = g => g != null && Array.isArray(g.righe);
+
+// Una Feature Point [lon, lat] per riga, con una proprietà per nome di colonna: il formato a colonne della tabella degli edifici.
+export function featureDaColonne({ colonne = [], righe = [] }) {
+  const li = colonne.indexOf('lon');
+  const la = colonne.indexOf('lat');
+  return righe.map(r => {
+    const properties = {};
+    colonne.forEach((c, i) => { properties[c] = r[i]; });
+    return { type: 'Feature', properties, geometry: { type: 'Point', coordinates: [r[li], r[la]] } };
+  });
+}
+
+let contatoreCariche = 0; // cresce a ogni file intero letto: `firmaVista` lo usa al posto delle chiavi
+
+function preparaIntera(sorgente, dati) {
+  const colonne = Array.isArray(dati.colonne) ? dati.colonne.map(campo => ({ campo, visibile: true, esporta: true })) : null;
+  let feature;
+  if (Array.isArray(dati.righe)) feature = featureDaColonne(dati);
+  else if (Array.isArray(dati.features)) feature = dati.features;
+  else throw new Error(`Il file ${sorgente.intera} non contiene né «features» né «righe»`); // i18n-ok: la tabella mostra tabella.erroreCaricamento
+  const righe = normalizza(sorgente.filtro ? feature.filter(f => sorgente.filtro(f.properties ?? {})) : feature, sorgente);
+  contatoreCariche += 1;
+  return { righe, colonne, carica: contatoreCariche };
+}
 
 export function caricaIntera(sorgente, leggi) {
   const gia = intere.get(sorgente.id);
-  if (Array.isArray(gia)) return Promise.resolve(false);
+  if (pronta(gia)) return Promise.resolve(false);
   if (gia) return gia.then(() => false);
   const promessa = Promise.resolve().then(() => leggi(sorgente.intera)).then(
-    dati => { intere.set(sorgente.id, dati.features ?? []); return true; },
+    dati => { intere.set(sorgente.id, preparaIntera(sorgente, dati)); return true; },
     () => { intere.delete(sorgente.id); return false; }, // errore di rete: la prossima lettura riprova
-  );
+  ).catch(err => { intere.delete(sorgente.id); throw err; }); // file malformato: promessa rifiutata
   intere.set(sorgente.id, promessa);
   return promessa;
 }
 
+export const interaPronta = sorgente => pronta(intere.get(sorgente.id));
+export const caricaInteraN = sorgente => { const g = intere.get(sorgente.id); return pronta(g) ? g.carica : 0; };
+export const colonneIntere = sorgente => { const g = intere.get(sorgente.id); return pronta(g) ? g.colonne : null; };
+
 export function leggiVista(map, sorgente) {
   if (sorgente.intera) {
-    const tutte = intere.get(sorgente.id);
-    const feature = Array.isArray(tutte) ? tutte : [];
-    return normalizza(sorgente.filtro ? feature.filter(f => sorgente.filtro(f.properties ?? {})) : feature, sorgente);
+    const g = intere.get(sorgente.id);
+    return pronta(g) ? g.righe : [];
   }
   let feature = [];
   try { feature = map.queryRenderedFeatures({ layers: sorgente.strati.filter(id => map.getLayer(id)) }); } catch { feature = []; }

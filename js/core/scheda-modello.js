@@ -83,9 +83,25 @@ export function unisci(voci) {
 
 // Sezioni che arrivano dopo l'apertura della scheda (es. RNDT, dopo le risposte dei servizi): prendono il posto di quelle
 // con la stessa famiglia di chiave (il segnaposto incluso). `nuovi` è il risultato di `unisci()` sulle voci arrivate.
+// Con `prefisso = null` non si toglie nulla per famiglia: si sostituiscono solo le sezioni con la stessa `chiave`.
 export function sezioniConRitardo(dati, nuovi, prefisso = 'rndt:') {
-  const rimaste = dati.sezioni.filter(s => !String(s.chiave).startsWith(prefisso));
+  const rimaste = prefisso == null
+    ? dati.sezioni.filter(s => !nuovi.sezioni.some(n => n.chiave === s.chiave))
+    : dati.sezioni.filter(s => !String(s.chiave).startsWith(prefisso));
   return { ...dati, sezioni: [...rimaste, ...nuovi.sezioni].sort((a, b) => a.peso - b.peso), legale: dati.legale || nuovi.legale };
+}
+
+// Guardia contro le risposte arrivate fuori tempo: `nuovo()` si chiama a ogni clic e restituisce una funzione che vale
+// `true` finché non c'è un clic successivo. Il cambio del raggio dei vicini rilancia il clic sullo stesso punto, e il
+// controllo `contenitore.dataset.punto` non lo distingue: così le promesse del clic precedente non scrivono nella scheda nuova.
+export function creaGuardiaClic() {
+  let generazione = 0;
+  return {
+    nuovo() {
+      const mia = ++generazione;
+      return () => generazione === mia;
+    },
+  };
 }
 
 export function testoContesto({ circoscrizione, quartiere, upl } = {}) {

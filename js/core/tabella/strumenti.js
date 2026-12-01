@@ -9,7 +9,7 @@ const SOGLIA_TRASCINAMENTO = 3; // px sotto i quali il riquadro si ignora
 const SORGENTE_BOZZA = 'tabella-bozza';
 const STRATO_BOZZA = 'tabella-bozza-linea';
 
-export function collegaStrumenti(map, { suCriterio, suMessaggio }) {
+export function collegaStrumenti(map, { suCriterio, suMessaggio, areaSottoClic }) {
   let modoAttivo = null;
   let livelloArea = 'quartiere';
   let vertici = [];
@@ -32,6 +32,10 @@ export function collegaStrumenti(map, { suCriterio, suMessaggio }) {
 
   const suClick = e => {
     if (modoAttivo === 'click') {
+      // Chi collega gli strumenti può dire qual è l'area sotto il puntatore (per gli edifici l'impronta del poligono,
+      // mentre le righe della tabella sono un punto interno che il riquadro di ±6 px mancherebbe).
+      const sotto = areaSottoClic?.(e.point) ?? [];
+      if (sotto.length) { suCriterio(sotto, { aggiungi: aggiungi(e) }); return; }
       const a = lngLat({ x: e.point.x - RAGGIO_CLIC, y: e.point.y + RAGGIO_CLIC });
       const b = lngLat({ x: e.point.x + RAGGIO_CLIC, y: e.point.y - RAGGIO_CLIC });
       suCriterio([riquadro(a, b)], { aggiungi: aggiungi(e) });

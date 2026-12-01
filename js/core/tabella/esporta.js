@@ -1,5 +1,6 @@
 // Testo dei file esportati. Si esportano i nomi originali dei campi, non le etichette tradotte: restano stabili tra le lingue.
 import { cella, geometriaUnita } from './modello.js';
+import { t } from '../i18n.js';
 
 const BOM = '﻿'; // per Excel: senza, le lettere accentate si leggono male
 const virgolette = s => (/[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s);
@@ -20,10 +21,12 @@ const valore = v => {
   return cella(v);
 };
 
-export function geojson(righe, colonne, { layer, fonte, approssimata, data }) {
+export function geojson(righe, colonne, { layer, fonte, approssimata, puntoInterno, data }) {
+  const metadata = { layer, fonte, geometria_approssimata: approssimata, data }; // i18n-ok
+  if (puntoInterno) metadata.geometria = t('tabella.puntoInterno');
   return JSON.stringify({
     type: 'FeatureCollection',
-    metadata: { layer, fonte, geometria_approssimata: approssimata, data }, // i18n-ok
+    metadata,
     features: righe.map(r => ({
       type: 'Feature',
       properties: Object.fromEntries(colonne.map(c => [c.campo, valore(r.proprieta[c.campo])])),

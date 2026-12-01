@@ -45,6 +45,11 @@ dati/camminabilita/celle.geojson
 dati/camminabilita/strade.geojson
 # eccezione: edifici in 3D (piante DWG di partenza e modello generato da scripts/edificio/)
 !dati/edificio/
+# eccezione: grafo spaziale degli edifici (meta.json, blocchi edifici/*.json, tabella_edifici.json e README; sorgenti e rapporto restano fuori)
+!dati/grafo/
+!dati/grafo/**
+dati/grafo/sorgenti/
+dati/grafo/rapporto/
 # dati di lavoro degli script (non servono alla webapp)
 lavoro/
 dati/uffici/grezzo.json

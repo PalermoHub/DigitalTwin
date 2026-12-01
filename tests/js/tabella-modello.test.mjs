@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cella, normalizza, geometriaUnita, colonneDa, unisciColonne, applicaPreferenze, ordina, filtra } from '../../js/core/tabella/modello.js';
+import { cella, normalizza, geometriaUnita, colonneDa, unisciColonne, applicaPreferenze, ordina, filtra, taglia, ordinate } from '../../js/core/tabella/modello.js';
 
 const punto = (x, y, p = {}) => ({ type: 'Feature', properties: p, geometry: { type: 'Point', coordinates: [x, y] } });
 const poli = (c, p = {}) => ({ type: 'Feature', properties: p, geometry: { type: 'Polygon', coordinates: [c] } });
@@ -88,6 +88,28 @@ test('filtra: cerca in tutte le proprietà senza badare alle maiuscole', () => {
   assert.equal(filtra(righe, 'roma').length, 1);
   assert.equal(filtra(righe, '').length, 2);
   assert.equal(filtra(righe, 'zzz').length, 0);
+});
+
+test('taglia: senza tutteLeRighe limita e segnala, con tutteLeRighe non taglia mai', () => {
+  const righe = Array.from({ length: 25000 }, (_, i) => ({ chiave: String(i) }));
+  const r = taglia(righe, {}, 20000);
+  assert.equal(r.righe.length, 20000);
+  assert.equal(r.troppe, true);
+  const s = taglia(righe, { tutteLeRighe: true }, 20000);
+  assert.equal(s.righe.length, 25000);
+  assert.equal(s.troppe, false);
+  assert.strictEqual(s.righe, righe);
+});
+
+test('ordinate: due chiamate uguali danno lo stesso array, cambiando il testo uno nuovo', () => {
+  const righe = normalizza([punto(0, 0, { nome: 'Via Roma' }), punto(1, 0, { nome: 'Via Libertà' })], { id: 'x' });
+  const s = { righe, filtro: '', ordine: null };
+  const a = ordinate(s);
+  assert.strictEqual(ordinate(s), a);
+  s.filtro = 'roma';
+  const b = ordinate(s);
+  assert.notEqual(b, a);
+  assert.strictEqual(ordinate(s), b);
 });
 
 test('preferenzeIniziali: i campi elencati in testa e visibili, gli altri nascosti e fuori dall’export', async () => {

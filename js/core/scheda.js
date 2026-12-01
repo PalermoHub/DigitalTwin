@@ -1,5 +1,5 @@
 import { allineaPadding, calcolaPadding, zoomPerCerchio } from './padding-mappa.js';
-import { unisci, sezioniConRitardo, testoContesto, titoloScheda, tabScheda, tabDedicato, NOTA_LEGALE, MANCANTE } from './scheda-modello.js';
+import { unisci, sezioniConRitardo, creaGuardiaClic, testoContesto, titoloScheda, tabScheda, tabDedicato, NOTA_LEGALE, MANCANTE } from './scheda-modello.js';
 import { applicaPreferenze, registraVisti, leggiPreferenze, salvaPreferenze } from './scheda-preferenze.js';
 import { svgIcona } from './icone.js';
 import { segnala } from './pannello.js';
@@ -312,9 +312,9 @@ function mostra(contenitore, lngLat, dati, chiusura, adattaVista, pref, tabInizi
   corpo.scrollTop = 0;
   adattaVista(lngLat); // la mappa si centra sul punto nella parte rimasta visibile
   return {
-    aggiungi(nuovi) {
+    aggiungi(nuovi, prefisso) {
       const y = corpo.scrollTop;
-      corrente = sezioniConRitardo(corrente, nuovi);
+      corrente = sezioniConRitardo(corrente, nuovi, prefisso);
       aggiorna();
       corpo.scrollTop = y; // l'arrivo di una risposta non riporta in cima chi sta leggendo
     },
@@ -392,6 +392,7 @@ let ascoltoStrati = null;
 
 export function collegaScheda(map, moduli, contenitore, opzioni = {}) {
   const rndt = opzioni.rndt;
+  const guardia = creaGuardiaClic(); // le risposte arrivate dopo un clic successivo (es. collegamenti) non scrivono nella scheda nuova
   // stampa: tutte le schede aperte e visibili; dopo, si torna alla scheda attiva
   window.addEventListener('beforeprint', () => {
     for (const sz of contenitore.querySelectorAll('.scheda-sez')) { sz.hidden = false; sz.open = true; }
@@ -523,6 +524,7 @@ export function collegaScheda(map, moduli, contenitore, opzioni = {}) {
   let anelli = [];
   fetch(urlDati('popolazione/confini_zone.json')).then(r => r.json()).then(z => { anelli = anelliDaZone(z); }).catch(() => {});
   map.on('click', async e => {
+    const clicCorrente = guardia.nuovo(); // vale `true` finché non arriva il clic successivo (anche sullo stesso punto)
     // Fuori dal Comune si apre la scheda solo dei moduli che lo chiedono (`scheda.apertoFuoriComune(map, e)`, es. l'aeroporto di Punta Raisi e gli aerei in volo)
     const fuori = anelli.length > 0 && !anelli.some(a => dentroAnello([e.lngLat.lng, e.lngLat.lat], a));
     const emergenza = inModoEmergenza(); // telefono con il Piano di emergenza: la scheda è solo quella dell'area
@@ -539,6 +541,7 @@ export function collegaScheda(map, moduli, contenitore, opzioni = {}) {
     // i dati degli strati puntuali si scaricano in secondo piano: un clic arrivato prima li attende
     if (window.dt && window.dt.differitiPronti === false) await window.dt.differiti();
     const voci = [];
+    const differite = []; // promesse dei moduli che completano la scheda dopo l'apertura (es. i collegamenti dell'edificio)
     const trovatiTutti = [];
     const viciniTutti = []; // punti dei dintorni (`scheda.vicini`): evidenziati ma non cambiano il tab né l'evidenza principale
     let tabIniziale = vistaPrima?.tab ?? null; // lo strato cliccato può chiedere il suo tab; solo per un clic vero (non per il ripristino da un link condiviso)
@@ -557,6 +560,8 @@ export function collegaScheda(map, moduli, contenitore, opzioni = {}) {
       const vicini = m.scheda.vicini ? featureVicine(map, lngLat, layers, { ...m.scheda.vicini, raggio: raggioVicini() }, esatti) : [];
       viciniTutti.push(...vicini);
       const vociM = m.scheda.voci(esatti.concat(vicini), lngLat);
+      const inRitardo = m.scheda.differite?.(esatti, lngLat);
+      if (inRitardo) differite.push(inRitardo);
       // clic vero su un elemento di uno strato acceso: la scheda si apre sul tab dedicato (`scheda.tabAlClic` lo sceglie o lo esclude);
       // gli strati spenti, con i loro livelli trasparenti sempre interrogabili (terreno, edifici…), non rubano il tab
       if (esatti.length && e.originalEvent) tabIniziale ??= (m.scheda.tabAlClic ? m.scheda.tabAlClic(map) : stratoAcceso(map, m) ? tabDedicato(vociM) : null) ?? null;
@@ -602,6 +607,12 @@ export function collegaScheda(map, moduli, contenitore, opzioni = {}) {
     map.off('click', mirino._onMapClick);
     const scheda = mostra(contenitore, lngLat, dati, chiudiScheda, adattaVista, pref, tabIniziale);
     if (vistaPrima?.sopra != null) rimettiBarra(contenitore, vistaPrima.sopra);
+    for (const inRitardo of differite) {
+      Promise.resolve(inRitardo).then(nuove => {
+        if (!clicCorrente() || contenitore.hidden) return; // la scheda ora è su un altro punto, o chiusa
+        if (nuove?.length) scheda.aggiungi(unisci(nuove), null);
+      }).catch(err => console.warn('Dati in ritardo non caricati', err)); // i18n-ok: messaggio solo per la console
+    }
     if (risposte) {
       const punto = contenitore.dataset.punto;
       risposte.then(nuove => {

@@ -12,6 +12,8 @@ const ICONE_TABELLA = {
   svuota: '<rect x="3" y="4" width="12" height="4" rx="1"/><rect x="3" y="10" width="12" height="4" rx="1"/><rect x="3" y="16" width="12" height="4" rx="1"/><path d="M17.5 9.5l4 4M21.5 9.5l-4 4"/>',
   inverti: '<path d="M7 20V5M7 5L3.5 8.5M7 5l3.5 3.5M17 4v15M17 19l-3.5-3.5M17 19l3.5-3.5"/>',
   esporta: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M12 10.5v6M9.5 14l2.5 2.5 2.5-2.5"/>',
+  condizioni: '<path d="M3 5h18l-7 8v6l-4 2v-8L3 5z"/>',
+  riepilogo: '<path d="M2 20h20M5 20V11M10 20V4M15 20v-5M20 20V8"/>',
 };
 
 export const nomiIconeTabella = Object.keys(ICONE_TABELLA);

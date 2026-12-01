@@ -80,6 +80,9 @@ export function preferenzeIniziali(colonne, campi) {
 
 const numerico = v => v !== '' && v != null && Number.isFinite(Number(v));
 
+// Un solo collatore per tutti gli ordinamenti: crearlo costa, e con 111.844 righe si noterebbe.
+const collatore = new Intl.Collator('it', { numeric: true, sensitivity: 'base' });
+
 export function ordina(righe, campo, verso) {
   const segno = verso === 'giu' ? -1 : 1;
   return [...righe].sort((a, b) => {
@@ -89,8 +92,26 @@ export function ordina(righe, campo, verso) {
     const vy = y == null || y === '';
     if (vx || vy) return vx === vy ? 0 : vx ? 1 : -1; // i vuoti restano in fondo in entrambi i versi
     if (numerico(x) && numerico(y)) return segno * (Number(x) - Number(y));
-    return segno * cella(x).localeCompare(cella(y), 'it', { numeric: true, sensitivity: 'base' });
+    return segno * collatore.compare(cella(x), cella(y));
   });
+}
+
+// Taglia le righe oltre il limite, ma solo per le sorgenti che non chiedono di mostrarle tutte.
+export function taglia(righe, sorgente, limite) {
+  if (sorgente.tutteLeRighe) return { righe, troppe: false };
+  return righe.length > limite ? { righe: righe.slice(0, limite), troppe: true } : { righe, troppe: false };
+}
+
+// Filtra e ordina una scheda, conservando il risultato finché non cambiano righe, testo, condizioni o ordinamento.
+export function ordinate(stato) {
+  const firma = `${stato.filtro}|${stato.ordine?.campo ?? ''}|${stato.ordine?.verso ?? ''}`;
+  if (stato._ordinate && stato._righe === stato.righe && stato._firma === firma) return stato._ordinate;
+  const filtrate = filtra(stato.righe, stato.filtro);
+  const out = stato.ordine ? ordina(filtrate, stato.ordine.campo, stato.ordine.verso) : filtrate;
+  stato._ordinate = out;
+  stato._righe = stato.righe;
+  stato._firma = firma;
+  return out;
 }
 
 export function filtra(righe, testo) {

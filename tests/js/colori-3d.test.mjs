@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { espressioneColori, coloraEdifici3d, impostaBaseEdifici3d, EDIFICI_3D_CHIARO } from '../../js/core/colori-3d.js';
+import { espressioneColori, coloraEdifici3d, interrogazioneEdifici3d, impostaBaseEdifici3d, EDIFICI_3D_CHIARO } from '../../js/core/colori-3d.js';
 import { EDIFICATO_NEUTRAL } from '../../js/core/palette.js';
 
 const finta = () => {
@@ -71,4 +71,39 @@ test('il fondo degli edifici 3D è un chiaro caldo; il tema per attributo lo sos
   impostaBaseEdifici3d(map, ['get', 'x']);
   assert.deepEqual(paint['fill-extrusion-color'], ['get', 'x']);
   impostaBaseEdifici3d(map, null);
+});
+
+test('l\'interrogazione è esclusiva e al termine tornano i colori degli altri layer', () => {
+  const map = finta();
+  const colore = () => map.paint['edifici-3d.fill-extrusion-color'];
+  coloraEdifici3d(map, 'scuole-prova', new Map([[1, '#111111']]));
+  interrogazioneEdifici3d(map, new Map([[2, '#222222']]));
+  assert.deepEqual(colore(), ['match', ['id'], [2], '#222222', EDIFICI_3D_CHIARO]);
+  coloraEdifici3d(map, 'scuole-prova', new Map([[2, '#333333']])); // un layer cambia durante l'interrogazione
+  assert.deepEqual(colore(), ['match', ['id'], [2], '#222222', EDIFICI_3D_CHIARO]);
+  interrogazioneEdifici3d(map, null);
+  assert.deepEqual(colore(), ['match', ['id'], [2], '#333333', EDIFICI_3D_CHIARO]);
+  coloraEdifici3d(map, 'scuole-prova', null);
+});
+
+test('nessun risultato: tutto neutro, anche con altri layer e tema attivi', () => {
+  const map = finta();
+  coloraEdifici3d(map, 'altro-prova', new Map([[1, '#111111']]));
+  impostaBaseEdifici3d(map, ['case', true, '#111', '#222']);
+  interrogazioneEdifici3d(map, new Map());
+  assert.equal(map.paint['edifici-3d.fill-extrusion-color'], EDIFICI_3D_CHIARO);
+  interrogazioneEdifici3d(map, null);
+  impostaBaseEdifici3d(map, null);
+  coloraEdifici3d(map, 'altro-prova', null);
+});
+
+test('durante l\'interrogazione gli altri layer non ridisegnano', () => {
+  let scritture = 0;
+  const map = { getLayer: () => true, setPaintProperty: () => { scritture++; } };
+  interrogazioneEdifici3d(map, new Map([[1, '#222222']]));
+  coloraEdifici3d(map, 'zitto-prova', new Map([[3, '#111111']]));
+  impostaBaseEdifici3d(map, null);
+  assert.equal(scritture, 1);
+  interrogazioneEdifici3d(map, null);
+  coloraEdifici3d(map, 'zitto-prova', null);
 });

@@ -121,6 +121,36 @@ test('pendolarismo: nodi (Palermo e comuni) come strato hit, chiave dal codice I
   assert.equal(s.chiave({}), null);
 });
 
+test('edifici: sorgente a colonne a richiesta, tutta la tabella e punto interno (non l’impronta)', () => {
+  const s = sorgentePer('edifici');
+  assert.equal(s.id, 'edifici');
+  assert.deepEqual(s.strati, ['edifici-hit']);
+  assert.deepEqual(s.visibili, ['edifici-2d', 'edifici-3d']);
+  assert.equal(s.intera, 'grafo/tabella_edifici.json');
+  assert.equal(s.aRichiesta, true);
+  assert.equal(s.tutteLeRighe, true);
+  assert.equal(s.approssimata, false);
+  assert.equal(s.puntoInterno, true);
+  assert.equal(s.esporta, true);
+  assert.equal(typeof s.chiave, 'function');
+  assert.equal(s.chiave({ fid: 123 }), 123);
+});
+
+let metaGrafo;
+try { metaGrafo = JSON.parse(readFileSync(new URL('../../dati/grafo/meta.json', import.meta.url), 'utf8')); } catch { metaGrafo = null; }
+
+test('tabella.fonte.grafo cita ogni fonte e licenza di dati/grafo/meta.json, con Agenzia delle Entrate e CC BY 4.0', { skip: metaGrafo ? false : 'dati/grafo/meta.json non è ancora in git (arriva al Task 13)' }, () => {
+  for (const [chiave, voce] of Object.entries(metaGrafo.fonti ?? {})) {
+    assert.ok(it['tabella.fonte.grafo'].includes(voce.fonte), `${chiave}: fonte non citata (it)`);
+    assert.ok(it['tabella.fonte.grafo'].includes(voce.licenza), `${chiave}: licenza non citata (it)`);
+    assert.ok(en['tabella.fonte.grafo'].includes(voce.licenza), `${chiave}: licenza non citata (en)`);
+  }
+  assert.match(it['tabella.fonte.grafo'], /Agenzia delle Entrate/);
+  assert.match(en['tabella.fonte.grafo'], /Agenzia delle Entrate/);
+  assert.match(it['tabella.fonte.grafo'], /CC BY 4\.0/);
+  assert.match(en['tabella.fonte.grafo'], /CC BY 4\.0/);
+});
+
 test('pendolarismo: la tabella legge il file intero (342 righe), non solo i comuni in vista, e scarta gli archi', () => {
   const s = sorgentePer('pendolarismo');
   assert.equal(s.intera, 'pendolarismo/pendolarismo.geojson');

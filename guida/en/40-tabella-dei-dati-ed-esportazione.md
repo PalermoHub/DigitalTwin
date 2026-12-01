@@ -22,9 +22,33 @@ Keywords: layers in the table, which layers, list of table layers, added layers,
 
 Typical questions: Does my layer have a table? Which layers are there?
 
-The table knows these layers: Charging stations, Fuel stations, Schools and nurseries, Municipal offices, Public transport stops, Cadastre: parcels, Road accidents, Districts (circoscrizioni), Neighbourhoods, UPL, AMAP water districts, Census sections, Monuments, Monumental trees, Public drinking fountains, Polling stations, Municipal properties, Accidents per km on roads, The 20 most dangerous roads, Accident hotspots, Bus lines, Tram lines, Wildfires, House numbers, OMI zones 2026, PRG 2004 (zoning, historic centre PPE, area constraints, line constraints), Heat islands, Properties declared to the MEF, PEBA, PNRR, Public works, Commuting to and from Palermo 2021 and Population by section. There are also the **PAI themes** (registered at start-up) and the **layers you added** (file, WFS, ArcGIS, RNDT): for these the source is «Layer you added: source and licence are those of the original file or service».
+The table knows these layers: Charging stations, Fuel stations, Schools and nurseries, Municipal offices, Public transport stops, Cadastre: parcels, Road accidents, Districts (circoscrizioni), Neighbourhoods, UPL, AMAP water districts, Census sections, Monuments, Monumental trees, Public drinking fountains, Polling stations, Municipal properties, Accidents per km on roads, The 20 most dangerous roads, Accident hotspots, Bus lines, Tram lines, Wildfires, House numbers, OMI zones 2026, PRG 2004 (zoning, historic centre PPE, area constraints, line constraints), Heat islands, Properties declared to the MEF, PEBA, PNRR, Public works, Commuting to and from Palermo 2021, Population by section and **Buildings and connections** (111,844 rows, the whole municipality). There are also the **PAI themes** (registered at start-up) and the **layers you added** (file, WFS, ArcGIS, RNDT): for these the source is «Layer you added: source and licence are those of the original file or service».
 
 For each layer the table starts with the **main columns** (for example, for the cadastre, sheet and parcel); the other fields are in the «Columns» menu.
+
+---
+
+## The «Buildings and connections» table
+
+Keywords: buildings and connections, graph, 111,844 rows, conditions, summary, colour on map, colour scale, legend.
+
+Typical questions: How many buildings are there in Palermo? What is the average height by PRG zone? How do I colour the result buildings on the map?
+
+The «Buildings and connections» tab is a special case: one row per building (111,844 in the whole municipality, an **internal point** for each, not the footprint), read from the file `dati/grafo/tabella_edifici.json`, downloaded **only on request** when you open the tab. Unlike the other layers it does **not ask** to narrow the view beyond 20,000 rows (it loads them all), but the page shows the first **2,000** («Showing the first 2000 rows»). The main columns are `fid`, street and house numbers, district/neighbourhood/UPL, height, area, parcels, PRG zone, constraints, OMI zone and census section; the others are in the «Columns» menu.
+
+- **Conditions** («Conditions» menu): rows «column · operator · value», all together (AND). The operators are equals, different, contains, item (a value in a list), greater, less, empty, not empty.
+- **Summary** («Summarise» menu): groups the rows by a column («Group by»), can «count each list item» (house numbers, parcels, PRG zones, historic centre, constraints) and compute sum, average, minimum or maximum on a column. A click on a group returns to the rows that make it up.
+- **«Colour on map»** (only this tab, off at the start): colours the 3D volumes of the result buildings. With «Colour: single» all the result buildings take the same colour; with «Colour: by [column]» the scale (viridis, at most 5 classes) colours by height, area or counts (house numbers, parcels, constraints). The **legend** at the bottom left shows the classes (colour, range, count) and «no value» (empty cells, in grey); «Remove colours» restores. While the colour is active **the other colours of the volumes are suspended** (for example those of monuments or schools): they return when you switch off «Colour on map», close the table or change tab.
+
+Seven example questions (verified with the same results on the data):
+
+1. Buildings without height (`altezza` empty) → **1,796**.
+2. Buildings over 20 m with a constraint (`altezza` greater than 20 and `n_vincoli` greater than 0) → **7,693**.
+3. Average height by PRG zone (summary by `zona_prg`, average of `altezza`) → **95 zones** (e.g. A2: 21,074 rows, 20,981 with value, average 11.38 m).
+4. The 10 tallest buildings with house numbers (sort `altezza` descending) → from fid 59160 (71.1 m) down.
+5. Buildings on parcel 58/114 (`particelle` item condition) → **204**.
+6. Parcels with more than one building (summary by `particelle`, count each item, groups with `particelle` not empty and `righe` greater than 1) → **31,562** out of 71,409.
+7. Buildings without a house number by neighbourhood (`n_civici` equal to 0, summary by `quartiere`) → **26 neighbourhoods** (Partanna Mondello 11,715, Villagrazia-Falsomiele 7,899, …).
 
 ---
 

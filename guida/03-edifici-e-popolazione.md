@@ -10,6 +10,16 @@ Il gruppo «Edifici» ha lo strato «Edificato» (da zoom 12), con le impronte d
 
 ---
 
+## Collegamenti dell'edificio
+
+Parole chiave: collegamenti, edificio, particelle catastali, numeri civici, zona PRG, centro storico, vincoli, zona OMI, sezione di censimento, grafo spaziale.
+
+Domande tipiche: A cosa è collegato un edificio? Su quali particelle catastali cade? In che zona OMI o di censimento si trova?
+
+Quando apri la scheda di un edificio (clic sulla sua area), sotto la voce «Edificio» compare la sezione **«Collegamenti»**: particelle catastali, numeri civici, zona del PRG 2004, centro storico (PPE), vincoli, zona OMI e sezione di censimento sovrapposti all'impronta. I collegamenti arrivano dal grafo spaziale (`dati/grafo/`, calcolato con `scripts/grafo/esporta.py`) per sovrapposizione geometrica: sono **informativi, senza valore legale**; una cella vuota significa nessun collegamento calcolato, non assenza certa. La sezione si carica in un secondo momento dopo l'apertura della scheda; ogni elenco mostra al massimo 8 voci, poi «+N».
+
+---
+
 ## Abitanti per sezione di censimento
 
 Parole chiave: popolazione, abitanti, residenti, sezione di censimento, ISTAT, censimento permanente, densità, indicatori.

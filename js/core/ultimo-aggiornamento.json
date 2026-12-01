@@ -1,7 +1,9 @@
 {
- "data": "2026-11-30",
+ "data": "2026-12-01",
  "cosa": [
   "Catalogo.json",
-  "Colonnine di ricarica"
+  "Grafo",
+  "Edifici",
+  "Collegamenti"
  ]
 }

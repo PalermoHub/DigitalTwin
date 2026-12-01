@@ -37,6 +37,12 @@ test('geojson: proprietà ridotte alle colonne, geometria, metadati', () => {
   assert.deepEqual(t.features[0].geometry, { type: 'Point', coordinates: [13.36, 38.11] });
 });
 
+test('geojson: con puntoInterno i metadati dichiarano che è un punto interno, non l’impronta', () => {
+  const t = JSON.parse(geojson([riga({ a: 1 })], cols(['a']), { layer: 'l', fonte: 'F', approssimata: false, puntoInterno: true, data: 'd' }));
+  assert.equal(t.metadata.geometria, "punto interno all'edificio, non l'impronta");
+  assert.equal(t.metadata.geometria_approssimata, false);
+});
+
 test('geojson: riga senza geometria → geometry null; più pezzi → multipoligono', () => {
   const p = [[0, 0], [1, 0], [1, 1], [0, 0]];
   const t = JSON.parse(geojson([riga({ a: 1 }, []), riga({ a: 2 }, [{ type: 'Polygon', coordinates: [p] }, { type: 'Polygon', coordinates: [p] }])], cols(['a']), { layer: 'l', fonte: 'F', approssimata: false, data: 'd' }));
