@@ -198,6 +198,7 @@ function mostra(contenitore, lngLat, dati, chiusura, adattaVista, pref, tabInizi
     if (grafoVisibile) grafoScheda?.aggiorna({});
   });
   let attiva = tabIniziale ?? new URLSearchParams(location.search).get('tab'); // il tab chiesto da uno strato vince su quello ricordato
+  let sezioniVisibili = []; // ultimo modello mostrato, per ridisegnare una scheda nel dialogo del catasto
   const TITOLI_SUNTO = { mercato: () => tr('scheda.suntoMercato') }; // titolo sopra il riepilogo, dove serve
   let sunti = new Map(); // riepilogo in testa a certe schede: id -> celle { valore, chiave }
   // «Scarica scheda PDF»: nel tab Strumenti urbanistici, finché è acceso uno strato del percorso Urbanistica
@@ -239,6 +240,29 @@ function mostra(contenitore, lngLat, dati, chiusura, adattaVista, pref, tabInizi
     grafoScheda?.aggiorna({ selezione: null });
     grafoPopup?.aggiorna({ selezione: null });
   };
+  const apriSchedaCatasto = sezione => {
+    // Una finestra sua: nel corpo della scheda il grafo e il piede lasciano poco spazio,
+    // quindi la scheda completa della particella si legge in un dialogo alto, con il suo scorrimento.
+    const dialogo = el('dialog', 'scheda-catasto-dialog');
+    dialogo.setAttribute('aria-label', tr('scheda.grafo.catastoCompleta'));
+    const testa = el('div', 'scheda-catasto-dialog-testa');
+    testa.append(el('h2', null, tr('scheda.grafo.catastoCompleta')));
+    const chiudi = el('button', 'scheda-x');
+    chiudi.type = 'button';
+    chiudi.title = tr('scheda.chiudiEsc');
+    chiudi.setAttribute('aria-label', tr('scheda.chiudi'));
+    chiudi.innerHTML = ICONA_X;
+    testa.append(chiudi);
+    const corpoDialogo = el('div', 'scheda-catasto-dialog-corpo');
+    corpoDialogo.append(disegnaSezione(sezione)); // stessi contenuti della scheda della mappa: analisi, sagoma, link
+    dialogo.append(testa, corpoDialogo);
+    document.body.append(dialogo);
+    const smonta = () => { document.removeEventListener('scheda:chiusa', smonta); dialogo.close(); dialogo.remove(); };
+    chiudi.addEventListener('click', () => dialogo.close());
+    dialogo.addEventListener('close', () => { document.removeEventListener('scheda:chiusa', smonta); dialogo.remove(); ripristinaGrafo(); });
+    document.addEventListener('scheda:chiusa', smonta, { once: true }); // la scheda del luogo chiusa: si chiude anche il dialogo
+    dialogo.showModal();
+  };
   const apriSezione = id => {
     if (!id) return;
     if (id === 'e') {
@@ -246,8 +270,7 @@ function mostra(contenitore, lngLat, dati, chiusura, adattaVista, pref, tabInizi
       corpo.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
-    // sez:<tab>:<chiave> è una scheda dentro un tab (il catasto in Strumenti urbanistici):
-    // apre il tab e porta in vista la sua scheda completa, non solo la cima del tab
+    // sez:<tab>:<chiave> è una scheda dentro un tab: il catasto in Strumenti urbanistici
     const sezione = id.startsWith('sez:') ? id.split(':') : null;
     const tab = sezione ? sezione[1] : id.startsWith('tab:') ? id.slice(4) : null;
     if (!tab) return;
@@ -258,14 +281,8 @@ function mostra(contenitore, lngLat, dati, chiusura, adattaVista, pref, tabInizi
     grafoPopup?.aggiorna({ selezione: id });
     if (sezione) {
       const chiave = sezione.slice(2).join(':');
-      const scelta = [...corpo.querySelectorAll('.scheda-sez')]
-        .find(sz => sz.dataset.chiave === chiave && sz.dataset.tab === tab);
-      if (scelta) {
-        scelta.open = true;
-        const cima = scelta.getBoundingClientRect().top - corpo.getBoundingClientRect().top + corpo.scrollTop - 8;
-        corpo.scrollTo({ top: Math.max(0, cima), behavior: 'smooth' });
-        return;
-      }
+      const modello = sezioniVisibili.find(s => String(s.chiave) === chiave);
+      if (modello) { apriSchedaCatasto(modello); return; }
     }
     corpo.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -321,6 +338,7 @@ function mostra(contenitore, lngLat, dati, chiusura, adattaVista, pref, tabInizi
 
   const aggiorna = () => {
     const visibili = applicaPreferenze(corrente, pref.leggi());
+    sezioniVisibili = visibili.sezioni;
     corpo.replaceChildren(...visibili.sezioni.map(disegnaSezione));
     if (!visibili.sezioni.length) corpo.append(el('p', 'scheda-vuota', tr('scheda.tuttoNascosto')));
     grafoDisponibile = visibili.sezioni.length >= 2;
