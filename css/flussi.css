@@ -188,3 +188,11 @@ body.pagina-flussi #app-footer { position: static; }
 
 .flussi-aiuto { margin: 0 0 12px; color: var(--text-muted); font-size: var(--fs-sm); }
 .flussi-aiuto a { color: var(--link); font-weight: 600; }
+
+/* Finestra «Scheda completa»: la scheda vera della mappa, con tutti i tab */
+.flussi-dialog { width: min(1000px, 96vw); height: 88vh; padding: 0; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; color: var(--text); background: var(--surface); }
+.flussi-dialog::backdrop { background: rgb(0 0 0 / .55); }
+.flussi-dialog-testa { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 12px; border-bottom: 1px solid var(--border); background: var(--surface); }
+.flussi-dialog-testa h2 { margin: 0; font-size: var(--fs-md); }
+.flussi-dialog iframe { display: block; width: 100%; height: calc(100% - 52px); border: 0; background: var(--surface); }
+@media (max-width: 620px) { .flussi-dialog { width: 100vw; height: 100dvh; border: 0; border-radius: 0; margin: 0; } }

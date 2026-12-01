@@ -2816,3 +2816,24 @@ canvas.maplibregl-canvas.con-cad.cad-pan { cursor: grabbing; }
 /* Link primario dentro una sezione della scheda (es. «Che cosa sappiamo di questo edificio»): resta nella sezione, non nel piede */
 .scheda-link-primario { margin-top: 10px; background: var(--accent); color: var(--accent-ink); border: 1px solid transparent; }
 .scheda-link-primario:hover, .scheda-link-primario:focus-visible { background: var(--accent-strong); color: var(--accent-strong-ink); }
+
+/* Modalità «solo scheda» (mappa.html?scheda=…&solo-scheda=1): la scheda del luogo a tutto schermo,
+   senza testata, piede, mappa visibile e pannelli. La mappa resta viva sotto (opacity:0) perché la
+   scheda interroga i layer al clic. Usata dalla finestra «Scheda completa» di mappa-edificio.html. */
+html.solo-scheda, html.solo-scheda body { display: block; height: 100%; overflow: hidden; }
+html.solo-scheda #app-header, html.solo-scheda #app-footer, html.solo-scheda #pannello,
+html.solo-scheda #rail-pannelli, html.solo-scheda #barra-tab, html.solo-scheda #legende,
+html.solo-scheda #zoom-box, html.solo-scheda #strati-chip, html.solo-scheda #apri-strati,
+html.solo-scheda #avvisi, html.solo-scheda #dt-consenso, html.solo-scheda #invito,
+html.solo-scheda #crediti, html.solo-scheda .mappa-nav, html.solo-scheda #barra-strumenti { display: none !important; }
+html.solo-scheda #corpo { display: block; position: relative; overflow: hidden; contain: none; background: var(--surface); }
+html.solo-scheda #corpo::before { content: ''; position: fixed; inset: 0; z-index: 999; background: var(--surface); }
+html.solo-scheda #mappa { position: fixed; inset: 0; opacity: 0; pointer-events: none; }
+html.solo-scheda #scheda {
+  position: fixed; inset: 0; z-index: 1000; width: min(720px, 100%); margin: 0 auto;
+  max-height: none; height: 100dvh; border: 0; border-radius: 0; box-shadow: none;
+}
+html.solo-scheda #scheda .scheda-x, html.solo-scheda #scheda .scheda-espandi,
+html.solo-scheda #scheda .scheda-personalizza, html.solo-scheda #scheda .scheda-link-primario,
+html.solo-scheda #scheda .scheda-maniglia { display: none !important; }
+html.solo-scheda #scheda .scheda-corpo { overflow-y: auto; }

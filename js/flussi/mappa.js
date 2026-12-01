@@ -623,6 +623,21 @@ function sezioneTema(tema, righe) {
   return [h, ...righe.map(rigaVoce)];
 }
 
+function apriSchedaCompleta() {
+  const rec = stato.record;
+  if (!rec?.p) return;
+  const [lon, lat] = rec.p;
+  const iframe = $('#flussi-scheda-iframe');
+  iframe.src = `mappa.html?scheda=${lat.toFixed(5)},${lon.toFixed(5)}&solo-scheda=1#18/${lat.toFixed(5)}/${lon.toFixed(5)}`;
+  const dialogo = $('#flussi-scheda-dialog');
+  if (!dialogo.open) dialogo.showModal();
+}
+
+function chiudiSchedaCompleta() {
+  const dialogo = $('#flussi-scheda-dialog');
+  if (dialogo.open) dialogo.close();
+}
+
 function scheda() {
   const schedaEl = $('#fascicolo');
   schedaEl.replaceChildren();
@@ -803,6 +818,11 @@ function azioni(schedaEl) {
     a.href = `mappa.html?scheda=${rec.p[1].toFixed(5)},${rec.p[0].toFixed(5)}`;
     azioniEl.append(a);
   }
+  const completa = crea('button', null, 'Scheda completa');
+  completa.type = 'button';
+  completa.title = 'Apre la scheda della mappa con tutti i tab: Walkably, urbanistica, mercato, popolazione, PNRR, opere, piano triennale, pronto soccorso, RNDT';
+  completa.addEventListener('click', apriSchedaCompleta);
+  azioniEl.append(completa);
   const scarica = crea('button', null, 'Scarica JSON');
   scarica.type = 'button';
   scarica.addEventListener('click', () => {
@@ -1201,6 +1221,11 @@ function collega() {
   $('#flussi-cerca-via').addEventListener('click', cercaVia);
   $('#flussi-via').addEventListener('keydown', (e) => {
     if (e.key === 'Enter') { e.preventDefault(); cercaVia(); }
+  });
+  $('#flussi-scheda-chiudi').addEventListener('click', chiudiSchedaCompleta);
+  $('#flussi-scheda-dialog').addEventListener('close', () => { $('#flussi-scheda-iframe').src = 'about:blank'; });
+  $('#flussi-scheda-dialog').addEventListener('click', (e) => {
+    if (e.target === $('#flussi-scheda-dialog')) chiudiSchedaCompleta();
   });
   $('#flussi-vista-elenco').addEventListener('click', () => mostraElenco(!stato.elenco));
   $('#flussi-vista-3d').addEventListener('click', () => mostraVista('3d'));

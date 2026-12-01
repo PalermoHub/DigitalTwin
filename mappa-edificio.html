@@ -87,6 +87,13 @@
     <aside id="fascicolo" class="flussi-scheda" aria-live="polite"></aside>
   </div>
 </main>
+<dialog id="flussi-scheda-dialog" class="flussi-dialog" aria-label="Scheda completa dell'edificio sulla mappa">
+  <div class="flussi-dialog-testa">
+    <h2>Scheda completa dell'edificio</h2>
+    <button type="button" id="flussi-scheda-chiudi" class="flussi-pulsante">Chiudi</button>
+  </div>
+  <iframe id="flussi-scheda-iframe" title="Scheda completa dell'edificio sulla mappa" loading="lazy"></iframe>
+</dialog>
 <footer id="app-footer">
 <span id="piede-copyright" data-i18n-html="html.piede.copyright"></span>
 <p class="piede-avviso">I collegamenti tra edifici e fonti sono informativi, <strong>senza valore legale</strong>.</p>
