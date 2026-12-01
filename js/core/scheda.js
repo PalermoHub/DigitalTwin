@@ -246,7 +246,7 @@ function mostra(contenitore, lngLat, dati, chiusura, adattaVista, pref, tabInizi
   // (i livelli di interrogazione catasto-hit e prg-*-hit sono sempre disegnati), così il nodo mostra
   // sempre la stessa scheda che si vede con lo strato Catasto acceso.
   const completaSezione = sezione => {
-    if (sezione.gruppi.some(g => g.titolo === 'Analisi della particella')) return sezione;
+    if (sezione.gruppi.some(g => g.titolo === 'Analisi della particella')) return sezione; // i18n-ok: titolo del modello dati
     const righe = sezione.gruppi.flatMap(g => g.righe);
     const valore = nome => righe.find(r => r.etichetta === nome)?.valore;
     const foglio = valore('Foglio');
