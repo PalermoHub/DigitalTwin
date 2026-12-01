@@ -184,6 +184,7 @@ export function disegnaAccordion(a) {
 
 function disegnaLink(l) {
   const a = el('a', 'scheda-link');
+  if (l.primario) a.classList.add('scheda-link-primario');
   collegamento(a, l.url);
   if (l.suggerimento) a.title = tl(l.suggerimento);
   const testo = el('span');

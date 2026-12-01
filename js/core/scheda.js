@@ -191,6 +191,7 @@ function mostra(contenitore, lngLat, dati, chiusura, adattaVista, pref, tabInizi
     // ogni pulsante di approfondimento resta legato al tab della sua sezione: compare solo lì
     const visti = new Set(); // lo stesso indirizzo (es. più zone OMI) compare una volta sola per tab
     const links = [...corpo.querySelectorAll('.scheda-link')].filter(l => {
+      if (l.classList.contains('scheda-link-primario')) return false; // resta nella sua sezione
       const sz = l.closest('.scheda-sez');
       l.dataset.tab = tabDi(+sz.dataset.peso, sz.dataset.chiave);
       const k = `${l.dataset.tab}|${l.href}`;

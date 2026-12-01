@@ -8,6 +8,7 @@ permettono di attribuirgli, con il tema, il livello di affidabilità, il motivo 
 | `meta.json` | Fonti (nome, data, licenza, link), temi, affidabilità, motivi, usi dell'edificato, descrizioni delle zone PRG, «che cosa non sappiamo», ordine degli indici usati nei blocchi. |
 | `<fid % 128>.json` | `edifici` (una voce per `fid`) ed `entita` (solo quelle usate dai suoi edifici). |
 | `indice.json` | Ricerca per indirizzo: `[fid, luogo, circoscrizione, quartiere]` per i 19.614 edifici con un civico. |
+| `insieme.json` | Il grafo della città intera: conteggi per fonte, tema e affidabilità, più gli esempi con cui cominciare (fid, nome, tipo e, se c'è, la foto). |
 | `zone_prg.json` | Codice ZTO → descrizione del PRG 2004 (rigenerabile dal gpkg, che non sta in git). |
 
 ## Formato di un edificio
@@ -20,6 +21,9 @@ permettono di attribuirgli, con il tema, il livello di affidabilità, il motivo 
   "attr": [[6, "pa:352/1234", 1, "pa:63", 3], [6, "zto:B3", 0, "", 4]]
 }
 ```
+
+Le entità possono avere `foto` (un percorso o un elenco di percorsi, es. monumenti, PEBA e
+Crociferi) e `url` (la scheda della fonte): la pagina le mostra nella scheda dell'edificio.
 
 `attr` è `[tema, entità, affidabilità, motivo, fonte, condivisa_con?]`: i primi tre e la
 fonte sono indici negli array `ordine_temi`, `ordine_affidabilita`, `ordine_fonti` di

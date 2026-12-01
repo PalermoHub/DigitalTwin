@@ -155,3 +155,36 @@ body.pagina-flussi #app-footer { position: static; }
   .flussi-oppure { display: none; }
   .flussi-scheda { padding: 12px; }
 }
+
+/* Immagini del fascicolo: monumenti, PEBA, Crociferi */
+.flussi-hero { margin: 10px 0 6px; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface-alt); }
+.flussi-hero a { display: block; }
+.flussi-hero img { display: block; width: 100%; max-height: 280px; object-fit: cover; }
+.flussi-foto { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
+.flussi-foto a { display: block; width: 92px; height: 68px; border-radius: 6px; overflow: hidden; border: 1px solid var(--border); }
+.flussi-foto img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.flussi-link-fonte { display: inline-block; margin-top: 6px; font-size: var(--fs-sm); color: var(--link); }
+
+/* Esempi per cominciare dall'insieme */
+.flussi-esempi-lista { list-style: none; padding: 0; margin: 8px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 8px; }
+.flussi-esempi-lista li { display: flex; flex-direction: column; gap: 3px; padding: 6px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-alt); min-width: 0; }
+.flussi-esempi-lista img { width: 100%; height: 74px; object-fit: cover; border-radius: 5px; display: block; }
+.flussi-esempi-lista button { font: inherit; font-size: var(--fs-sm); font-weight: 600; text-align: left; color: var(--link); background: none; border: 0; padding: 0; cursor: pointer; overflow-wrap: anywhere; }
+.flussi-esempi-lista small { color: var(--text-muted); font-size: 10px; }
+
+/* Grafo 3D: palcoscenico scuro, indipendente dal tema della pagina */
+.flussi-viste { display: inline-flex; gap: 4px; }
+.flussi-grafo3d { position: relative; height: clamp(440px, 62vh, 700px); overflow: hidden; border-radius: 8px; background: radial-gradient(circle at 50% 42%, #1b2433 0%, #0b0f16 72%); }
+.flussi-grafo3d[hidden] { display: none; }
+.flussi-grafo3d canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.flussi-grafo3d canvas:active { cursor: grabbing; }
+.flussi-grafo3d canvas:focus-visible { outline: 2px solid var(--focus); outline-offset: -3px; }
+.flussi-istruzioni3d { position: absolute; left: 12px; right: 12px; bottom: 7px; margin: 0; color: #aab4c3; font-size: var(--fs-xs); pointer-events: none; }
+@media (max-width: 620px) { .flussi-grafo3d { height: 460px; } .flussi-istruzioni3d { font-size: 10px; } }
+
+/* Categorie del grafo 3D: interruttori nella legenda */
+.flussi-categoria { font: inherit; font-size: var(--fs-xs); font-weight: 600; color: var(--text); background: var(--surface-alt); border: 1px solid var(--border-ui); border-radius: 999px; padding: 3px 10px; cursor: pointer; }
+.flussi-categoria[aria-pressed="false"] { opacity: .45; text-decoration: line-through; }
+
+.flussi-aiuto { margin: 0 0 12px; color: var(--text-muted); font-size: var(--fs-sm); }
+.flussi-aiuto a { color: var(--link); font-weight: 600; }

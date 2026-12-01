@@ -1,0 +1,366 @@
+// Grafo tridimensionale dei flussi: layout a forze, proiezione in prospettiva, disegno su canvas.
+// Funzioni pure (layout, proiezione) separate dal renderer, così si provano senza browser.
+
+/** Distribuisce i nodi su una sfera (spirale aurea) e li spinge verso la loro categoria. */
+export function posizioniIniziali(nodi) {
+  const n = Math.max(1, nodi.length);
+  const oro = Math.PI * (3 - Math.sqrt(5));
+  return nodi.map((nodo, i) => {
+    const y = 1 - (i / Math.max(1, n - 1)) * 2;
+    const r = Math.sqrt(Math.max(0, 1 - y * y));
+    const t = oro * i;
+    const spinta = nodo.categoria === 'fonti' ? -1.1 : nodo.categoria === 'temi' ? 1.1 : 0;
+    return { x: Math.cos(t) * r + spinta, y, z: Math.sin(t) * r };
+  });
+}
+
+/**
+ * Layout a forze in tre dimensioni.
+ * @param {Array<{id:string, categoria?:string}>} nodi
+ * @param {Array<{da:string, a:string, peso:number}>} archi
+ * @returns {Map<string,{x:number,y:number,z:number}>}
+ */
+export function disponi3D(nodi, archi, { iterazioni = 420 } = {}) {
+  if (!nodi.length) return new Map();
+  const pos = posizioniIniziali(nodi);
+  const indice = new Map(nodi.map((n, i) => [n.id, i]));
+  const collegamenti = archi
+    .map((a) => ({ i: indice.get(a.da), j: indice.get(a.a), peso: Math.log2(1 + Math.max(0, a.peso ?? a.n ?? 1)) }))
+    .filter((a) => a.i != null && a.j != null && a.i !== a.j);
+
+  const categoria = nodi.map((n) => n.categoria ?? 'altro');
+  const spintaCategoria = { fonti: -1.1, temi: 1.1, centro: 0 };
+  const forza = new Array(nodi.length);
+
+  for (let it = 0; it < iterazioni; it += 1) {
+    for (let i = 0; i < forza.length; i += 1) forza[i] = { x: 0, y: 0, z: 0 };
+
+    // repulsione: evita che i nodi si sovrappongano
+    for (let i = 0; i < pos.length; i += 1) {
+      for (let j = i + 1; j < pos.length; j += 1) {
+        let dx = pos[i].x - pos[j].x;
+        let dy = pos[i].y - pos[j].y;
+        let dz = pos[i].z - pos[j].z;
+        const d2 = dx * dx + dy * dy + dz * dz + 0.02;
+        const f = 0.03 / d2;
+        const d = Math.sqrt(d2);
+        dx /= d; dy /= d; dz /= d;
+        forza[i].x += dx * f; forza[i].y += dy * f; forza[i].z += dz * f;
+        forza[j].x -= dx * f; forza[j].y -= dy * f; forza[j].z -= dz * f;
+      }
+    }
+
+    // molle: i collegamenti avvicinano i nodi, con una lunghezza che cresce col peso
+    for (const l of collegamenti) {
+      let dx = pos[l.j].x - pos[l.i].x;
+      let dy = pos[l.j].y - pos[l.i].y;
+      let dz = pos[l.j].z - pos[l.i].z;
+      const d = Math.sqrt(dx * dx + dy * dy + dz * dz) || 0.001;
+      dx /= d; dy /= d; dz /= d;
+      const riposo = 0.85 + 0.12 * l.peso;
+      const f = (d - riposo) * 0.012;
+      forza[l.i].x += dx * f; forza[l.i].y += dy * f; forza[l.i].z += dz * f;
+      forza[l.j].x -= dx * f; forza[l.j].y -= dy * f; forza[l.j].z -= dz * f;
+    }
+
+    // centratura e separazione delle categorie: fonti a sinistra, temi a destra, centro in mezzo
+    for (let i = 0; i < pos.length; i += 1) {
+      const spinta = spintaCategoria[categoria[i]] ?? 0;
+      forza[i].x += (spinta - pos[i].x) * 0.006;
+      forza[i].y += (0 - pos[i].y) * 0.002;
+      forza[i].z += (0 - pos[i].z) * 0.002;
+    }
+
+    const passo = 0.9 * (1 - it / iterazioni) + 0.1;
+    for (let i = 0; i < pos.length; i += 1) {
+      pos[i].x += Math.max(-0.2, Math.min(0.2, forza[i].x)) * passo;
+      pos[i].y += Math.max(-0.2, Math.min(0.2, forza[i].y)) * passo;
+      pos[i].z += Math.max(-0.2, Math.min(0.2, forza[i].z)) * passo;
+    }
+  }
+
+  // normalizza: il grafo sta in una sfera di raggio 1.15, qualunque sia il numero di nodi
+  let massimo = 0.001;
+  for (const p of pos) massimo = Math.max(massimo, Math.hypot(p.x, p.y, p.z));
+  const scala = 1.15 / massimo;
+  const fuori = new Map();
+  nodi.forEach((n, i) => fuori.set(n.id, {
+    x: pos[i].x * scala, y: pos[i].y * scala, z: pos[i].z * scala,
+  }));
+  return fuori;
+}
+
+/** Proiezione in prospettiva: coordonate schermo + profondità + fattore di scala. */
+export function proietta(p, camera, larghezza, altezza) {
+  const cy = Math.cos(camera.yaw); const sy = Math.sin(camera.yaw);
+  const cp = Math.cos(camera.pitch); const sp = Math.sin(camera.pitch);
+  const x1 = p.x * cy - p.z * sy;
+  const z1 = p.x * sy + p.z * cy;
+  const y1 = p.y * cp - z1 * sp;
+  const z2 = p.y * sp + z1 * cp;
+  const distanza = camera.distanza ?? 3.1;
+  const f = distanza / Math.max(0.25, distanza + z2);
+  const scala = Math.min(larghezza, altezza) * 0.34 * (camera.zoom ?? 1);
+  return {
+    x: larghezza / 2 + x1 * f * scala,
+    y: altezza / 2 + y1 * f * scala,
+    z: z2,
+    f,
+  };
+}
+
+/** Colore del collegamento: quello della fonte; il tratteggio è l'affidabilità. */
+const TRATTEGGIO = { certa: [], probabile: [7, 3], stima: [2, 3], zona: [11, 4], assente: [3, 5] };
+
+/**
+ * Renderer del grafo 3D su canvas.
+ * @returns {{aggiorna:Function, ridisegna:Function, scelte:Function, distruggi:Function}}
+ */
+export function creaGrafo3D(canvas, opzioni) {
+  const contesto = canvas.getContext('2d');
+  const stato = {
+    nodi: opzioni.nodi ?? [],
+    archi: opzioni.archi ?? [],
+    accese: opzioni.accese ?? new Set(['fonti', 'temi', 'centro']),
+    selezione: opzioni.selezione ?? null,
+    movimento: opzioni.movimento ?? true,
+    onScelta: opzioni.onScelta ?? (() => {}),
+    camera: { yaw: -0.45, pitch: 0.24, zoom: 1, distanza: 3.1 },
+    pos: new Map(),
+    firma: '',
+    trascinando: false,
+    mosso: false,
+    ultimo: null,
+    raf: 0,
+    schermo: [],
+  };
+
+  const larghezzaCSS = () => Math.max(1, canvas.clientWidth);
+  const altezzaCSS = () => Math.max(1, canvas.clientHeight);
+
+  function adattaCanvas() {
+    const dpr = Math.min(2.5, window.devicePixelRatio || 1);
+    const w = larghezzaCSS(); const h = altezzaCSS();
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    }
+    contesto.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function firmaDati() {
+    return `${stato.nodi.map((n) => n.id).join(',')}|${stato.archi.map((a) => `${a.da}>${a.a}`).join(',')}`;
+  }
+
+  function ricalcola() {
+    stato.pos = disponi3D(stato.nodi, stato.archi);
+    stato.firma = firmaDati();
+  }
+
+  function visibile(nodo) {
+    return stato.accese.has(nodo.categoria ?? 'altro');
+  }
+
+  function disegna() {
+    if (!canvas.clientWidth || !canvas.clientHeight) { stato.raf = 0; return; } // nascosto: niente lavoro
+    adattaCanvas();
+    const w = larghezzaCSS(); const h = altezzaCSS();
+    contesto.clearRect(0, 0, w, h);
+
+    const nodiVisibili = stato.nodi.filter(visibile);
+    const idVisibili = new Set(nodiVisibili.map((n) => n.id));
+    const proiettati = new Map();
+    for (const n of nodiVisibili) {
+      const p = stato.pos.get(n.id);
+      if (p) proiettati.set(n.id, proietta(p, stato.camera, w, h));
+    }
+
+    const scelto = stato.selezione || null;
+    const connessi = new Set();
+    if (scelto) {
+      connessi.add(scelto);
+      for (const a of stato.archi) if (stato.accese.has('centro') || (a.da !== 'e' && a.a !== 'e')) {
+        if (a.da === scelto) connessi.add(a.a);
+        if (a.a === scelto) connessi.add(a.da);
+      }
+    }
+
+    // collegamenti, dal più lontano al più vicino
+    const archi = stato.archi
+      .filter((a) => idVisibili.has(a.da) && idVisibili.has(a.a))
+      .map((a) => ({ a, p: proiettati.get(a.da), q: proiettati.get(a.a) }))
+      .filter((a) => a.p && a.q)
+      .sort((x, y) => (y.p.z + y.q.z) - (x.p.z + x.q.z));
+
+    for (const { a, p, q } of archi) {
+      const spento = scelto && !(connessi.has(a.da) && connessi.has(a.a));
+      const n = a.n ?? a.peso ?? 1;
+      contesto.beginPath();
+      contesto.setLineDash(TRATTEGGIO[a.affid] ?? []);
+      contesto.strokeStyle = a.colore ?? '#8a93a3';
+      contesto.globalAlpha = spento ? 0.04 : 0.16 + Math.min(0.34, 0.05 * Math.log2(1 + n));
+      contesto.lineWidth = 0.7 + Math.min(3.2, 0.55 * Math.log2(1 + n));
+      contesto.moveTo(p.x, p.y);
+      contesto.lineTo(q.x, q.y);
+      contesto.stroke();
+    }
+    contesto.setLineDash([]);
+    contesto.globalAlpha = 1;
+
+    // nodi, dal più lontano al più vicino
+    const ordinati = [...proiettati.entries()].sort((a, b) => b[1].z - a[1].z);
+    stato.schermo = ordinati.map(([id, p]) => {
+      const nodo = stato.nodi.find((n) => n.id === id);
+      const base = id === 'e' ? 9 : 4 + Math.min(8, 1.5 * Math.log2(1 + (nodo?.valore ?? 0)));
+      const raggio = Math.max(2.4, base * p.f);
+      return { id, nodo, p, raggio };
+    });
+
+    for (const { id, nodo, p, raggio } of stato.schermo) {
+      const spento = scelto && !connessi.has(id);
+      contesto.globalAlpha = spento ? 0.18 : 1;
+      contesto.beginPath();
+      contesto.arc(p.x, p.y, raggio, 0, Math.PI * 2);
+      contesto.fillStyle = nodo.colore ?? '#9aa3ad';
+      contesto.fill();
+      if (id === scelto) {
+        contesto.beginPath();
+        contesto.arc(p.x, p.y, raggio + 3, 0, Math.PI * 2);
+        contesto.strokeStyle = '#ffffff';
+        contesto.lineWidth = 2;
+        contesto.stroke();
+      }
+    }
+
+    // etichette: prima il centro, poi le altre; se due si sovrappongono vince la prima
+    contesto.font = '600 12px Montserrat, system-ui, sans-serif';
+    contesto.textBaseline = 'middle';
+    const centro = stato.schermo.find((s) => s.id === 'e');
+    const ordine = centro ? [centro, ...stato.schermo.filter((s) => s.id !== 'e')] : stato.schermo;
+    const occupati = [];
+    const sovrapposto = (r) => occupati.some((o) => !(r.x + r.w < o.x || r.x > o.x + o.w || r.y + r.h < o.y || r.y > o.y + o.h));
+    for (const { nodo, p, raggio } of ordine) {
+      if (!nodo?.etichetta) continue;
+      const spento = scelto && !connessi.has(nodo.id);
+      contesto.globalAlpha = spento ? 0.18 : 1;
+      const aDestra = p.x >= w / 2;
+      contesto.textAlign = aDestra ? 'left' : 'right';
+      const larghezza = contesto.measureText(nodo.etichetta).width;
+      const x = p.x + (aDestra ? raggio + 6 : -raggio - 6);
+      const r = { x: aDestra ? x : x - larghezza, y: p.y - 8, w: larghezza, h: 16 };
+      if (sovrapposto(r)) continue;
+      occupati.push(r);
+      contesto.lineWidth = 3;
+      contesto.strokeStyle = '#0b0f16';
+      contesto.strokeText(nodo.etichetta, x, p.y + 1);
+      contesto.fillStyle = '#eef3fa';
+      contesto.fillText(nodo.etichetta, x, p.y + 1);
+    }
+    contesto.globalAlpha = 1;
+
+    if (stato.movimento && !stato.trascinando) {
+      stato.camera.yaw += 0.0022;
+      stato.raf = requestAnimationFrame(disegna);
+    } else {
+      stato.raf = 0;
+    }
+  }
+
+  function avvia() {
+    if (!stato.raf) stato.raf = requestAnimationFrame(disegna);
+  }
+
+  function trovaNodo(x, y) {
+    let migliore = null;
+    for (const s of stato.schermo) {
+      const d = Math.hypot(s.p.x - x, s.p.y - y);
+      if (d <= s.raggio + 8 && (!migliore || d < migliore.d)) migliore = { id: s.id, d };
+    }
+    return migliore?.id ?? null;
+  }
+
+  const suPointerDown = (e) => {
+    canvas.setPointerCapture?.(e.pointerId);
+    stato.trascinando = true;
+    stato.mosso = false;
+    stato.ultimo = { x: e.clientX, y: e.clientY };
+    canvas.style.cursor = 'grabbing';
+  };
+  const suPointerMove = (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const x = e.clientX - rect.left; const y = e.clientY - rect.top;
+    if (!stato.trascinando) {
+      canvas.style.cursor = trovaNodo(x, y) ? 'pointer' : 'grab';
+      return;
+    }
+    const dx = e.clientX - stato.ultimo.x; const dy = e.clientY - stato.ultimo.y;
+    if (Math.hypot(dx, dy) > 3) stato.mosso = true;
+    stato.camera.yaw += dx * 0.006;
+    stato.camera.pitch = Math.max(-1.35, Math.min(1.35, stato.camera.pitch + dy * 0.004));
+    stato.ultimo = { x: e.clientX, y: e.clientY };
+    if (!stato.raf) disegna();
+  };
+  const suPointerUp = (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const x = e.clientX - rect.left; const y = e.clientY - rect.top;
+    stato.trascinando = false;
+    canvas.style.cursor = 'grab';
+    if (!stato.mosso) {
+      const id = trovaNodo(x, y);
+      if (id) stato.onScelta(id);
+    }
+  };
+  const suWheel = (e) => {
+    e.preventDefault();
+    stato.camera.zoom = Math.max(0.55, Math.min(2.4, stato.camera.zoom * (e.deltaY > 0 ? 0.92 : 1.08)));
+    if (!stato.raf) disegna();
+  };
+  const suTastiera = (e) => {
+    if (e.key === 'ArrowLeft') stato.camera.yaw -= 0.08;
+    else if (e.key === 'ArrowRight') stato.camera.yaw += 0.08;
+    else if (e.key === 'ArrowUp') stato.camera.pitch = Math.max(-1.35, stato.camera.pitch - 0.06);
+    else if (e.key === 'ArrowDown') stato.camera.pitch = Math.min(1.35, stato.camera.pitch + 0.06);
+    else if (e.key === '+' || e.key === '=') stato.camera.zoom = Math.min(2.4, stato.camera.zoom * 1.08);
+    else if (e.key === '-') stato.camera.zoom = Math.max(0.55, stato.camera.zoom * 0.92);
+    else return;
+    e.preventDefault();
+    if (!stato.raf) disegna();
+  };
+
+  canvas.addEventListener('pointerdown', suPointerDown);
+  canvas.addEventListener('pointermove', suPointerMove);
+  canvas.addEventListener('pointerup', suPointerUp);
+  canvas.addEventListener('pointercancel', suPointerUp);
+  canvas.addEventListener('wheel', suWheel, { passive: false });
+  canvas.addEventListener('keydown', suTastiera);
+  const osservatore = new ResizeObserver(() => { if (!stato.raf) disegna(); });
+  osservatore.observe(canvas);
+
+  ricalcola();
+  avvia();
+
+  return {
+    aggiorna(nuovi = {}) {
+      if (nuovi.nodi) stato.nodi = nuovi.nodi;
+      if (nuovi.archi) stato.archi = nuovi.archi;
+      if (nuovi.accese) stato.accese = nuovi.accese;
+      if ('selezione' in nuovi) stato.selezione = nuovi.selezione;
+      if ('movimento' in nuovi) stato.movimento = nuovi.movimento;
+      if (nuovi.onScelta) stato.onScelta = nuovi.onScelta;
+      if (firmaDati() !== stato.firma) ricalcola();
+      if (stato.movimento && !stato.trascinando) avvia(); else disegna();
+    },
+    ridisegna() { disegna(); },
+    distruggi() {
+      cancelAnimationFrame(stato.raf);
+      osservatore.disconnect();
+      canvas.removeEventListener('pointerdown', suPointerDown);
+      canvas.removeEventListener('pointermove', suPointerMove);
+      canvas.removeEventListener('pointerup', suPointerUp);
+      canvas.removeEventListener('pointercancel', suPointerUp);
+      canvas.removeEventListener('wheel', suWheel);
+      canvas.removeEventListener('keydown', suTastiera);
+    },
+    scelte() { return stato.schermo.map(({ id, p }) => ({ id, x: p.x, y: p.y })); },
+    debug() { return { camera: { ...stato.camera }, nodi: stato.nodi.length, archi: stato.archi.length, pos: [...stato.pos.entries()].slice(0, 4), schermo: stato.schermo.slice(0, 4), w: canvas.clientWidth, h: canvas.clientHeight }; },
+  };
+}

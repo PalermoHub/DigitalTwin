@@ -2812,3 +2812,7 @@ a.scheda-tel { min-height: 40px; }
 :root[data-tema="scuro"] { --cad-asse: rgba(80, 255, 120, .85); }
 canvas.maplibregl-canvas.con-cad { cursor: none; }
 canvas.maplibregl-canvas.con-cad.cad-pan { cursor: grabbing; }
+
+/* Link primario dentro una sezione della scheda (es. «Che cosa sappiamo di questo edificio»): resta nella sezione, non nel piede */
+.scheda-link-primario { margin-top: 10px; background: var(--accent); color: var(--accent-ink); border: 1px solid transparent; }
+.scheda-link-primario:hover, .scheda-link-primario:focus-visible { background: var(--accent-strong); color: var(--accent-strong-ink); }

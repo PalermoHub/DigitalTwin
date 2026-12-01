@@ -3,7 +3,7 @@
  "cosa": [
   "Grafo",
   "Edifici",
-  "Toglie la sezione «Collegamenti» dalla scheda e sistema la legenda",
-  "Aggiunge i collegamenti tra edifici e strati (scheda, tabella, città 3D)"
+  "Aggiunge la mappa dei flussi per edificio",
+  "Toglie la sezione «Collegamenti» dalla scheda e sistema la legenda"
  ]
 }

@@ -50,8 +50,15 @@
         <option value="">Scegli un edificio…</option>
       </select>
     </div>
+    <span class="flussi-viste" role="group" aria-label="Tipo di grafico">
+      <button type="button" id="flussi-vista-3d" class="flussi-pulsante" aria-pressed="true">Grafo 3D</button>
+      <button type="button" id="flussi-vista-sankey" class="flussi-pulsante" aria-pressed="false">Sankey</button>
+    </span>
+    <button type="button" id="flussi-movimento" class="flussi-pulsante" aria-pressed="true">Movimento</button>
     <button type="button" id="flussi-vista-elenco" class="flussi-pulsante" aria-pressed="false">Vista elenco</button>
   </form>
+
+  <p class="flussi-aiuto">Non conosci il numero dell'edificio? <a href="mappa.html">Apri la mappa</a> e clicca il fabbricato: nella scheda trovi «Che cosa sappiamo di questo edificio».</p>
 
   <div id="flussi-risultati" class="flussi-risultati" hidden></div>
   <div id="flussi-legenda" class="flussi-legenda" hidden></div>
@@ -69,6 +76,10 @@
           <li><button type="button" data-fid="57536">Scheda PEBA, Piazza Marina 46 (57536)</button></li>
           <li><button type="button" data-fid="1">Un edificio qualunque (1)</button></li>
         </ul>
+      </div>
+      <div id="flussi-grafo3d" class="flussi-grafo3d" hidden>
+        <canvas id="flussi-canvas" tabindex="0" aria-label="Grafo tridimensionale dei flussi: fonti a sinistra, edificio o città al centro, temi a destra. Trascina per ruotare, rotella per ingrandire, clic su un nodo per i dettagli."></canvas>
+        <p class="flussi-istruzioni3d">Trascina per ruotare · rotella o due dita per ingrandire · clic su un nodo per i dettagli</p>
       </div>
       <div id="flussi-tela" class="flussi-tela" hidden></div>
       <div id="flussi-elenco" class="flussi-elenco" hidden></div>

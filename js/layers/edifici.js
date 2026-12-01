@@ -55,7 +55,7 @@ export default {
         strato: 'edificato',
         titolo: 'Edificio',
         icona: 'edificio',
-        link: fid != null ? { url: `mappa-edificio.html?fid=${fid}`, testo: 'Che cosa sappiamo di questo edificio', icona: 'edificio' } : undefined,
+        link: fid != null ? { url: `mappa-edificio.html?fid=${fid}`, testo: 'Che cosa sappiamo di questo edificio', icona: 'edificio', etichetta: 'apre una nuova pagina', primario: true } : undefined,
         gruppi: [{ righe: [
           ...righe([['Altezza', p.altezza != null ? `${Number(p.altezza).toFixed(1)} m` : null]]),
           rigaUso(p.occupancy), // UNK è debole: monumenti, scuole e seggi lo migliorano nella stessa scheda
