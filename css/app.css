@@ -2886,3 +2886,34 @@ html.solo-scheda #scheda .scheda-corpo { overflow-y: auto; }
   .scheda-grafo-popup { left: 8px; top: 8px; width: calc(100vw - 16px); }
   .scheda-grafo-popup-tela { height: min(320px, 52vh); }
 }
+
+/* Grafo 3D con il tema chiaro (predefinito): sfondo, testata e finestra chiari */
+:root:not([data-tema="scuro"]) .scheda-grafo {
+  background: radial-gradient(circle at 50% 45%, #fbfdff 0%, #e9eff8 78%);
+  color: var(--text); border-color: var(--border);
+}
+:root:not([data-tema="scuro"]) .scheda-grafo-testa { background: rgb(255 255 255 / .55); }
+:root:not([data-tema="scuro"]) .scheda-grafo-testa h3,
+:root:not([data-tema="scuro"]) .scheda-grafo-nota { color: var(--text-muted); }
+:root:not([data-tema="scuro"]) .scheda-grafo-toggle { color: var(--text); background: rgb(255 255 255 / .72); border-color: var(--border-ui); }
+:root:not([data-tema="scuro"]) .scheda-grafo-toggle:hover,
+:root:not([data-tema="scuro"]) .scheda-grafo-toggle:focus-visible { background: var(--surface); }
+:root:not([data-tema="scuro"]) .scheda-grafo-popup {
+  background: var(--surface); color: var(--text); border-color: var(--border);
+  box-shadow: 0 24px 70px rgb(20 30 50 / .22);
+}
+:root:not([data-tema="scuro"]) .scheda-grafo-popup-testa {
+  background: linear-gradient(180deg, #fbfdff, #edf2f9); border-bottom-color: var(--border);
+}
+:root:not([data-tema="scuro"]) .scheda-grafo-popup-icona { background: var(--accent-soft); color: var(--accent-strong); }
+:root:not([data-tema="scuro"]) .scheda-grafo-popup-titolo strong { color: var(--text-muted); }
+:root:not([data-tema="scuro"]) .scheda-grafo-popup-nome { color: var(--accent-strong); }
+:root:not([data-tema="scuro"]) .scheda-grafo-popup-sottotitolo { color: var(--text-muted); }
+:root:not([data-tema="scuro"]) .scheda-grafo-popup-chiudi { color: var(--text-muted); }
+:root:not([data-tema="scuro"]) .scheda-grafo-popup-chiudi:hover,
+:root:not([data-tema="scuro"]) .scheda-grafo-popup-chiudi:focus-visible { background: var(--surface-hover); color: var(--text); }
+:root:not([data-tema="scuro"]) .scheda-grafo-popup-tela { background: radial-gradient(circle at 50% 45%, #fbfdff 0%, #e9eff8 78%); }
+:root:not([data-tema="scuro"]) .scheda-grafo-popup-piede { background: var(--surface-alt); border-top-color: var(--border); color: var(--text-muted); }
+:root:not([data-tema="scuro"]) .scheda-grafo-popup-ricentra { color: var(--text); background: var(--surface); border-color: var(--border-ui); }
+:root:not([data-tema="scuro"]) .scheda-grafo-popup-ricentra:hover,
+:root:not([data-tema="scuro"]) .scheda-grafo-popup-ricentra:focus-visible { background: var(--surface-hover); }

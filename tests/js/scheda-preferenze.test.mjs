@@ -191,3 +191,8 @@ test('leggiPreferenze: scarta il tipo obsoleto «colonnina» (una sezione per op
   assert.deepEqual(Object.keys(p.visti), ['pai']);
   assert.deepEqual(p.nascoste, { sezioni: ['pai'], righe: ['pai/Sigla'] });
 });
+
+test('elencoPannello: un visto senza titolo non fa fallire l’ordinamento', () => {
+  const p = { nascoste: { sezioni: [], righe: [] }, visti: { senzaTitolo: { righe: [] } } };
+  assert.doesNotThrow(() => elencoPannello(p));
+});

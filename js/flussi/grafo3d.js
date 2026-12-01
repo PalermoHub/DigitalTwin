@@ -175,13 +175,14 @@ export function creaGrafo3D(canvas, opzioni) {
     if (!canvas.clientWidth || !canvas.clientHeight) { stato.raf = 0; return; } // nascosto: niente lavoro
     adattaCanvas();
     const w = larghezzaCSS(); const h = altezzaCSS();
+    const notte = document.documentElement.dataset.tema === 'scuro';
     contesto.clearRect(0, 0, w, h);
     const alone = contesto.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, Math.min(w, h) * 0.62);
-    alone.addColorStop(0, 'rgba(74, 110, 170, .20)');
+    alone.addColorStop(0, notte ? 'rgba(74, 110, 170, .20)' : 'rgba(47, 111, 214, .10)');
     alone.addColorStop(1, 'rgba(0, 0, 0, 0)');
     contesto.fillStyle = alone;
     contesto.fillRect(0, 0, w, h);
-    contesto.strokeStyle = 'rgba(140, 170, 220, .07)';
+    contesto.strokeStyle = notte ? 'rgba(140, 170, 220, .07)' : 'rgba(47, 111, 214, .10)';
     contesto.lineWidth = 1;
     for (const raggioAnello of [0.2, 0.34, 0.48]) {
       contesto.beginPath();
@@ -222,10 +223,10 @@ export function creaGrafo3D(canvas, opzioni) {
       contesto.beginPath();
       contesto.setLineDash(TRATTEGGIO[a.affid] ?? []);
       contesto.strokeStyle = colore;
-      contesto.globalAlpha = spento ? 0.04 : 0.18 + Math.min(0.36, 0.05 * Math.log2(1 + n));
+      contesto.globalAlpha = spento ? 0.04 : (notte ? 0.18 : 0.24) + Math.min(notte ? 0.36 : 0.32, 0.05 * Math.log2(1 + n));
       contesto.lineWidth = 0.8 + Math.min(3.4, 0.55 * Math.log2(1 + n));
       contesto.shadowColor = colore;
-      contesto.shadowBlur = spento ? 0 : 5;
+      contesto.shadowBlur = spento ? 0 : (notte ? 5 : 4);
       contesto.moveTo(p.x, p.y);
       contesto.lineTo(q.x, q.y);
       contesto.stroke();
@@ -245,8 +246,8 @@ export function creaGrafo3D(canvas, opzioni) {
 
     for (const { id, nodo, p, raggio } of stato.schermo) {
       const spento = scelto && !connessi.has(id);
-      const colore = nodo.colore ?? '#9aa3ad';
-      contesto.globalAlpha = spento ? 0.05 : id === 'e' ? 0.22 : 0.14;
+      const colore = id === 'e' ? (notte ? '#e8edf5' : '#1f2430') : (nodo.colore ?? '#9aa3ad');
+      contesto.globalAlpha = spento ? 0.05 : (id === 'e' ? (notte ? 0.22 : 0.18) : (notte ? 0.14 : 0.12));
       contesto.beginPath();
       contesto.arc(p.x, p.y, raggio * (id === 'e' ? 2.8 : 2.1), 0, Math.PI * 2);
       contesto.fillStyle = colore;
@@ -263,7 +264,7 @@ export function creaGrafo3D(canvas, opzioni) {
       if (id === scelto) {
         contesto.beginPath();
         contesto.arc(p.x, p.y, raggio + 3, 0, Math.PI * 2);
-        contesto.strokeStyle = '#ffffff';
+        contesto.strokeStyle = notte ? '#ffffff' : '#1f2430';
         contesto.lineWidth = 2;
         contesto.stroke();
       }
@@ -293,12 +294,17 @@ export function creaGrafo3D(canvas, opzioni) {
       if (sovrapposto(r)) continue;
       occupati.push(r);
       stato.etichette.push({ id: nodo.id, x: r.x - 5, y: r.y - 1, w: r.w + 10, h: r.h + 2 });
-      contesto.fillStyle = eCentro ? 'rgba(245, 166, 35, .96)' : 'rgba(9, 13, 20, .74)';
+      contesto.fillStyle = eCentro ? 'rgba(245, 166, 35, .96)' : (notte ? 'rgba(9, 13, 20, .74)' : 'rgba(255, 255, 255, .92)');
       contesto.beginPath();
       if (contesto.roundRect) contesto.roundRect(r.x - 5, r.y - 1, r.w + 10, r.h + 2, 8);
       else contesto.rect(r.x - 5, r.y - 1, r.w + 10, r.h + 2);
       contesto.fill();
-      contesto.fillStyle = eCentro ? '#1a1206' : (nodo.id === stato.selezione ? '#ffffff' : '#e6edf7');
+      if (!eCentro && !notte) {
+        contesto.strokeStyle = 'rgba(27, 31, 36, .12)';
+        contesto.lineWidth = 1;
+        contesto.stroke();
+      }
+      contesto.fillStyle = eCentro ? '#1a1206' : (notte ? (nodo.id === stato.selezione ? '#ffffff' : '#e6edf7') : '#1b1f24');
       contesto.fillText(nodo.etichetta, x, p.y + 1);
     }
     contesto.globalAlpha = 1;
@@ -311,15 +317,15 @@ export function creaGrafo3D(canvas, opzioni) {
         const larghezza = contesto.measureText(testo).width;
         const x = Math.min(w - larghezza - 8, Math.max(8, s.p.x + s.raggio + 6));
         const y = Math.max(16, Math.min(h - 10, s.p.y - 16));
-        contesto.fillStyle = 'rgba(11, 15, 22, .96)';
-        contesto.strokeStyle = '#f5a623';
+        contesto.fillStyle = notte ? 'rgba(11, 15, 22, .96)' : 'rgba(255, 255, 255, .98)';
+        contesto.strokeStyle = notte ? '#f5a623' : '#b45309';
         contesto.lineWidth = 1;
         contesto.beginPath();
         if (contesto.roundRect) contesto.roundRect(x - 6, y - 10, larghezza + 12, 20, 8);
         else contesto.rect(x - 6, y - 10, larghezza + 12, 20);
         contesto.fill();
         contesto.stroke();
-        contesto.fillStyle = '#ffffff';
+        contesto.fillStyle = notte ? '#ffffff' : '#1b1f24';
         contesto.textAlign = 'left';
         contesto.fillText(testo, x, y);
         stato.etichette.push({ id: s.id, x: x - 6, y: y - 10, w: larghezza + 12, h: 20 });
@@ -415,6 +421,8 @@ export function creaGrafo3D(canvas, opzioni) {
   canvas.addEventListener('keydown', suTastiera);
   const osservatore = new ResizeObserver(() => { if (!stato.raf) disegna(); });
   osservatore.observe(canvas);
+  const osservatoreTema = new MutationObserver(() => { if (!stato.raf) disegna(); });
+  osservatoreTema.observe(document.documentElement, { attributes: true, attributeFilter: ['data-tema'] });
 
   ricalcola();
   avvia();
@@ -434,6 +442,7 @@ export function creaGrafo3D(canvas, opzioni) {
     distruggi() {
       cancelAnimationFrame(stato.raf);
       osservatore.disconnect();
+      osservatoreTema.disconnect();
       canvas.removeEventListener('pointerdown', suPointerDown);
       canvas.removeEventListener('pointermove', suPointerMove);
       canvas.removeEventListener('pointerup', suPointerUp);

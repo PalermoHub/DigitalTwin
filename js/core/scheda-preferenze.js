@@ -73,7 +73,7 @@ export function elencoPannello(preferenze) {
       tipo, titolo: v.titolo, visibile: !sezioniNascoste.has(tipo),
       righe: v.righe.map(etichetta => ({ etichetta, visibile: !righeNascoste.has(chiaveRiga(tipo, etichetta)) })),
     }))
-    .sort((a, b) => a.titolo.localeCompare(b.titolo, 'it'));
+    .sort((a, b) => String(a.titolo ?? '').localeCompare(String(b.titolo ?? ''), 'it'));
 }
 
 const senza = (elenco, valore) => elenco.filter(x => x !== valore);

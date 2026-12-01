@@ -196,3 +196,7 @@ body.pagina-flussi #app-footer { position: static; }
 .flussi-dialog-testa h2 { margin: 0; font-size: var(--fs-md); }
 .flussi-dialog iframe { display: block; width: 100%; height: calc(100% - 52px); border: 0; background: var(--surface); }
 @media (max-width: 620px) { .flussi-dialog { width: 100vw; height: 100dvh; border: 0; border-radius: 0; margin: 0; } }
+
+/* Il grafo 3D della pagina segue il tema chiaro/scuro (il motore canvas legge data-tema) */
+:root:not([data-tema="scuro"]) .flussi-grafo3d { background: radial-gradient(circle at 50% 40%, #fbfdff 0%, #e7eef8 78%); }
+:root:not([data-tema="scuro"]) .flussi-istruzioni3d { color: var(--text-muted); }

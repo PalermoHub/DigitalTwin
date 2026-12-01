@@ -233,7 +233,7 @@ function mostra(contenitore, lngLat, dati, chiusura, adattaVista, pref, tabInizi
     corpo.scrollTop = 0;
   };
   const apriSezione = id => {
-    if (id === 'centro') { corpo.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    if (id === 'e') { corpo.scrollTo({ top: 0, behavior: 'smooth' }); return; }
     if (!id.startsWith('tab:')) return;
     const tab = id.slice(4);
     indice.querySelector(`[data-tab="${CSS.escape(tab)}"]`)?.click();
@@ -246,7 +246,7 @@ function mostra(contenitore, lngLat, dati, chiusura, adattaVista, pref, tabInizi
 
   const aggiornaGrafo = visibili => {
     const centro = titoloTesto === tr('scheda.titoloGenerico') ? tr('scheda.tab.luogo') : titoloTesto;
-    const nodi = [{ id: 'centro', etichetta: tl(centro), categoria: 'centro', colore: '#e8edf5', valore: 1 }];
+    const nodi = [{ id: 'e', etichetta: tl(centro), categoria: 'centro', colore: '#e8edf5', valore: 1 }];
     const archi = [];
     const categorie = new Set(['centro']);
     const perTab = new Map();
@@ -261,7 +261,7 @@ function mostra(contenitore, lngLat, dati, chiusura, adattaVista, pref, tabInizi
         id: `tab:${tab}`, etichetta: `${nome}${n > 1 ? ` · ${n}` : ''}`,
         categoria: tab, colore: COLORE_TAB[tab] ?? '#9aa3ad', valore: n,
       });
-      archi.push({ da: 'centro', a: `tab:${tab}`, peso: n, colore: COLORE_TAB[tab] ?? '#9aa3ad' });
+      archi.push({ da: 'e', a: `tab:${tab}`, peso: n, colore: COLORE_TAB[tab] ?? '#9aa3ad' });
     }
     if (grafoScelto && !nodi.some(n => n.id === grafoScelto)) grafoScelto = null;
     popupDati = { nodi, archi, accese: categorie, nome: tl(titoloTesto === tr('scheda.titoloGenerico') ? tr('scheda.tab.luogo') : titoloTesto) };
