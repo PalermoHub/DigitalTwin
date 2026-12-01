@@ -3993,14 +3993,14 @@
   "lbl.Che cosa sappiamo di questo edificio": "What we know about this building",
   "lbl.apre una nuova pagina": "opens a new page",
   "scheda.grafo.titolo": "Data graph",
-  "scheda.grafo.nota": "Click a node to open its tab and card.",
-  "scheda.grafo.aria": "Three-dimensional graph of the sheet information. Drag to rotate, click a node to open its tab.",
+  "scheda.grafo.nota": "Click a node to open its tab; a second click restores the graph.",
+  "scheda.grafo.aria": "Three-dimensional graph of the sheet information. Drag to rotate; a click on a node opens its tab, a second click restores the graph.",
   "scheda.grafo.mostra": "Show",
   "scheda.grafo.nascondi": "Hide",
   "scheda.grafo.finestra": "Window",
   "scheda.grafo.finestra.tip": "Open the graph in a movable window",
   "scheda.grafo.chiudi": "Close",
-  "scheda.grafo.sottotitolo": "Click a node to open its tab",
+  "scheda.grafo.sottotitolo": "Click a node to open its tab, a second click restores the graph",
   "scheda.grafo.istruzioni": "Drag to rotate · wheel or two fingers to zoom",
   "scheda.grafo.ricentra": "Recenter"
 }

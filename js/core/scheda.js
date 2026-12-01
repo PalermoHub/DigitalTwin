@@ -232,10 +232,23 @@ function mostra(contenitore, lngLat, dati, chiusura, adattaVista, pref, tabInizi
     }
     corpo.scrollTop = 0;
   };
+  // Un clic su un nodo apre il tab della scheda e lo mette in evidenza; un secondo clic sullo stesso nodo
+  // (o uno sul centro) toglie l'evidenza: il grafo torna com'era, senza cambiare tab.
+  const ripristinaGrafo = () => {
+    grafoScelto = null;
+    grafoScheda?.aggiorna({ selezione: null });
+    grafoPopup?.aggiorna({ selezione: null });
+  };
   const apriSezione = id => {
-    if (id === 'e') { corpo.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    if (!id) return;
+    if (id === 'e') {
+      ripristinaGrafo();
+      corpo.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
     if (!id.startsWith('tab:')) return;
     const tab = id.slice(4);
+    if (id === grafoScelto && attiva === tab) { ripristinaGrafo(); return; }
     indice.querySelector(`[data-tab="${CSS.escape(tab)}"]`)?.click();
     grafoScelto = id;
     grafoScheda?.aggiorna({ selezione: id });
