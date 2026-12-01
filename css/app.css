@@ -2896,6 +2896,9 @@ html.solo-scheda #scheda .scheda-corpo { overflow-y: auto; }
 .scheda-catasto-dialog-corpo { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 16px 18px; }
 .scheda-catasto-dialog-corpo .scheda-sez { border-top: 0; margin: 0; padding: 0; }
 .scheda-catasto-dialog-corpo .scheda-sez > summary { position: sticky; top: 0; z-index: 1; background: var(--surface); }
+/* «scheda completa»: i dettagli si vedono sempre, anche se nella scheda normale sono spenti */
+.scheda-catasto-dialog .scheda-dettagli { display: none; }
+.scheda-catasto-dialog .scheda-esteso { display: block !important; }
 @media (max-width: 620px) {
   .scheda-catasto-dialog { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; border: 0; border-radius: 0; }
 }
