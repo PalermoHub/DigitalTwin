@@ -246,13 +246,27 @@ function mostra(contenitore, lngLat, dati, chiusura, adattaVista, pref, tabInizi
       corpo.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
-    if (!id.startsWith('tab:')) return;
-    const tab = id.slice(4);
+    // sez:<tab>:<chiave> è una scheda dentro un tab (il catasto in Strumenti urbanistici):
+    // apre il tab e porta in vista la sua scheda completa, non solo la cima del tab
+    const sezione = id.startsWith('sez:') ? id.split(':') : null;
+    const tab = sezione ? sezione[1] : id.startsWith('tab:') ? id.slice(4) : null;
+    if (!tab) return;
     if (id === grafoScelto && attiva === tab) { ripristinaGrafo(); return; }
     indice.querySelector(`[data-tab="${CSS.escape(tab)}"]`)?.click();
     grafoScelto = id;
     grafoScheda?.aggiorna({ selezione: id });
     grafoPopup?.aggiorna({ selezione: id });
+    if (sezione) {
+      const chiave = sezione.slice(2).join(':');
+      const scelta = [...corpo.querySelectorAll('.scheda-sez')]
+        .find(sz => sz.dataset.chiave === chiave && sz.dataset.tab === tab);
+      if (scelta) {
+        scelta.open = true;
+        const cima = scelta.getBoundingClientRect().top - corpo.getBoundingClientRect().top + corpo.scrollTop - 8;
+        corpo.scrollTo({ top: Math.max(0, cima), behavior: 'smooth' });
+        return;
+      }
+    }
     corpo.scrollTo({ top: 0, behavior: 'smooth' });
   };
   apriSezioneCorrente = apriSezione;
@@ -263,7 +277,9 @@ function mostra(contenitore, lngLat, dati, chiusura, adattaVista, pref, tabInizi
     const archi = [];
     const categorie = new Set(['centro']);
     const perTab = new Map();
+    let catasto = null; // la scheda completa della particella, mostrata quando lo strato del catasto è acceso
     for (const s of visibili.sezioni) {
+      if (s.chiave === 'particella') catasto = s;
       const tab = tabDi(+s.peso, s.chiave);
       perTab.set(tab, (perTab.get(tab) ?? 0) + 1);
     }
@@ -275,6 +291,14 @@ function mostra(contenitore, lngLat, dati, chiusura, adattaVista, pref, tabInizi
         categoria: tab, colore: COLORE_TAB[tab] ?? '#9aa3ad', valore: n,
       });
       archi.push({ da: 'e', a: `tab:${tab}`, peso: n, colore: COLORE_TAB[tab] ?? '#9aa3ad' });
+    }
+    // Il catasto non ha un tab suo: la sua scheda completa sta dentro Strumenti urbanistici,
+    // quindi nel grafo è un nodo figlio di quel tab, con il suo colore.
+    if (catasto) {
+      const tab = tabDi(+catasto.peso, catasto.chiave);
+      const nodoCatasto = `sez:${tab}:particella`;
+      nodi.push({ id: nodoCatasto, etichetta: tr('scheda.grafo.catasto'), categoria: tab, colore: COLORE_CATASTO, valore: 1 });
+      archi.push({ da: `tab:${tab}`, a: nodoCatasto, peso: 1, colore: COLORE_CATASTO });
     }
     if (grafoScelto && !nodi.some(n => n.id === grafoScelto)) grafoScelto = null;
     popupDati = { nodi, archi, accese: categorie, nome: tl(titoloTesto === tr('scheda.titoloGenerico') ? tr('scheda.tab.luogo') : titoloTesto) };
@@ -512,6 +536,7 @@ const COLORE_TAB = {
   popolazione: '#2f6fd6', terreno: '#8a6d4a', servizi: '#e08600', pnrr: '#0e8a9e',
   opere: '#b5651d', piano: '#178a63', 'pronto-soccorso': '#c46f00', rndt: '#6b7280',
 };
+const COLORE_CATASTO = '#2f9e44'; // il catasto ha un nodo suo dentro Strumenti urbanistici
 let grafoPopup = null; // grafo nella finestra staccata
 let grafoInFinestra = false;
 let nascondiGrafoCorrente = () => {};

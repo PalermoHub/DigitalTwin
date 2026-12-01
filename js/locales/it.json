@@ -3993,14 +3993,15 @@
   "lbl.Che cosa sappiamo di questo edificio": "Che cosa sappiamo di questo edificio",
   "lbl.apre una nuova pagina": "apre una nuova pagina",
   "scheda.grafo.titolo": "Grafo dei dati",
-  "scheda.grafo.nota": "Clicca un nodo per aprire il suo tab; un secondo clic ripristina il grafo.",
-  "scheda.grafo.aria": "Grafo tridimensionale delle informazioni della scheda. Trascina per ruotare; un clic su un nodo apre il suo tab, un secondo clic ripristina il grafo.",
+  "scheda.grafo.nota": "Clicca un nodo per aprire il suo tab o la sua scheda; un secondo clic ripristina il grafo.",
+  "scheda.grafo.aria": "Grafo tridimensionale delle informazioni della scheda. Trascina per ruotare; un clic su un nodo apre il suo tab o la sua scheda, un secondo clic ripristina il grafo.",
   "scheda.grafo.mostra": "Mostra",
   "scheda.grafo.nascondi": "Nascondi",
   "scheda.grafo.finestra": "Finestra",
   "scheda.grafo.finestra.tip": "Apri il grafo in una finestra che puoi spostare",
   "scheda.grafo.chiudi": "Chiudi",
-  "scheda.grafo.sottotitolo": "Clicca un nodo per aprire il suo tab, un secondo clic ripristina il grafo",
+  "scheda.grafo.sottotitolo": "Clicca un nodo per aprire il suo tab o la sua scheda, un secondo clic ripristina il grafo",
+  "scheda.grafo.catasto": "Catasto",
   "scheda.grafo.istruzioni": "Trascina per ruotare · rotella o due dita per ingrandire",
   "scheda.grafo.ricentra": "Ricentra"
 }
