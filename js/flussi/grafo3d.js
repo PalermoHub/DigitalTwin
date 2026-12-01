@@ -176,6 +176,18 @@ export function creaGrafo3D(canvas, opzioni) {
     adattaCanvas();
     const w = larghezzaCSS(); const h = altezzaCSS();
     contesto.clearRect(0, 0, w, h);
+    const alone = contesto.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, Math.min(w, h) * 0.62);
+    alone.addColorStop(0, 'rgba(74, 110, 170, .20)');
+    alone.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    contesto.fillStyle = alone;
+    contesto.fillRect(0, 0, w, h);
+    contesto.strokeStyle = 'rgba(140, 170, 220, .07)';
+    contesto.lineWidth = 1;
+    for (const raggioAnello of [0.2, 0.34, 0.48]) {
+      contesto.beginPath();
+      contesto.arc(w / 2, h / 2, Math.min(w, h) * raggioAnello, 0, Math.PI * 2);
+      contesto.stroke();
+    }
 
     const nodiVisibili = stato.nodi.filter(visibile);
     const idVisibili = new Set(nodiVisibili.map((n) => n.id));
@@ -202,19 +214,24 @@ export function creaGrafo3D(canvas, opzioni) {
       .filter((a) => a.p && a.q)
       .sort((x, y) => (y.p.z + y.q.z) - (x.p.z + x.q.z));
 
+    contesto.lineCap = 'round';
     for (const { a, p, q } of archi) {
       const spento = scelto && !(connessi.has(a.da) && connessi.has(a.a));
       const n = a.n ?? a.peso ?? 1;
+      const colore = a.colore ?? '#8a93a3';
       contesto.beginPath();
       contesto.setLineDash(TRATTEGGIO[a.affid] ?? []);
-      contesto.strokeStyle = a.colore ?? '#8a93a3';
-      contesto.globalAlpha = spento ? 0.04 : 0.16 + Math.min(0.34, 0.05 * Math.log2(1 + n));
-      contesto.lineWidth = 0.7 + Math.min(3.2, 0.55 * Math.log2(1 + n));
+      contesto.strokeStyle = colore;
+      contesto.globalAlpha = spento ? 0.04 : 0.18 + Math.min(0.36, 0.05 * Math.log2(1 + n));
+      contesto.lineWidth = 0.8 + Math.min(3.4, 0.55 * Math.log2(1 + n));
+      contesto.shadowColor = colore;
+      contesto.shadowBlur = spento ? 0 : 5;
       contesto.moveTo(p.x, p.y);
       contesto.lineTo(q.x, q.y);
       contesto.stroke();
     }
     contesto.setLineDash([]);
+    contesto.shadowBlur = 0;
     contesto.globalAlpha = 1;
 
     // nodi, dal più lontano al più vicino
@@ -228,11 +245,21 @@ export function creaGrafo3D(canvas, opzioni) {
 
     for (const { id, nodo, p, raggio } of stato.schermo) {
       const spento = scelto && !connessi.has(id);
+      const colore = nodo.colore ?? '#9aa3ad';
+      contesto.globalAlpha = spento ? 0.05 : id === 'e' ? 0.22 : 0.14;
+      contesto.beginPath();
+      contesto.arc(p.x, p.y, raggio * (id === 'e' ? 2.8 : 2.1), 0, Math.PI * 2);
+      contesto.fillStyle = colore;
+      contesto.fill();
       contesto.globalAlpha = spento ? 0.18 : 1;
+      contesto.save();
+      contesto.shadowColor = colore;
+      contesto.shadowBlur = id === 'e' ? 28 : 14;
       contesto.beginPath();
       contesto.arc(p.x, p.y, raggio, 0, Math.PI * 2);
-      contesto.fillStyle = nodo.colore ?? '#9aa3ad';
+      contesto.fillStyle = colore;
       contesto.fill();
+      contesto.restore();
       if (id === scelto) {
         contesto.beginPath();
         contesto.arc(p.x, p.y, raggio + 3, 0, Math.PI * 2);
@@ -244,7 +271,6 @@ export function creaGrafo3D(canvas, opzioni) {
 
     // etichette: prima il centro, poi le altre; se due si sovrappongono vince la prima
     const fontPx = Math.max(9, Math.min(12, Math.round(Math.min(w, h) / 28)));
-    contesto.font = FONT ?? `600 ${fontPx}px Montserrat, system-ui, sans-serif`;
     contesto.textBaseline = 'middle';
     const centro = stato.schermo.find((s) => s.id === 'e');
     const ordine = centro ? [centro, ...stato.schermo.filter((s) => s.id !== 'e')] : stato.schermo;
@@ -253,7 +279,11 @@ export function creaGrafo3D(canvas, opzioni) {
     const sovrapposto = (r) => occupati.some((o) => !(r.x + r.w < o.x || r.x > o.x + o.w || r.y + r.h < o.y || r.y > o.y + o.h));
     for (const { nodo, p, raggio } of ordine) {
       if (!nodo?.etichetta) continue;
+      const eCentro = nodo.id === 'e';
       const spento = scelto && !connessi.has(nodo.id);
+      contesto.font = eCentro
+        ? `700 ${Math.min(14, fontPx + 2)}px Montserrat, system-ui, sans-serif`
+        : (FONT ?? `600 ${fontPx}px Montserrat, system-ui, sans-serif`);
       contesto.globalAlpha = spento ? 0.18 : 1;
       const aDestra = p.x < w / 2;
       contesto.textAlign = aDestra ? 'left' : 'right';
@@ -262,11 +292,13 @@ export function creaGrafo3D(canvas, opzioni) {
       const r = { x: aDestra ? x : x - larghezza, y: p.y - 8, w: larghezza, h: 16 };
       if (sovrapposto(r)) continue;
       occupati.push(r);
-      stato.etichette.push({ id: nodo.id, x: r.x, y: r.y, w: r.w, h: r.h });
-      contesto.lineWidth = 3;
-      contesto.strokeStyle = '#0b0f16';
-      contesto.strokeText(nodo.etichetta, x, p.y + 1);
-      contesto.fillStyle = '#eef3fa';
+      stato.etichette.push({ id: nodo.id, x: r.x - 5, y: r.y - 1, w: r.w + 10, h: r.h + 2 });
+      contesto.fillStyle = eCentro ? 'rgba(245, 166, 35, .96)' : 'rgba(9, 13, 20, .74)';
+      contesto.beginPath();
+      if (contesto.roundRect) contesto.roundRect(r.x - 5, r.y - 1, r.w + 10, r.h + 2, 8);
+      else contesto.rect(r.x - 5, r.y - 1, r.w + 10, r.h + 2);
+      contesto.fill();
+      contesto.fillStyle = eCentro ? '#1a1206' : (nodo.id === stato.selezione ? '#ffffff' : '#e6edf7');
       contesto.fillText(nodo.etichetta, x, p.y + 1);
     }
     contesto.globalAlpha = 1;
@@ -277,14 +309,20 @@ export function creaGrafo3D(canvas, opzioni) {
       if (s?.nodo?.etichetta) {
         const testo = s.nodo.etichetta;
         const larghezza = contesto.measureText(testo).width;
-        const x = Math.min(w - larghezza - 6, Math.max(6, s.p.x + s.raggio + 6));
-        const y = Math.max(14, Math.min(h - 8, s.p.y - 14));
-        contesto.fillStyle = 'rgba(11, 15, 22, .94)';
-        contesto.fillRect(x - 4, y - 9, larghezza + 8, 18);
-        contesto.fillStyle = '#eef3fa';
+        const x = Math.min(w - larghezza - 8, Math.max(8, s.p.x + s.raggio + 6));
+        const y = Math.max(16, Math.min(h - 10, s.p.y - 16));
+        contesto.fillStyle = 'rgba(11, 15, 22, .96)';
+        contesto.strokeStyle = '#f5a623';
+        contesto.lineWidth = 1;
+        contesto.beginPath();
+        if (contesto.roundRect) contesto.roundRect(x - 6, y - 10, larghezza + 12, 20, 8);
+        else contesto.rect(x - 6, y - 10, larghezza + 12, 20);
+        contesto.fill();
+        contesto.stroke();
+        contesto.fillStyle = '#ffffff';
         contesto.textAlign = 'left';
         contesto.fillText(testo, x, y);
-        stato.etichette.push({ id: s.id, x: x - 4, y: y - 9, w: larghezza + 8, h: 18 });
+        stato.etichette.push({ id: s.id, x: x - 6, y: y - 10, w: larghezza + 12, h: 20 });
       }
     }
 
@@ -405,6 +443,7 @@ export function creaGrafo3D(canvas, opzioni) {
       canvas.removeEventListener('keydown', suTastiera);
     },
     scelte() { return stato.schermo.map(({ id, p }) => ({ id, x: p.x, y: p.y })); },
+    ricentra() { stato.camera.yaw = -0.45; stato.camera.pitch = 0.24; stato.camera.zoom = 1; if (!stato.raf) disegna(); },
     debug() { return { camera: { ...stato.camera }, nodi: stato.nodi.length, archi: stato.archi.length, pos: [...stato.pos.entries()].slice(0, 4), schermo: stato.schermo.slice(0, 4), w: canvas.clientWidth, h: canvas.clientHeight }; },
   };
 }

@@ -261,10 +261,11 @@ function mostra(contenitore, lngLat, dati, chiusura, adattaVista, pref, tabInizi
         id: `tab:${tab}`, etichetta: `${nome}${n > 1 ? ` · ${n}` : ''}`,
         categoria: tab, colore: COLORE_TAB[tab] ?? '#9aa3ad', valore: n,
       });
-      archi.push({ da: 'centro', a: `tab:${tab}`, peso: n });
+      archi.push({ da: 'centro', a: `tab:${tab}`, peso: n, colore: COLORE_TAB[tab] ?? '#9aa3ad' });
     }
     if (grafoScelto && !nodi.some(n => n.id === grafoScelto)) grafoScelto = null;
-    popupDati = { nodi, archi, accese: categorie };
+    popupDati = { nodi, archi, accese: categorie, nome: tl(titoloTesto === tr('scheda.titoloGenerico') ? tr('scheda.tab.luogo') : titoloTesto) };
+    if (popupNome) popupNome.textContent = popupDati.nome;
     if (grafoInFinestra) {
       if (grafoPopup) grafoPopup.aggiorna(popupDati);
       return;
@@ -504,6 +505,7 @@ let nascondiGrafoCorrente = () => {};
 let ripristinaGrafoCorrente = () => {};
 let popupEl = null;
 let popupCanvas = null;
+let popupNome = null;
 let popupDati = { nodi: [], archi: [], accese: new Set() };
 let apriSezioneCorrente = () => {};
 
@@ -515,18 +517,32 @@ function creaPopupGrafo() {
   popupEl.setAttribute('role', 'dialog');
   popupEl.setAttribute('aria-label', tr('scheda.grafo.titolo'));
   const testa = el('div', 'scheda-grafo-popup-testa');
-  testa.append(el('strong', null, tr('scheda.grafo.titolo')));
+  const icona = el('span', 'scheda-grafo-popup-icona');
+  icona.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="2.4"/><circle cx="5" cy="6" r="1.7"/><circle cx="19" cy="6" r="1.7"/><circle cx="5" cy="18" r="1.7"/><circle cx="19" cy="18" r="1.7"/><path d="M6.4 7.2 10 10.5M17.6 7.2 14 10.5M6.4 16.8 10 13.5M17.6 16.8 14 13.5"/></svg>';
+  const testoTitolo = el('div', 'scheda-grafo-popup-titolo');
+  popupNome = el('span', 'scheda-grafo-popup-nome');
+  testoTitolo.append(
+    el('strong', null, tr('scheda.grafo.titolo')),
+    popupNome,
+    el('span', 'scheda-grafo-popup-sottotitolo', tr('scheda.grafo.sottotitolo')),
+  );
   const chiudi = el('button', 'scheda-grafo-popup-chiudi', '×');
   chiudi.type = 'button';
   chiudi.title = tr('scheda.grafo.chiudi');
   chiudi.setAttribute('aria-label', tr('scheda.grafo.chiudi'));
-  testa.append(chiudi);
+  testa.append(icona, testoTitolo, chiudi);
   const tela = el('div', 'scheda-grafo-popup-tela');
   popupCanvas = el('canvas', 'scheda-grafo-canvas');
   popupCanvas.tabIndex = 0;
   popupCanvas.setAttribute('aria-label', tr('scheda.grafo.aria'));
   tela.append(popupCanvas);
-  popupEl.append(testa, tela);
+  const piede = el('div', 'scheda-grafo-popup-piede');
+  piede.append(el('span', null, tr('scheda.grafo.istruzioni')));
+  const ricentra = el('button', 'scheda-grafo-popup-ricentra', tr('scheda.grafo.ricentra'));
+  ricentra.type = 'button';
+  ricentra.addEventListener('click', () => grafoPopup?.ricentra());
+  piede.append(ricentra);
+  popupEl.append(testa, tela, piede);
   document.body.append(popupEl);
   chiudi.addEventListener('click', () => {
     popupEl.hidden = true;
@@ -557,6 +573,7 @@ function creaPopupGrafo() {
 function apriGrafoInFinestra() {
   const popup = creaPopupGrafo();
   popup.hidden = false;
+  if (popupNome) popupNome.textContent = popupDati.nome ?? '';
   grafoInFinestra = true;
   nascondiGrafoCorrente();
   if (!grafoPopup) {

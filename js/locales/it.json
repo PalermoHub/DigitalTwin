@@ -3999,5 +3999,8 @@
   "scheda.grafo.nascondi": "Nascondi",
   "scheda.grafo.finestra": "Finestra",
   "scheda.grafo.finestra.tip": "Apri il grafo in una finestra che puoi spostare",
-  "scheda.grafo.chiudi": "Chiudi"
+  "scheda.grafo.chiudi": "Chiudi",
+  "scheda.grafo.sottotitolo": "Clicca un nodo per aprire il tab",
+  "scheda.grafo.istruzioni": "Trascina per ruotare · rotella o due dita per ingrandire",
+  "scheda.grafo.ricentra": "Ricentra"
 }

@@ -3999,5 +3999,8 @@
   "scheda.grafo.nascondi": "Hide",
   "scheda.grafo.finestra": "Window",
   "scheda.grafo.finestra.tip": "Open the graph in a movable window",
-  "scheda.grafo.chiudi": "Close"
+  "scheda.grafo.chiudi": "Close",
+  "scheda.grafo.sottotitolo": "Click a node to open its tab",
+  "scheda.grafo.istruzioni": "Drag to rotate · wheel or two fingers to zoom",
+  "scheda.grafo.ricentra": "Recenter"
 }
