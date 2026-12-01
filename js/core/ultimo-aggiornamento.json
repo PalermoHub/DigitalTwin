@@ -1,9 +1,9 @@
 {
  "data": "2026-12-01",
  "cosa": [
-  "Catalogo.json",
   "Grafo",
   "Edifici",
-  "Collegamenti"
+  "Collegamenti",
+  "Aggiunge i collegamenti tra edifici e strati (scheda, tabella, città 3D)"
  ]
 }

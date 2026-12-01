@@ -10,16 +10,6 @@ The «Buildings» group has the «Built-up area» layer (from zoom 12), with the
 
 ---
 
-## Building connections
-
-Keywords: connections, building, cadastral parcels, house numbers, PRG zone, historic centre, constraints, OMI zone, census section, spatial graph.
-
-Typical questions: What is a building connected to? Which cadastral parcels does it fall on? Which OMI or census zone is it in?
-
-When you open the profile of a building (click on its area), below the «Building» entry the **«Connections»** section appears: cadastral parcels, house numbers, PRG 2004 zone, historic centre (PPE), constraints, OMI zone and census section overlapping the footprint. The connections come from the spatial graph (`dati/grafo/`, computed by `scripts/grafo/esporta.py`) by geometric overlap: they are **informative, without legal value**; an empty cell means no connection computed, not certain absence. The section loads in a second moment after the profile opens; each list shows at most 8 entries, then «+N».
-
----
-
 ## Inhabitants by census section
 
 Keywords: population, inhabitants, residents, census section, ISTAT, permanent census, density, indicators.

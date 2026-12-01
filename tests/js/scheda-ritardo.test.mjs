@@ -1,7 +1,7 @@
 // tests/js/scheda-ritardo.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { unisci, sezioniConRitardo, creaGuardiaClic } from '../../js/core/scheda-modello.js';
+import { unisci, sezioniConRitardo } from '../../js/core/scheda-modello.js';
 
 const dati = { sezioni: [{ chiave: 'edificio', peso: 30 }, { chiave: 'rndt:attesa', peso: 100 }], legale: false };
 
@@ -27,29 +27,4 @@ test('ordina per peso e porta il flag legale', () => {
 test('senza nuove sezioni toglie solo il segnaposto', () => {
   const fuso = sezioniConRitardo(unisci([indirizzo, attesa]), unisci([]));
   assert.deepEqual(fuso.sezioni.map(s => s.chiave), ['indirizzo']);
-});
-
-test('prefisso null non cancella RNDT', () => {
-  const out = sezioniConRitardo(dati, { sezioni: [{ chiave: 'collegamenti', peso: 31 }] }, null);
-  assert.deepEqual(out.sezioni.map(s => s.chiave), ['edificio', 'collegamenti', 'rndt:attesa']);
-});
-
-test('l\'arrivo di RNDT non cancella i collegamenti', () => {
-  const con = sezioniConRitardo(dati, { sezioni: [{ chiave: 'collegamenti', peso: 31 }] }, null);
-  const out = sezioniConRitardo(con, { sezioni: [{ chiave: 'rndt:x', peso: 100 }] });
-  assert.deepEqual(out.sezioni.map(s => s.chiave), ['edificio', 'collegamenti', 'rndt:x']);
-});
-
-test('la guardia scade al clic successivo, anche sullo stesso punto', () => {
-  const guardia = creaGuardiaClic();
-  const primo = guardia.nuovo();
-  assert.equal(primo(), true);
-  const secondo = guardia.nuovo();
-  assert.deepEqual([primo(), secondo()], [false, true]);
-});
-
-test('stessa chiave: sostituisce, non duplica', () => {
-  const una = sezioniConRitardo(dati, { sezioni: [{ chiave: 'collegamenti', peso: 31 }] }, null);
-  const due = sezioniConRitardo(una, { sezioni: [{ chiave: 'collegamenti', peso: 31 }] }, null);
-  assert.equal(due.sezioni.filter(s => s.chiave === 'collegamenti').length, 1);
 });

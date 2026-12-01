@@ -1,14 +1,10 @@
 import { aggiorna3D } from '../core/mappa.js';
-import { pmt, urlDati } from '../core/config.js';
+import { pmt } from '../core/config.js';
 import { EDIFICATO_NEUTRAL } from '../core/palette.js';
 import { EDIFICI_3D_CHIARO } from '../core/colori-3d.js';
 import { primo, righe } from '../core/scheda-util.js';
 import { rigaUso } from './scheda-uso.js';
-import { caricaCollegamenti } from './scheda-collegamenti.js';
 
-// I collegamenti dell'edificio (particelle, civici, zone) si leggono dai blocchi del grafo spaziale: la funzione
-// `leggi` è una sola per tutto il modulo, così `caricaCollegamenti` tiene una cache per questo lettore.
-const leggi = rel => fetch(urlDati(rel)).then(r => { if (!r.ok) throw new Error(String(r.status)); return r.json(); });
 
 export default {
   id: 'edifici',
@@ -64,10 +60,6 @@ export default {
           ...righe([['Residenti (stima)', p.pop_stim != null ? Math.round(p.pop_stim) : null]]),
         ].filter(Boolean) }],
       }];
-    },
-    differite(trovati) {
-      const id = primo(trovati, 'edifici-hit')?.id;
-      return Number.isInteger(id) ? caricaCollegamenti(id, leggi) : null;
     },
   },
 };
