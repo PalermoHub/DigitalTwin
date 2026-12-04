@@ -4002,6 +4002,7 @@
   "scheda.grafo.chiudi": "Close",
   "scheda.grafo.sottotitolo": "Click a node to open its tab or its card, a second click restores the graph",
   "scheda.grafo.catasto": "Cadastre",
+  "scheda.grafo.altre": "{n} more",
   "scheda.grafo.istruzioni": "Drag to rotate · wheel or two fingers to zoom",
   "scheda.grafo.ricentra": "Recenter"
 }

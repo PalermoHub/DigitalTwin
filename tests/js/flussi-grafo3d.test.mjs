@@ -81,3 +81,16 @@ test('colpisce: l\'etichetta è cliccabile come il punto', () => {
   assert.equal(colpisce(etichette, 141, 21), null);
   assert.equal(colpisce(etichette, 50, 10), null);
 });
+
+test('disponi3D: i nodi fissi non si muovono e i nuovi nascono vicino al loro padre', async () => {
+  const { disponi3D } = await import('../../js/flussi/grafo3d.js');
+  const nodi = [{ id: 'e' }, { id: 't' }];
+  const archi = [{ da: 'e', a: 't', peso: 1 }];
+  const prima = disponi3D(nodi, archi);
+  const dopo = disponi3D([...nodi, { id: 'f1' }, { id: 'f2' }], [...archi, { da: 't', a: 'f1', peso: 1 }, { da: 't', a: 'f2', peso: 1 }], { fissi: prima });
+  assert.deepEqual(dopo.get('e'), prima.get('e'));
+  assert.deepEqual(dopo.get('t'), prima.get('t'));
+  const d = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+  assert.ok(d(dopo.get('f1'), dopo.get('t')) < 0.5);
+  assert.ok(d(dopo.get('f1'), dopo.get('f2')) > 0.1);
+});

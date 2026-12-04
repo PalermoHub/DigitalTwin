@@ -20,10 +20,45 @@ export function posizioniIniziali(nodi) {
  * @param {Array<{da:string, a:string, peso:number}>} archi
  * @returns {Map<string,{x:number,y:number,z:number}>}
  */
-export function disponi3D(nodi, archi, { iterazioni = 420 } = {}) {
+export function disponi3D(nodi, archi, { iterazioni = 420, fissi = new Map() } = {}) {
   if (!nodi.length) return new Map();
   const pos = posizioniIniziali(nodi);
   const indice = new Map(nodi.map((n, i) => [n.id, i]));
+  // Nodi già disposti: restano dove sono (l'espansione di un ramo non fa saltare il resto).
+  // Le schede di un ramo nuovo si dispongono senza simulazione su un piccolo anello attorno al loro tab,
+  // in un piano perpendicolare alla direzione dal centro, così restano vicine e leggibili.
+  const bloccato = nodi.map((n) => fissi.has(n.id));
+  const haFissi = bloccato.some(Boolean);
+  if (haFissi) {
+    bloccato.forEach((b, i) => { if (b) pos[i] = { ...fissi.get(nodi[i].id) }; });
+    const figli = new Map();
+    for (const a of archi) {
+      const i = indice.get(a.da); const j = indice.get(a.a);
+      if (i == null || j == null || bloccato[i] === bloccato[j]) continue;
+      const [nuovo, padre] = bloccato[i] ? [j, i] : [i, j];
+      if (!figli.has(padre)) figli.set(padre, []);
+      figli.get(padre).push(nuovo);
+    }
+    for (const [padre, elenco] of figli) {
+      const c = pos[padre];
+      const lung = Math.hypot(c.x, c.y, c.z) || 1;
+      const u = lung > 0.01 ? { x: c.x / lung, y: c.y / lung, z: c.z / lung } : { x: 1, y: 0, z: 0 };
+      const prova = Math.abs(u.y) < 0.9 ? { x: 0, y: 1, z: 0 } : { x: 1, y: 0, z: 0 };
+      const cross = (p, q) => ({ x: p.y * q.z - p.z * q.y, y: p.z * q.x - p.x * q.z, z: p.x * q.y - p.y * q.x });
+      let v = cross(u, prova); const lv = Math.hypot(v.x, v.y, v.z) || 1; v = { x: v.x / lv, y: v.y / lv, z: v.z / lv };
+      const w = cross(u, v);
+      const r = Math.min(0.55, 0.22 + 0.035 * elenco.length);
+      elenco.forEach((k, n) => {
+        const t = (2 * Math.PI * n) / elenco.length;
+        pos[k] = {
+          x: c.x + r * (Math.cos(t) * v.x + Math.sin(t) * w.x) + 0.15 * u.x,
+          y: c.y + r * (Math.cos(t) * v.y + Math.sin(t) * w.y) + 0.15 * u.y,
+          z: c.z + r * (Math.cos(t) * v.z + Math.sin(t) * w.z) + 0.15 * u.z,
+        };
+        bloccato[k] = true;
+      });
+    }
+  }
   const collegamenti = archi
     .map((a) => ({ i: indice.get(a.da), j: indice.get(a.a), peso: Math.log2(1 + Math.max(0, a.peso ?? a.n ?? 1)) }))
     .filter((a) => a.i != null && a.j != null && a.i !== a.j);
@@ -73,6 +108,7 @@ export function disponi3D(nodi, archi, { iterazioni = 420 } = {}) {
 
     const passo = 0.9 * (1 - it / iterazioni) + 0.1;
     for (let i = 0; i < pos.length; i += 1) {
+      if (bloccato[i]) continue;
       pos[i].x += Math.max(-0.2, Math.min(0.2, forza[i].x)) * passo;
       pos[i].y += Math.max(-0.2, Math.min(0.2, forza[i].y)) * passo;
       pos[i].z += Math.max(-0.2, Math.min(0.2, forza[i].z)) * passo;
@@ -82,7 +118,7 @@ export function disponi3D(nodi, archi, { iterazioni = 420 } = {}) {
   // normalizza: il grafo sta in una sfera di raggio 1.15, qualunque sia il numero di nodi
   let massimo = 0.001;
   for (const p of pos) massimo = Math.max(massimo, Math.hypot(p.x, p.y, p.z));
-  const scala = 1.15 / massimo;
+  const scala = haFissi ? 1 : 1.15 / massimo; // con nodi fissi la scala non cambia
   const fuori = new Map();
   nodi.forEach((n, i) => fuori.set(n.id, {
     x: pos[i].x * scala, y: pos[i].y * scala, z: pos[i].z * scala,
@@ -91,7 +127,9 @@ export function disponi3D(nodi, archi, { iterazioni = 420 } = {}) {
 }
 
 /** Proiezione in prospettiva: coordonate schermo + profondità + fattore di scala. */
-export function proietta(p, camera, larghezza, altezza) {
+export function proietta(punto, camera, larghezza, altezza) {
+  const m = camera.mira; // punto guardato: se c'è, la vista si centra lì (un ramo aperto)
+  const p = m ? { x: punto.x - m.x, y: punto.y - m.y, z: punto.z - m.z } : punto;
   const cy = Math.cos(camera.yaw); const sy = Math.sin(camera.yaw);
   const cp = Math.cos(camera.pitch); const sp = Math.sin(camera.pitch);
   const x1 = p.x * cy - p.z * sy;
@@ -163,7 +201,13 @@ export function creaGrafo3D(canvas, opzioni) {
   }
 
   function ricalcola() {
-    stato.pos = disponi3D(stato.nodi, stato.archi);
+    stato.pos = disponi3D(stato.nodi, stato.archi, { fissi: stato.pos });
+    // ramo aperto: la vista si centra sul suo tab e si ingrandisce; chiuso, torna l'insieme
+    const figlio = stato.nodi.find((n) => String(n.id).startsWith('sez:'));
+    const arco = figlio && stato.archi.find((x) => x.a === figlio.id);
+    const padre = arco && stato.pos.get(arco.da);
+    stato.camera.mira = padre ? { ...padre } : null;
+    stato.camera.zoom = padre ? 1.7 : 1;
     stato.firma = firmaDati();
   }
 
@@ -274,10 +318,12 @@ export function creaGrafo3D(canvas, opzioni) {
     const fontPx = Math.max(9, Math.min(12, Math.round(Math.min(w, h) / 28)));
     contesto.textBaseline = 'middle';
     const centro = stato.schermo.find((s) => s.id === 'e');
-    const ordine = centro ? [centro, ...stato.schermo.filter((s) => s.id !== 'e')] : stato.schermo;
+    // precedenza: centro, tab, nodo scelto e collegati, poi i più vicini alla camera (le altre etichette cedono il posto)
+    const peso = (x) => (x.id === 'e' ? 0 : String(x.id).startsWith('tab:') ? 1 : (scelto && connessi.has(x.id) ? 2 : 3));
+    const ordine = [...stato.schermo].sort((a, b) => peso(a) - peso(b) || (b.p.f ?? 0) - (a.p.f ?? 0));
     const occupati = [];
     stato.etichette = [];
-    const sovrapposto = (r) => occupati.some((o) => !(r.x + r.w < o.x || r.x > o.x + o.w || r.y + r.h < o.y || r.y > o.y + o.h));
+    const sovrapposto = (r) => occupati.some((o) => !(r.x + r.w + 8 < o.x || r.x > o.x + o.w + 8 || r.y + r.h + 3 < o.y || r.y > o.y + o.h + 3)); // con un po' d'aria tra le etichette
     for (const { nodo, p, raggio } of ordine) {
       if (!nodo?.etichetta) continue;
       const eCentro = nodo.id === 'e';
@@ -288,8 +334,16 @@ export function creaGrafo3D(canvas, opzioni) {
       contesto.globalAlpha = spento ? 0.18 : 1;
       const aDestra = p.x < w / 2;
       contesto.textAlign = aDestra ? 'left' : 'right';
-      const larghezza = contesto.measureText(nodo.etichetta).width;
-      const x = p.x + (aDestra ? raggio + 6 : -raggio - 6);
+      // testo accorciato (il nome intero compare al passaggio del mouse) e sempre dentro il riquadro
+      const massimo = Math.max(60, w * 0.42);
+      let testo = nodo.etichetta;
+      if (contesto.measureText(testo).width > massimo) {
+        while (testo.length > 4 && contesto.measureText(`${testo}…`).width > massimo) testo = testo.slice(0, -1);
+        testo = `${testo.trimEnd()}…`;
+      }
+      const larghezza = contesto.measureText(testo).width;
+      let x = p.x + (aDestra ? raggio + 6 : -raggio - 6);
+      x = aDestra ? Math.max(6, Math.min(x, w - larghezza - 6)) : Math.min(w - 6, Math.max(x, larghezza + 6));
       const r = { x: aDestra ? x : x - larghezza, y: p.y - 8, w: larghezza, h: 16 };
       if (sovrapposto(r)) continue;
       occupati.push(r);
@@ -305,7 +359,7 @@ export function creaGrafo3D(canvas, opzioni) {
         contesto.stroke();
       }
       contesto.fillStyle = eCentro ? '#1a1206' : (notte ? (nodo.id === stato.selezione ? '#ffffff' : '#e6edf7') : '#1b1f24');
-      contesto.fillText(nodo.etichetta, x, p.y + 1);
+      contesto.fillText(testo, x, p.y + 1);
     }
     contesto.globalAlpha = 1;
 
@@ -452,7 +506,7 @@ export function creaGrafo3D(canvas, opzioni) {
       canvas.removeEventListener('keydown', suTastiera);
     },
     scelte() { return stato.schermo.map(({ id, p }) => ({ id, x: p.x, y: p.y })); },
-    ricentra() { stato.camera.yaw = -0.45; stato.camera.pitch = 0.24; stato.camera.zoom = 1; if (!stato.raf) disegna(); },
+    ricentra() { stato.camera.yaw = -0.45; stato.camera.pitch = 0.24; stato.camera.zoom = stato.camera.mira ? 1.7 : 1; if (!stato.raf) disegna(); },
     debug() { return { camera: { ...stato.camera }, nodi: stato.nodi.length, archi: stato.archi.length, pos: [...stato.pos.entries()].slice(0, 4), schermo: stato.schermo.slice(0, 4), w: canvas.clientWidth, h: canvas.clientHeight }; },
   };
 }

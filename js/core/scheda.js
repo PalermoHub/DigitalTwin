@@ -19,6 +19,7 @@ import { inModoEmergenza, moduliAlClic } from './modo-emergenza.js';
 import { ICONE_RAIL } from './rail.js';
 import { paroleScheda } from './scheda-parole.js';
 import { creaGrafo3D } from '../flussi/grafo3d.js';
+import { nodiSchede } from './scheda-grafo-nodi.js';
 import { analisiParticella } from '../layers/scheda-particella-analisi.js';
 
 const R = 4; // tolleranza in pixel attorno al clic
@@ -178,6 +179,7 @@ function mostra(contenitore, lngLat, dati, chiusura, adattaVista, pref, tabInizi
   grafoBox.append(grafoTesta, grafoTela, grafoNota);
   let grafoVisibile = true; // sempre aperto quando la scheda si apre
   let grafoScelto = null;
+  let ramoAperto = null; // il tab di cui il grafo mostra le schede: all'inizio solo i tab, il clic apre il ramo
   const mostraGrafo = visibile => {
     grafoVisibile = visibile;
     grafoTela.hidden = !visibile;
@@ -238,6 +240,8 @@ function mostra(contenitore, lngLat, dati, chiusura, adattaVista, pref, tabInizi
   // (o uno sul centro) toglie l'evidenza: il grafo torna com'era, senza cambiare tab.
   const ripristinaGrafo = () => {
     grafoScelto = null;
+    ramoAperto = null;
+    aggiornaGrafo({ sezioni: sezioniVisibili }); // richiude il ramo aperto
     grafoScheda?.aggiorna({ selezione: null });
     grafoPopup?.aggiorna({ selezione: null });
   };
@@ -279,6 +283,8 @@ function mostra(contenitore, lngLat, dati, chiusura, adattaVista, pref, tabInizi
     if (id === grafoScelto && attiva === tab) { ripristinaGrafo(); return; }
     indice.querySelector(`[data-tab="${CSS.escape(tab)}"]`)?.click();
     grafoScelto = id;
+    ramoAperto = tab;
+    aggiornaGrafo({ sezioni: sezioniVisibili }); // apre il ramo del tab: le sue schede compaiono attorno al nodo
     grafoScheda?.aggiorna({ selezione: id });
     grafoPopup?.aggiorna({ selezione: id });
     if (sezione) {
@@ -315,9 +321,7 @@ function mostra(contenitore, lngLat, dati, chiusura, adattaVista, pref, tabInizi
     const archi = [];
     const categorie = new Set(['centro']);
     const perTab = new Map();
-    let catasto = null; // la scheda completa della particella, mostrata quando lo strato del catasto è acceso
     for (const s of visibili.sezioni) {
-      if (s.chiave === 'particella') catasto = s;
       const tab = tabDi(+s.peso, s.chiave);
       perTab.set(tab, (perTab.get(tab) ?? 0) + 1);
     }
@@ -330,14 +334,12 @@ function mostra(contenitore, lngLat, dati, chiusura, adattaVista, pref, tabInizi
       });
       archi.push({ da: 'e', a: `tab:${tab}`, peso: n, colore: COLORE_TAB[tab] ?? '#9aa3ad' });
     }
-    // Il catasto non ha un tab suo: la sua scheda completa sta dentro Strumenti urbanistici,
-    // quindi nel grafo è un nodo figlio di quel tab, con il suo colore.
-    if (catasto) {
-      const tab = tabDi(+catasto.peso, catasto.chiave);
-      const nodoCatasto = `sez:${tab}:particella`;
-      nodi.push({ id: nodoCatasto, etichetta: tr('scheda.grafo.catasto'), categoria: tab, colore: COLORE_CATASTO, valore: 1 });
-      archi.push({ da: `tab:${tab}`, a: nodoCatasto, peso: 1, colore: COLORE_CATASTO });
-    }
+    // Ogni scheda del luogo è un nodo figlio del suo tab: uffici, monumenti, fermate, colonnine, OMI, catasto…
+    // (comprese quelle dei punti nei dintorni, che la scheda ha già raccolto nel raggio scelto).
+    // Il clic apre il tab e la sezione: è lo stesso percorso del catasto, valido per ogni chiave.
+    const figli = nodiSchede(visibili.sezioni, { tabDi, coloreTab: COLORE_TAB, coloreCatasto: COLORE_CATASTO, titoloCatasto: tr('scheda.grafo.catasto'), tradotto: tl, aperto: ramoAperto, altre: n => tr('scheda.grafo.altre', { n }) });
+    nodi.push(...figli.nodi);
+    archi.push(...figli.archi);
     if (grafoScelto && !nodi.some(n => n.id === grafoScelto)) grafoScelto = null;
     popupDati = { nodi, archi, accese: categorie, nome: tl(titoloTesto === tr('scheda.titoloGenerico') ? tr('scheda.tab.luogo') : titoloTesto) };
     if (popupNome) popupNome.textContent = popupDati.nome;
