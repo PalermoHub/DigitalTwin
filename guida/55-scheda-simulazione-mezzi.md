@@ -47,6 +47,16 @@ Con la mappa vista dall'alto i mezzi sono rettangoli; con la mappa inclinata son
 
 ---
 
+## Vista fotorealistica dei mezzi
+
+Parole chiave: fotorealistica, Google, 3D Tiles, vista 3D realistica, sottopassi, salite, quota dei mezzi.
+
+Domande tipiche: Come vedo i mezzi su una città fotorealistica? I mezzi seguono le salite e i sottopassi? Da dove vengono le immagini?
+
+Il pulsante «Vista fotorealistica» accanto alle velocità della simulazione apre una vista a tutto schermo con le immagini 3D di Google come sfondo e gli stessi mezzi della mappa, allo stesso orario simulato. Si chiude con «Chiudi» o con Esc. I mezzi seguono la salita e il sottopasso perché la loro quota è calcolata dal modello del terreno del progetto e da gallerie e ponti di OpenStreetMap, non dalle immagini di Google; dentro una galleria il mezzo scompare sotto la superficie, come nella realtà. Le posizioni restano teoriche, come nella mappa. Il pulsante compare solo se la vista è configurata, e le immagini hanno un tetto mensile di richieste: se è esaurito la vista non si apre.
+
+---
+
 ## Avvertenze sulla simulazione
 
 Parole chiave: avvertenze, ritardi, traffico, soppressioni, posizioni teoriche, attendibilità, crediti, ispirata.

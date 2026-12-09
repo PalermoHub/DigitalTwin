@@ -1,8 +1,8 @@
 {
  "data": "2026-12-09",
  "cosa": [
-  "Trasporto fotorealistico config",
-  "Trasporto fotorealistico",
+  "Scheda trasporto",
+  "Aggiunge la scena fotorealistica dei mezzi con i Google 3D Tiles",
   "Aggiunge la posizione 3D dei mezzi con quota e pendenza",
   "Aggiunge il campionamento del DTM lungo i tracciati"
  ]

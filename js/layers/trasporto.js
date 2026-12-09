@@ -11,6 +11,9 @@ import { voceStrato } from '../core/legenda.js';
 import { giornoIniziale, oggiISO, colorePerTesto, uniscimOrari } from './trasporto-orari.js';
 import { t as tr, tl } from '../core/i18n.js';
 import { creaStrati, stratoLinea } from './trasporto-strati.js';
+import { profiloQuote } from './trasporto-quote.js';
+import { quoteTracciato, leggiTessera } from './trasporto-terreno.js';
+import { TOKEN_ION } from './trasporto-fotorealistico-config.js';
 import { immagineStazione, urlStazione } from './trasporto-logo.js';
 import { raggioVicini } from '../core/raggio-vicini.js';
 import { mezziAl, volumi, fattoreZoom, geojsonMezzi, preparaRotte } from './trasporto-simulazione.js';
@@ -83,8 +86,8 @@ function caricaCorse(file) {
 function orologioSimulato() {
   return new Date(sim.partenza.getTime() + (Date.now() - sim.base) * sim.velocita);
 }
-function aggiornaMezzi() {
-  if (!mappa || !sim.rotte) return;
+// I mezzi dei tipi accesi al momento simulato (feature punto): li usano la mappa e la vista fotorealistica.
+function mezziAttuali() {
   const ora = orologioSimulato();
   const data = oggiISO(ora);
   const minuto = ora.getHours() * 60 + ora.getMinutes() + ora.getSeconds() / 60;
@@ -93,6 +96,12 @@ function aggiornaMezzi() {
     const tipi = new Set(MEZZI.filter(m => m.file === file && casellaMezzi(m)?.checked).map(m => m.tipo));
     if (tipi.size && sim.dati.has(file)) mezzi.push(...mezziAl(sim.dati.get(file), [], sim.stazioni, data, minuto, sim.rotte, tipi));
   }
+  return mezzi;
+}
+function aggiornaMezzi() {
+  if (!mappa || !sim.rotte) return;
+  const ora = orologioSimulato();
+  const mezzi = mezziAttuali();
   for (const f of mezzi) f.properties.testo = colorePerTesto(f.properties.colore);
   mappa.getSource(SORGENTE_MEZZI)?.setData(geojsonMezzi(volumi(mezzi, fattoreZoom(mappa.getZoom()), sim.rotte)));
   mappa.getSource(SORGENTE_NOMI)?.setData(geojsonMezzi(mezzi));
@@ -107,6 +116,40 @@ function ricalcolaEtichette() {
       if (!mappa || mappa.isMoving() || !MEZZI.some(m => casellaMezzi(m)?.checked)) return;
       mappa.jumpTo({ bearing: mappa.getBearing() + 0.0001 });
     }, ms);
+  }
+}
+// Vista fotorealistica (Google 3D Tiles): si apre su richiesta, a tutto schermo, con gli stessi mezzi e lo stesso orologio. La quota dei mezzi
+// viene da un profilo per tracciato (DTM + gallerie/ponti da OSM), calcolato alla prima apertura e tenuto in memoria.
+const foto = { profili: null, aperta: null };
+async function preparaProfili() {
+  if (foto.profili) return foto.profili;
+  const sorgente = mappa.getSource('terrain-dem');
+  const url = sorgente?.tiles?.[0];
+  if (!url) throw new Error(tr('foto.errProfili'));
+  const gallerie = await fetch(urlDati('trasporto/gallerie.json')).then(r => (r.ok ? r.json() : {})).catch(() => ({}));
+  const lette = new Map(); // una tessera del DTM si legge una volta sola per tutti i tracciati
+  const leggi = u => { if (!lette.has(u)) lette.set(u, leggiTessera(u)); return lette.get(u); };
+  const z = Math.min(15, sorgente.maxzoom ?? 14);
+  const profili = new Map();
+  for (const [chiave, r] of sim.rotte) {
+    const terreno = await quoteTracciato(r.coord, url, z, leggi);
+    profili.set(chiave, { cum: r.cum, quote: profiloQuote(terreno, r.cum, gallerie[chiave] ?? []) });
+  }
+  foto.profili = profili;
+  return profili;
+}
+async function apriVistaFoto(bottone) {
+  if (foto.aperta || !mappa) return;
+  bottone.disabled = true;
+  try {
+    if (!sim.rotte) throw new Error(tr('foto.accendiMezzi'));
+    const profili = await preparaProfili();
+    const { apriFotorealistico } = await import('./trasporto-fotorealistico.js');
+    foto.aperta = await apriFotorealistico({ mappa, leggiMezzi: mezziAttuali, leggiProfili: () => profili, aChiusura: () => { foto.aperta = null; } });
+  } catch (err) {
+    segnala(err.message);
+  } finally {
+    bottone.disabled = false;
   }
 }
 function aggiornaSimulazione() {
@@ -233,6 +276,12 @@ function creaLegenda() {
     b.setAttribute('aria-pressed', String(v === sim.velocita));
     b.addEventListener('click', () => impostaVelocita(v));
     sim.controllo.append(b);
+  }
+  if (TOKEN_ION) { // senza token ion la vista non è disponibile: niente pulsante
+    const bf = el('button', 'trasporto-foto-apri', tr('foto.apri'));
+    bf.type = 'button';
+    bf.addEventListener('click', () => apriVistaFoto(bf));
+    sim.controllo.append(bf);
   }
   legenda.append(sim.controllo);
   document.getElementById('legende').append(legenda);

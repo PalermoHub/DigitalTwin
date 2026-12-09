@@ -14,6 +14,7 @@ const AVVISI = [
 const SIMULAZIONI = [
   'La simulazione dei mezzi in movimento (autobus, tram, treni) mostra posizioni teoriche ricavate dagli orari programmati: non tiene conto di ritardi, traffico o soppressioni, e tra due fermate il mezzo procede a velocità costante. Non è un servizio in tempo reale.',
   'Il percorso dei mezzi segue il tracciato delle linee, che può non coincidere con la strada reale in ogni tratto. Al momento non risultano feed GTFS-Realtime pubblicati per queste linee: se ne fossero disponibili, la simulazione potrebbe passare ai dati in tempo reale.',
+  ['La vista fotorealistica dei mezzi usa i Google Photorealistic 3D Tiles (© Google, tramite Cesium ion, per uso non commerciale) solo come sfondo visivo. La quota dei mezzi non viene dalla mesh di Google ma dal modello del terreno del progetto e da gallerie e ponti ricavati da dati © contributori di ', link('OpenStreetMap', 'https://www.openstreetmap.org/copyright'), ' (licenza ODbL 1.0).'],
   ['La simulazione dei mezzi in movimento è stata ispirata dal lavoro di ', link('Stig Arild Berntzen', 'https://www.linkedin.com/in/stigarildberntzen/'), '.'],
   ['Il post che presenta la simulazione è disponibile su ', link('LinkedIn', 'https://lnkd.in/p/dhyvcJhK'), '.'],
 ];
