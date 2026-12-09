@@ -11,6 +11,19 @@ export function lisciaQuote(quote, cum, raggio) {
   });
 }
 
+// Filtro mediano sulle distanze: toglie dal DTM i buchi (quota 0 dove manca il dato) e i picchi di pochi vertici, che porterebbero i mezzi
+// sotto terra o in aria. Ogni vertice vale la mediana dei vertici entro ±`raggio` metri lungo il tracciato.
+export function mediana(quote, cum, raggio) {
+  return quote.map((_, i) => {
+    const v = [];
+    for (let j = i; j >= 0 && cum[i] - cum[j] <= raggio; j--) v.push(quote[j]);
+    for (let j = i + 1; j < quote.length && cum[j] - cum[i] <= raggio; j++) v.push(quote[j]);
+    v.sort((a, b) => a - b);
+    return v.length % 2 ? v[v.length >> 1] : (v[v.length / 2 - 1] + v[v.length / 2]) / 2;
+  });
+}
+export const RAGGIO_MEDIANA_M = 60;
+
 // In galleria il mezzo scende sotto la superficie (a piena profondità dopo RAMPA_GALLERIA_M dall'imbocco): sotto la città la galleria è poco
 // profonda e, senza questa discesa, la retta tra gli imbocchi resterebbe a livello strada e il treno si vedrebbe sopra la mesh.
 export const PROFONDITA_GALLERIA_M = 6;
@@ -21,7 +34,7 @@ const piuVicino = (cum, d) => cum.reduce((m, c, i) => (Math.abs(c - d) < Math.ab
 // Una quota (m) per vertice: terreno lisciato (30 m), poi i tratti `{ da, a, tipo }` (m dall'inizio) interpolati tra la quota dei due vertici
 // più vicini a `da` e ad `a` (in galleria con la discesa sotto la superficie). Si applicano in ordine di `da`; il successivo parte dalla quota già modificata.
 export function profiloQuote(quoteTerreno, cum, tratti) {
-  const q = lisciaQuote(quoteTerreno, cum, 30);
+  const q = lisciaQuote(mediana(quoteTerreno, cum, RAGGIO_MEDIANA_M), cum, 30);
   for (const t of [...tratti].filter(t => t.da < t.a).sort((x, y) => x.da - y.da)) {
     const i0 = piuVicino(cum, t.da), i1 = piuVicino(cum, t.a);
     if (i1 <= i0) continue;

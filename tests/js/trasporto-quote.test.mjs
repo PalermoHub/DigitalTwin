@@ -58,3 +58,13 @@ test('lisciaQuote conserva la lunghezza e una rampa lineare', () => {
   assert.equal(l.length, 6);
   for (let i = 1; i < 5; i++) assert.ok(Math.abs(l[i] - quote[i]) < 1e-9, `${l}`);
 });
+
+test('la mediana toglie buchi e picchi del DTM ma segue una salita regolare', async () => {
+  const { mediana, profiloQuote } = await import('../../js/layers/trasporto-quote.js');
+  const cum = Array.from({ length: 11 }, (_, i) => i * 20);
+  const piana = [30, 30, 30, 0, 30, 30, 217, 30, 30, 30, 30];
+  assert.deepEqual(mediana(piana, cum, 60).map(Math.round), Array(11).fill(30));
+  const salita = cum.map(d => d / 10);
+  mediana(salita, cum, 60).forEach((v, i) => assert.ok(Math.abs(v - salita[i]) <= 1.6)); // ai capi la finestra è asimmetrica
+  assert.ok(Math.max(...profiloQuote(piana, cum, [])) < 40);
+});

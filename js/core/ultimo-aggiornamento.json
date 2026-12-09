@@ -1,9 +1,9 @@
 {
  "data": "2026-12-09",
  "cosa": [
-  "Trasporto fotorealistico",
+  "Trasporto quote",
+  "Rende il mouse affidabile nella vista fotorealistica e nasconde i mezzi oltre i 25 km",
   "Aggiunge i comandi di movimento alla vista fotorealistica e mostra i mezzi dietro gli edifici",
-  "Aggiorna il GTFS AMAT al feed del 9 dicembre 2026",
-  "Corregge le dimensioni dei mezzi nella vista fotorealistica e aggiunge le etichette di linea"
+  "Aggiorna il GTFS AMAT al feed del 9 dicembre 2026"
  ]
 }
