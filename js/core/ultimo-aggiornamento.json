@@ -1,9 +1,9 @@
 {
  "data": "2026-12-09",
  "cosa": [
-  "Trasporto fotorealistico",
-  "Trasporto quote",
-  "Trasporto scena mezzi",
-  "Trasporto simulazione"
+  "Scheda trasporto",
+  "Corregge le dimensioni dei mezzi nella vista fotorealistica e aggiunge le etichette di linea",
+  "Mostra il caricamento sul pulsante della vista fotorealistica",
+  "Configura il token Cesium ion della vista fotorealistica"
  ]
 }
