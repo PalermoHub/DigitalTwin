@@ -91,6 +91,73 @@ export async function apriFotorealistico({ mappa, contenitore = document.body, l
   const controlli = new L.EnvironmentControls(scena, camera, renderer.domElement, tiles);
   controlli.enableDamping = true;
 
+  // Comandi a schermo (oltre al mouse): spostano, ruotano, inclinano e zoomano la camera. Tenendo premuto il pulsante il movimento si ripete.
+  // Tutto avviene nel riferimento del mondo: la verticale è la direzione dal centro della Terra alla camera.
+  const centroTerra = new THREE.Vector3(0, 0, 0).applyMatrix4(tiles.group.matrixWorld);
+  const q = new THREE.Quaternion(), su0 = new THREE.Vector3(), f0 = new THREE.Vector3(), dr0 = new THREE.Vector3(), fo0 = new THREE.Vector3(), pv = new THREE.Vector3(), sp = new THREE.Vector3(), carto = {};
+  const stato = () => {
+    tiles.group.updateMatrixWorld();
+    centroTerra.set(0, 0, 0).applyMatrix4(tiles.group.matrixWorld);
+    su0.copy(camera.position).sub(centroTerra).normalize();
+    camera.getWorldDirection(f0);
+    fo0.copy(f0).addScaledVector(su0, -f0.dot(su0));
+    if (fo0.lengthSq() < 1e-6) fo0.set(1, 0, 0).addScaledVector(su0, -su0.x);
+    fo0.normalize();
+    dr0.crossVectors(fo0, su0).normalize();
+    sp.copy(camera.position).applyMatrix4(new THREE.Matrix4().copy(tiles.group.matrixWorld).invert());
+    ellissoide.getPositionToCartographic(sp, carto);
+    const h = Math.max(20, carto.height);
+    pv.copy(camera.position).addScaledVector(f0, Math.min(30000, h / Math.max(0.15, -f0.dot(su0))));
+    return h;
+  };
+  const ruotaIntorno = (asse, angolo) => {
+    q.setFromAxisAngle(asse, angolo);
+    camera.position.sub(pv).applyQuaternion(q).add(pv);
+    camera.quaternion.premultiply(q);
+  };
+  const AZIONI = {
+    avanti: h => camera.position.addScaledVector(fo0, h * 0.04),
+    indietro: h => camera.position.addScaledVector(fo0, -h * 0.04),
+    sinistra: h => camera.position.addScaledVector(dr0, -h * 0.04),
+    destra: h => camera.position.addScaledVector(dr0, h * 0.04),
+    ruotaSx: () => ruotaIntorno(su0, 0.02),
+    ruotaDx: () => ruotaIntorno(su0, -0.02),
+    inclinaSu: () => { // sale verso la vista dall'alto
+      const pos = camera.position.clone(), qt = camera.quaternion.clone();
+      ruotaIntorno(dr0, 0.015);
+      camera.getWorldDirection(f0);
+      if (f0.dot(su0) > -0.2) { camera.position.copy(pos); camera.quaternion.copy(qt); }
+    },
+    inclinaGiu: () => { // si abbassa verso l'orizzonte
+      const pos = camera.position.clone(), qt = camera.quaternion.clone();
+      ruotaIntorno(dr0, -0.015);
+      camera.getWorldDirection(f0);
+      if (f0.dot(su0) < -0.98) { camera.position.copy(pos); camera.quaternion.copy(qt); }
+    },
+    zoomPiu: h => { if (h > 25) camera.position.addScaledVector(f0, h * 0.04); },
+    zoomMeno: h => { if (h < 40000) camera.position.addScaledVector(f0, -h * 0.04); },
+  };
+  const pannello = el('div', 'trasporto-foto-comandi');
+  Object.assign(pannello.style, { position: 'absolute', left: '12px', bottom: '40px', zIndex: '2', display: 'grid', gridTemplateColumns: 'repeat(4, 34px)', gap: '4px' });
+  const GRIGLIA = [['ruotaSx', '↺'], ['avanti', '▲'], ['ruotaDx', '↻'], ['zoomPiu', '+'], ['sinistra', '◀'], ['indietro', '▼'], ['destra', '▶'], ['zoomMeno', '−'], ['inclinaSu', '⤒'], ['inclinaGiu', '⤓']];
+  let ripeti = 0;
+  const ferma = () => { clearInterval(ripeti); ripeti = 0; };
+  for (const [nome, simbolo] of GRIGLIA) {
+    const b = el('button', 'trasporto-foto-comando', simbolo);
+    b.type = 'button';
+    b.title = b.ariaLabel = tr(`foto.${nome}`);
+    Object.assign(b.style, { height: '34px', cursor: 'pointer', font: '16px sans-serif', padding: '0', touchAction: 'none' });
+    const passo = () => { const h = stato(); AZIONI[nome](h); camera.updateMatrixWorld(); };
+    b.addEventListener('pointerdown', e => { e.preventDefault(); ferma(); passo(); ripeti = setInterval(passo, 50); });
+    for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, ferma);
+    b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); passo(); } });
+    pannello.append(b);
+  }
+  const aiuto = el('div', 'trasporto-foto-aiuto', tr('foto.aiuto'));
+  Object.assign(aiuto.style, { gridColumn: '1 / -1', font: '11px sans-serif', color: '#fff', textShadow: '0 0 3px #000', maxWidth: '230px' });
+  pannello.append(aiuto);
+  velo.append(pannello);
+
   scena.add(new THREE.AmbientLight(0xffffff, 1.6));
   const sole = new THREE.DirectionalLight(0xffffff, 1.4);
   sole.position.set(-300, 500, 200);
@@ -100,7 +167,7 @@ export async function apriFotorealistico({ mappa, contenitore = document.body, l
   // le istanze sono relative a quel punto, perché a 6,4 milioni di metri dal centro della Terra un float32 sbaglia di mezzo metro.
   const ellissoide = tiles.ellipsoid;
   const origine = ellissoide.getCartographicToPosition(lat0, lon0, 0, new THREE.Vector3());
-  const mesh = {};
+  const mesh = {}, fantasmi = {};
   for (const tipo of Object.keys(DIMENSIONI)) {
     const g = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0); // la base poggia sulla strada
     const m = new THREE.InstancedMesh(g, new THREE.MeshLambertMaterial(), CAPIENZA);
@@ -109,6 +176,16 @@ export async function apriFotorealistico({ mappa, contenitore = document.body, l
     m.position.copy(origine);
     tiles.group.add(m);
     mesh[tipo] = m;
+    // Passata «fantasma»: stesse istanze, disegnate solo dove un edificio le copre, semitrasparenti. Nelle vie di Palermo, strette e con
+    // palazzi alti, da una vista obliqua la strada è nascosta e senza questa passata i mezzi non si vedrebbero mai.
+    const f = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.45, depthFunc: THREE.GreaterDepth, depthWrite: false }), CAPIENZA);
+    f.instanceMatrix = m.instanceMatrix;
+    f.frustumCulled = false;
+    f.count = 0;
+    f.renderOrder = 5;
+    f.position.copy(origine);
+    tiles.group.add(f);
+    fantasmi[tipo] = f;
   }
   const E = new THREE.Vector3(), N = new THREE.Vector3(), U = new THREE.Vector3(), P = new THREE.Vector3(), Pw = new THREE.Vector3();
   const avanti = new THREE.Vector3(), su = new THREE.Vector3(), destra = new THREE.Vector3(), colore = new THREE.Color(), mat = new THREE.Matrix4();
@@ -175,14 +252,17 @@ export async function apriFotorealistico({ mappa, contenitore = document.body, l
       }
     }
     punti.length = k;
-    for (const m of Object.values(mesh)) {
+    for (const [tipo, m] of Object.entries(mesh)) {
       m.instanceMatrix.needsUpdate = true;
       if (m.instanceColor) m.instanceColor.needsUpdate = true;
+      const f = fantasmi[tipo];
+      f.count = m.count;
+      if (m.instanceColor && !f.instanceColor) f.instanceColor = m.instanceColor; // si crea alla prima setColorAt
     }
   };
 
   let scenaCorrente = [];
-  let ultimoCalcolo = 0, ultimoCredito = 0, raf = 0, chiuso = false;
+  let ultimoTasto = 0, ultimoCalcolo = 0, ultimoCredito = 0, raf = 0, chiuso = false;
   const ciclo = ora => {
     if (chiuso) return;
     raf = requestAnimationFrame(ciclo);
@@ -194,6 +274,12 @@ export async function apriFotorealistico({ mappa, contenitore = document.body, l
     if (ora - ultimoCredito > 1000) {
       ultimoCredito = ora;
       credito.textContent = [tr('foto.attribuzione'), ...tiles.getAttributions().map(a => a.value).filter(Boolean)].join(' · ');
+    }
+    if ((premuti.size && ora - ultimoTasto > 33) || toccati.size) {
+      ultimoTasto = ora;
+      const h = stato();
+      for (const a of new Set([...premuti, ...toccati])) AZIONI[a](h);
+      toccati.clear();
     }
     controlli.update();
     camera.updateMatrixWorld();
@@ -208,20 +294,37 @@ export async function apriFotorealistico({ mappa, contenitore = document.body, l
   const chiudi = () => {
     if (chiuso) return;
     chiuso = true;
+    ferma();
     cancelAnimationFrame(raf);
     removeEventListener('resize', adatta);
     removeEventListener('keydown', suTasto);
+    removeEventListener('keyup', suTastoRilasciato);
     controlli.dispose();
     tiles.dispose();
     for (const m of Object.values(mesh)) { m.geometry.dispose(); m.material.dispose(); m.dispose(); }
+    for (const f of Object.values(fantasmi)) { f.material.dispose(); f.dispose(); }
     draco.dispose();
     renderer.dispose();
     renderer.forceContextLoss();
     velo.remove();
     aChiusura?.();
   };
-  const suTasto = e => { if (e.key === 'Escape') chiudi(); };
+  // Tastiera: frecce o WASD per spostarsi, Q/E per ruotare, +/− per lo zoom, PagSu/PagGiù per inclinare, Esc per chiudere.
+  const TASTI = { ArrowUp: 'avanti', w: 'avanti', ArrowDown: 'indietro', s: 'indietro', ArrowLeft: 'sinistra', a: 'sinistra', ArrowRight: 'destra', d: 'destra',
+    q: 'ruotaSx', e: 'ruotaDx', '+': 'zoomPiu', '=': 'zoomPiu', '-': 'zoomMeno', _: 'zoomMeno', PageUp: 'inclinaSu', PageDown: 'inclinaGiu' };
+  const premuti = new Set(), toccati = new Set(); // toccati: anche un tocco più breve di un fotogramma sposta di un passo
+  const suTasto = e => {
+    if (e.key === 'Escape') return chiudi();
+    const azione = TASTI[e.key] ?? TASTI[e.key.toLowerCase()];
+    if (!azione || e.ctrlKey || e.metaKey || e.altKey) return;
+    e.preventDefault();
+    premuti.add(azione);
+    toccati.add(azione);
+  };
+  const suTastoRilasciato = e => { const a = TASTI[e.key] ?? TASTI[e.key.toLowerCase()]; if (a) premuti.delete(a); };
   addEventListener('keydown', suTasto);
+  addEventListener('keyup', suTastoRilasciato);
+  addEventListener('blur', () => premuti.clear());
   chiudiBtn.addEventListener('click', chiudi);
   chiudiBtn.focus();
   return { chiudi };

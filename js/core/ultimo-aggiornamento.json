@@ -1,9 +1,9 @@
 {
  "data": "2026-12-09",
  "cosa": [
-  "Scheda trasporto",
+  "Trasporto fotorealistico",
+  "Aggiorna il GTFS AMAT al feed del 9 dicembre 2026",
   "Corregge le dimensioni dei mezzi nella vista fotorealistica e aggiunge le etichette di linea",
-  "Mostra il caricamento sul pulsante della vista fotorealistica",
-  "Configura il token Cesium ion della vista fotorealistica"
+  "Mostra il caricamento sul pulsante della vista fotorealistica"
  ]
 }
