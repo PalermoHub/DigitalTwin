@@ -1,7 +1,8 @@
 {
  "data": "2026-12-09",
  "cosa": [
-  "Trasporto terreno",
+  "Trasporto scena mezzi",
+  "Aggiunge il campionamento del DTM lungo i tracciati",
   "Aggiunge i tratti in galleria e su ponte dei tracciati dei mezzi",
   "Aggiunge il profilo di quota dei tracciati (gallerie e ponti interpolati)"
  ]
