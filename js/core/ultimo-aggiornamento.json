@@ -2,8 +2,8 @@
  "data": "2026-12-09",
  "cosa": [
   "Trasporto fotorealistico",
+  "Aggiunge i comandi di movimento alla vista fotorealistica e mostra i mezzi dietro gli edifici",
   "Aggiorna il GTFS AMAT al feed del 9 dicembre 2026",
-  "Corregge le dimensioni dei mezzi nella vista fotorealistica e aggiunge le etichette di linea",
-  "Mostra il caricamento sul pulsante della vista fotorealistica"
+  "Corregge le dimensioni dei mezzi nella vista fotorealistica e aggiunge le etichette di linea"
  ]
 }

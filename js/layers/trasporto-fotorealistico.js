@@ -16,6 +16,7 @@ export function messaggioErrore(status, tokenPresente) {
 }
 
 const CAPIENZA = 4000; // istanze per tipo di mezzo
+const DISTANZA_MAX_M = 25000; // i mezzi più lontani non si disegnano
 const INTERVALLO_MEZZI_MS = 200; // le posizioni si ricalcolano 5 volte al secondo (come la simulazione, ma più fitta per la fluidità)
 
 const el = (tag, classe, testo) => {
@@ -172,6 +173,7 @@ export async function apriFotorealistico({ mappa, contenitore = document.body, l
     const g = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0); // la base poggia sulla strada
     const m = new THREE.InstancedMesh(g, new THREE.MeshLambertMaterial(), CAPIENZA);
     m.frustumCulled = false;
+    m.raycast = () => {}; // i controlli puntano il mouse sui tile: i mezzi non devono farsi «afferrare»
     m.count = 0;
     m.position.copy(origine);
     tiles.group.add(m);
@@ -181,6 +183,7 @@ export async function apriFotorealistico({ mappa, contenitore = document.body, l
     const f = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.45, depthFunc: THREE.GreaterDepth, depthWrite: false }), CAPIENZA);
     f.instanceMatrix = m.instanceMatrix;
     f.frustumCulled = false;
+    f.raycast = () => {};
     f.count = 0;
     f.renderOrder = 5;
     f.position.copy(origine);
@@ -232,7 +235,9 @@ export async function apriFotorealistico({ mappa, contenitore = document.body, l
       ellissoide.getCartographicToPosition(lat, lon, v.quotaM, P);
       P.sub(origine);
       Pw.copy(P).add(origine).applyMatrix4(tiles.group.matrixWorld); // posizione nel mondo, per la distanza dalla camera
-      const f = fattoreVista(camera.position.distanceTo(Pw));
+      const distanzaCamera = camera.position.distanceTo(Pw);
+      if (distanzaCamera > DISTANZA_MAX_M) continue; // oltre, i tile non ci sono più e il mezzo sembrerebbe sospeso nel nero
+      const f = fattoreVista(distanzaCamera);
       const [lun, lar, alt] = dimensioniMezzo(v.tipo, f);
       avanti.copy(N).multiplyScalar(Math.cos(b)).addScaledVector(E, Math.sin(b)); // direzione di marcia sul piano orizzontale
       su.copy(U).multiplyScalar(Math.cos(v.inclinazione)).addScaledVector(avanti, -Math.sin(v.inclinazione));
