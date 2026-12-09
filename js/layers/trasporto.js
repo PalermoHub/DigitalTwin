@@ -140,21 +140,19 @@ async function preparaProfili() {
   foto.profili = profili;
   return profili;
 }
+// Il pulsante della legenda accende «Edifici fotorealistici» (il layer dentro la mappa, nel pannello Edifici): stessa mappa, stessi mezzi e stesso orologio.
+// Se è già acceso lo spegne. I profili di quota li prepara il layer stesso, appena la simulazione è pronta.
 async function apriVistaFoto(bottone) {
-  if (foto.aperta || !mappa) return;
+  if (!mappa) return;
+  const casella = document.getElementById('strato-edifici-foto');
+  if (!casella) return;
+  if (!casella.checked && !sim.rotte) { segnala(tr('foto.accendiMezzi')); return; }
   bottone.disabled = true;
-  const etichetta = bottone.textContent;
-  bottone.textContent = tr('foto.carico');
   try {
-    if (!sim.rotte) throw new Error(tr('foto.accendiMezzi'));
-    const profili = await preparaProfili();
-    const { apriFotorealistico } = await import('./trasporto-fotorealistico.js');
-    foto.aperta = await apriFotorealistico({ mappa, leggiMezzi: mezziAttuali, leggiProfili: () => profili, aChiusura: () => { foto.aperta = null; } });
-  } catch (err) {
-    segnala(err.message);
+    casella.click(); // l'interruttore del pannello aggiunge o toglie il layer e avvisa se la chiave ion è rifiutata
+    await new Promise(r => setTimeout(r, 400));
   } finally {
     bottone.disabled = false;
-    bottone.textContent = etichetta;
   }
 }
 function aggiornaSimulazione() {
