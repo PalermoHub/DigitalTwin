@@ -85,7 +85,7 @@ export async function apriFotorealistico({ mappa, contenitore = document.body, l
   scena.add(tiles.group);
   tiles.addEventListener('load-error', () => { messaggio.textContent = tr('foto.errRete'); });
 
-  const distanza = Math.min(4000, Math.max(150, 300 * 2 ** (17 - mappa.getZoom())));
+  const distanza = Math.min(1500, Math.max(150, 300 * 2 ** (17 - mappa.getZoom())));
   camera.position.set(-distanza, distanza * 0.7, 0);
   camera.lookAt(0, 60, 0);
   const controlli = new L.EnvironmentControls(scena, camera, renderer.domElement, tiles);

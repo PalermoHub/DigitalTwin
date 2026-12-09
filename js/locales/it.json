@@ -1891,6 +1891,7 @@
   "lbl.Simulazione": "Simulazione",
   "lbl.La vista fotorealistica dei mezzi usa i Google Photorealistic 3D Tiles (© Google, tramite Cesium ion, per uso non commerciale) solo come sfondo visivo. La quota dei mezzi non viene dalla mesh di Google ma dal modello del terreno del progetto e da gallerie e ponti ricavati da dati © contributori di ": "La vista fotorealistica dei mezzi usa i Google Photorealistic 3D Tiles (© Google, tramite Cesium ion, per uso non commerciale) solo come sfondo visivo. La quota dei mezzi non viene dalla mesh di Google ma dal modello del terreno del progetto e da gallerie e ponti ricavati da dati © contributori di ",
   "foto.apri": "Vista fotorealistica",
+  "foto.carico": "Preparo la vista…",
   "foto.chiudi": "Chiudi la vista fotorealistica",
   "foto.errToken": "La vista fotorealistica non è configurata.",
   "foto.errRifiutato": "Il servizio dei tile 3D ha rifiutato la chiave di accesso.",

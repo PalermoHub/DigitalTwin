@@ -1,9 +1,9 @@
 {
  "data": "2026-12-09",
  "cosa": [
-  "Trasporto fotorealistico config",
-  "Aggiunge il pulsante della vista fotorealistica alla simulazione dei mezzi",
-  "Aggiunge la scena fotorealistica dei mezzi con i Google 3D Tiles",
-  "Aggiunge la posizione 3D dei mezzi con quota e pendenza"
+  "Trasporto fotorealistico",
+  "Scheda trasporto",
+  "Configura il token Cesium ion della vista fotorealistica",
+  "Aggiunge il pulsante della vista fotorealistica alla simulazione dei mezzi"
  ]
 }

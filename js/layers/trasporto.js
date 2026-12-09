@@ -141,6 +141,8 @@ async function preparaProfili() {
 async function apriVistaFoto(bottone) {
   if (foto.aperta || !mappa) return;
   bottone.disabled = true;
+  const etichetta = bottone.textContent;
+  bottone.textContent = tr('foto.carico');
   try {
     if (!sim.rotte) throw new Error(tr('foto.accendiMezzi'));
     const profili = await preparaProfili();
@@ -150,6 +152,7 @@ async function apriVistaFoto(bottone) {
     segnala(err.message);
   } finally {
     bottone.disabled = false;
+    bottone.textContent = etichetta;
   }
 }
 function aggiornaSimulazione() {
