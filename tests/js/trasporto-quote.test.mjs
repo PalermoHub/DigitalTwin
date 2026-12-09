@@ -1,13 +1,22 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { lisciaQuote, profiloQuote, quotaAllaDistanza } from '../../js/layers/trasporto-quote.js';
+import { lisciaQuote, profiloQuote, quotaAllaDistanza, PROFONDITA_GALLERIA_M, RAMPA_GALLERIA_M } from '../../js/layers/trasporto-quote.js';
 
 const cum6 = [0, 100, 200, 300, 400, 500];
 const finiti = a => a.every(Number.isFinite);
 
-test('tracciato piatto con galleria: resta piatto', () => {
-  const q = profiloQuote([10, 10, 10, 10, 10, 10], cum6, [{ da: 100, a: 400, tipo: 'galleria' }]);
+test('ponte su terreno piatto: resta piatto', () => {
+  const q = profiloQuote([10, 10, 10, 10, 10, 10], cum6, [{ da: 100, a: 400, tipo: 'ponte' }]);
   for (const v of q) assert.ok(Math.abs(v - 10) < 1e-9);
+});
+
+test('galleria su terreno piatto: agli imbocchi a livello strada, dentro sotto la superficie', () => {
+  const cum = Array.from({ length: 26 }, (_, i) => i * 20); // vertici ogni 20 m, 0…500
+  const q = profiloQuote(cum.map(() => 10), cum, [{ da: 100, a: 400, tipo: 'galleria' }]);
+  assert.ok(Math.abs(q[5] - 10) < 1e-9 && Math.abs(q[20] - 10) < 1e-9, `imbocchi ${q[5]} ${q[20]}`);
+  assert.ok(Math.abs(q[13] - (10 - PROFONDITA_GALLERIA_M)) < 1e-9, `centro ${q[13]}`);
+  assert.ok(q[6] < 10 && q[6] > q[13], `scende in modo graduale: ${q[6]}`); // a 20 m dall'imbocco: metà rampa
+  assert.ok(Math.abs(q[6] - (10 - PROFONDITA_GALLERIA_M * 20 / RAMPA_GALLERIA_M)) < 1e-9);
 });
 
 test('galleria sotto una collina: il mezzo non sale sopra gli imbocchi', () => {

@@ -11,17 +11,25 @@ export function lisciaQuote(quote, cum, raggio) {
   });
 }
 
+// In galleria il mezzo scende sotto la superficie (a piena profondità dopo RAMPA_GALLERIA_M dall'imbocco): sotto la città la galleria è poco
+// profonda e, senza questa discesa, la retta tra gli imbocchi resterebbe a livello strada e il treno si vedrebbe sopra la mesh.
+export const PROFONDITA_GALLERIA_M = 6;
+export const RAMPA_GALLERIA_M = 40;
+
 const piuVicino = (cum, d) => cum.reduce((m, c, i) => (Math.abs(c - d) < Math.abs(cum[m] - d) ? i : m), 0);
 
 // Una quota (m) per vertice: terreno lisciato (30 m), poi i tratti `{ da, a, tipo }` (m dall'inizio) interpolati tra la quota dei due vertici
-// più vicini a `da` e ad `a`. Si applicano in ordine di `da`; il successivo parte dalla quota già modificata.
+// più vicini a `da` e ad `a` (in galleria con la discesa sotto la superficie). Si applicano in ordine di `da`; il successivo parte dalla quota già modificata.
 export function profiloQuote(quoteTerreno, cum, tratti) {
   const q = lisciaQuote(quoteTerreno, cum, 30);
   for (const t of [...tratti].filter(t => t.da < t.a).sort((x, y) => x.da - y.da)) {
     const i0 = piuVicino(cum, t.da), i1 = piuVicino(cum, t.a);
     if (i1 <= i0) continue;
     const q0 = q[i0], q1 = q[i1], len = cum[i1] - cum[i0];
-    for (let j = i0 + 1; j < i1; j++) q[j] = q0 + (q1 - q0) * (cum[j] - cum[i0]) / len;
+    for (let j = i0 + 1; j < i1; j++) {
+      q[j] = q0 + (q1 - q0) * (cum[j] - cum[i0]) / len;
+      if (t.tipo === 'galleria') q[j] -= PROFONDITA_GALLERIA_M * Math.min(1, Math.min(cum[j] - cum[i0], cum[i1] - cum[j]) / RAMPA_GALLERIA_M);
+    }
   }
   return q;
 }

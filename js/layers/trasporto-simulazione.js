@@ -126,7 +126,7 @@ export function mezziAl(dati, features, stazioni, data, minuto, rotte = preparaR
 
 // Dimensioni reali (m) del mezzo: lunghezza, larghezza, altezza; e lunghezza massima disegnata (un treno 20 volte più lungo uscirebbe dai binari in curva).
 export const DIMENSIONI = { ferrovia: [70, 3.2, 4.5], tram: [30, 2.6, 3.6], bus: [12, 2.6, 3.2] };
-const LUNGHEZZA_MAX = { ferrovia: 70, tram: 45, bus: 24 };
+export const LUNGHEZZA_MAX = { ferrovia: 70, tram: 45, bus: 24 };
 
 // Rettangolo orientato come il mezzo, centrato sul punto (per i mezzi senza tracciato).
 export function scatola([lng, lat], bearing, lunghezza, larghezza) {

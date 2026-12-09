@@ -2,8 +2,8 @@
  "data": "2026-12-09",
  "cosa": [
   "Trasporto fotorealistico",
-  "Scheda trasporto",
-  "Configura il token Cesium ion della vista fotorealistica",
-  "Aggiunge il pulsante della vista fotorealistica alla simulazione dei mezzi"
+  "Trasporto quote",
+  "Trasporto scena mezzi",
+  "Trasporto simulazione"
  ]
 }

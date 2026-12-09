@@ -133,7 +133,8 @@ async function preparaProfili() {
   const profili = new Map();
   for (const [chiave, r] of sim.rotte) {
     const terreno = await quoteTracciato(r.coord, url, z, leggi);
-    profili.set(chiave, { cum: r.cum, quote: profiloQuote(terreno, r.cum, gallerie[chiave] ?? []) });
+    const tratti = gallerie[chiave] ?? [];
+    profili.set(chiave, { cum: r.cum, quote: profiloQuote(terreno, r.cum, tratti), gallerie: tratti.filter(t => t.tipo === 'galleria') });
   }
   foto.profili = profili;
   return profili;

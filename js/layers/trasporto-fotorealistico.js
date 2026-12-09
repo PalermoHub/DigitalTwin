@@ -1,7 +1,8 @@
 import { t as tr } from '../core/i18n.js';
 import { TOKEN_ION, ASSET_GOOGLE, OFFSET_GEOIDE_M } from './trasporto-fotorealistico-config.js';
-import { mezziInScena } from './trasporto-scena-mezzi.js';
+import { mezziInScena, fattoreVista, dimensioniMezzo, testoEtichetta } from './trasporto-scena-mezzi.js';
 import { DIMENSIONI } from './trasporto-simulazione.js';
+import { colorePerTesto } from './trasporto-orari.js';
 
 // Vista fotorealistica dei mezzi: Three.js + 3d-tiles-renderer con i Google 3D Tiles (via Cesium ion). I tile sono solo lo sfondo visivo:
 // la quota dei mezzi viene dal profilo del tracciato (DTM + gallerie/ponti), mai dalla mesh.
@@ -15,7 +16,6 @@ export function messaggioErrore(status, tokenPresente) {
 }
 
 const CAPIENZA = 4000; // istanze per tipo di mezzo
-const FATTORE = 2.5; // i mezzi si ingrandiscono: in scala reale da lontano non si vedono
 const INTERVALLO_MEZZI_MS = 200; // le posizioni si ricalcolano 5 volte al secondo (come la simulazione, ma più fitta per la fluidità)
 
 const el = (tag, classe, testo) => {
@@ -110,34 +110,78 @@ export async function apriFotorealistico({ mappa, contenitore = document.body, l
     tiles.group.add(m);
     mesh[tipo] = m;
   }
-  const E = new THREE.Vector3(), N = new THREE.Vector3(), U = new THREE.Vector3(), P = new THREE.Vector3();
+  const E = new THREE.Vector3(), N = new THREE.Vector3(), U = new THREE.Vector3(), P = new THREE.Vector3(), Pw = new THREE.Vector3();
   const avanti = new THREE.Vector3(), su = new THREE.Vector3(), destra = new THREE.Vector3(), colore = new THREE.Color(), mat = new THREE.Matrix4();
+
+  // Etichette con il numero della linea (come nella mappa 2D): elementi HTML proiettati sullo schermo a ogni fotogramma,
+  // quindi sempre della stessa dimensione. Una per mezzo, riusate. Posizione nel mondo conservata in `punti`.
+  const strato = el('div', 'trasporto-foto-etichette');
+  Object.assign(strato.style, { position: 'absolute', inset: '0', overflow: 'hidden', pointerEvents: 'none', zIndex: '1' });
+  velo.insertBefore(strato, chiudiBtn);
+  const punti = [], badge = [];
+  const proiezione = new THREE.Vector3();
+  const aggiornaEtichette = () => {
+    const w = renderer.domElement.clientWidth, h = renderer.domElement.clientHeight;
+    punti.forEach((pt, i) => {
+      if (!badge[i]) {
+        badge[i] = el('span', 'trasporto-foto-linea');
+        Object.assign(badge[i].style, { position: 'absolute', left: '0', top: '0', padding: '1px 5px', border: '1.5px solid #fff', borderRadius: '5px', font: 'bold 12px sans-serif', whiteSpace: 'nowrap', willChange: 'transform' });
+        strato.append(badge[i]);
+      }
+      proiezione.copy(pt.mondo).project(camera);
+      const b = badge[i];
+      if (proiezione.z > 1 || proiezione.z < -1 || Math.abs(proiezione.x) > 1.05 || Math.abs(proiezione.y) > 1.05) { b.style.display = 'none'; return; }
+      b.style.display = '';
+      if (b.dataset.k !== pt.chiave) {
+        b.dataset.k = pt.chiave;
+        b.textContent = pt.testo;
+        b.style.background = pt.colore;
+        b.style.color = colorePerTesto(pt.colore);
+      }
+      b.style.transform = `translate(${((proiezione.x + 1) / 2 * w).toFixed(1)}px, ${((1 - proiezione.y) / 2 * h).toFixed(1)}px) translate(-50%, -130%)`;
+    });
+    for (let i = punti.length; i < badge.length; i++) badge[i].style.display = 'none';
+  };
+
+  // Ogni fotogramma: la dimensione dipende dalla distanza della camera (scala reale da vicino, ingrandita da lontano).
   const disponi = lista => {
     for (const m of Object.values(mesh)) m.count = 0;
+    let k = 0;
     for (const v of lista) {
       const m = mesh[DIMENSIONI[v.tipo] ? v.tipo : 'bus'];
       if (m.count >= CAPIENZA) continue;
-      const [lun, lar, alt] = DIMENSIONI[v.tipo] ?? DIMENSIONI.bus;
       const lat = v.lat * Math.PI / 180, lon = v.lng * Math.PI / 180, b = v.bearing * Math.PI / 180;
       ellissoide.getEastNorthUpAxes(lat, lon, E, N, U, P);
       ellissoide.getCartographicToPosition(lat, lon, v.quotaM, P);
       P.sub(origine);
+      Pw.copy(P).add(origine).applyMatrix4(tiles.group.matrixWorld); // posizione nel mondo, per la distanza dalla camera
+      const f = fattoreVista(camera.position.distanceTo(Pw));
+      const [lun, lar, alt] = dimensioniMezzo(v.tipo, f);
       avanti.copy(N).multiplyScalar(Math.cos(b)).addScaledVector(E, Math.sin(b)); // direzione di marcia sul piano orizzontale
       su.copy(U).multiplyScalar(Math.cos(v.inclinazione)).addScaledVector(avanti, -Math.sin(v.inclinazione));
       avanti.multiplyScalar(Math.cos(v.inclinazione)).addScaledVector(U, Math.sin(v.inclinazione));
       destra.crossVectors(su, avanti);
-      mat.makeBasis(destra.multiplyScalar(lar * FATTORE), su.multiplyScalar(alt * FATTORE), avanti.multiplyScalar(lun * Math.min(FATTORE, 1.6)));
+      mat.makeBasis(destra.multiplyScalar(lar), su.multiplyScalar(alt), avanti.multiplyScalar(lun));
       mat.setPosition(P);
       m.setMatrixAt(m.count, mat);
       m.setColorAt(m.count, colore.set(v.colore));
       m.count++;
+      const testo = testoEtichetta(v);
+      if (testo && !v.interrato) {
+        if (!punti[k]) punti[k] = { mondo: new THREE.Vector3() };
+        const pt = punti[k++];
+        pt.mondo.copy(P).addScaledVector(U, alt + 3).add(origine).applyMatrix4(tiles.group.matrixWorld);
+        Object.assign(pt, { testo, colore: v.colore, chiave: testo + v.colore });
+      }
     }
+    punti.length = k;
     for (const m of Object.values(mesh)) {
       m.instanceMatrix.needsUpdate = true;
       if (m.instanceColor) m.instanceColor.needsUpdate = true;
     }
   };
 
+  let scenaCorrente = [];
   let ultimoCalcolo = 0, ultimoCredito = 0, raf = 0, chiuso = false;
   const ciclo = ora => {
     if (chiuso) return;
@@ -145,7 +189,7 @@ export async function apriFotorealistico({ mappa, contenitore = document.body, l
     if (document.hidden) return;
     if (ora - ultimoCalcolo > INTERVALLO_MEZZI_MS) {
       ultimoCalcolo = ora;
-      disponi(mezziInScena(leggiMezzi(), leggiProfili(), OFFSET_GEOIDE_M));
+      scenaCorrente = mezziInScena(leggiMezzi(), leggiProfili(), OFFSET_GEOIDE_M);
     }
     if (ora - ultimoCredito > 1000) {
       ultimoCredito = ora;
@@ -153,6 +197,8 @@ export async function apriFotorealistico({ mappa, contenitore = document.body, l
     }
     controlli.update();
     camera.updateMatrixWorld();
+    disponi(scenaCorrente);
+    aggiornaEtichette();
     tiles.setCamera(camera);
     tiles.update();
     renderer.render(scena, camera);
