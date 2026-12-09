@@ -454,6 +454,9 @@ dialog li { margin: 4px 0; }
 
 .monumento-link { display: block; margin: 8px 10px 10px; padding: 7px 10px; border-radius: var(--r-sm); background: var(--link); color: var(--bianco); text-align: center; text-decoration: none; font-weight: 600; }
 .monumento-fonte { margin: 6px 10px 10px; color: var(--text-muted); font-size: var(--fs-xs); }
+/* Simulazione dei mezzi: la riga va a capo, così «Vista fotorealistica» non resta fuori dal riquadro */
+.legenda .trasporto-simulazione { flex-wrap: wrap; }
+.legenda .trasporto-foto-apri { flex-basis: 100%; cursor: pointer; padding: 5px 8px; }
 .legenda-omi strong, .legenda-catasto strong, .legenda-trasporto strong, .legenda-monumenti strong { display: block; margin-bottom: 4px; font-size: var(--fs-xs); }
 /* pronto soccorso: i quattro livelli uno sotto l'altro, il testo va a capo e non scorre di lato */
 .legenda-pronto-soccorso { overflow-x: hidden; text-align: left; }
