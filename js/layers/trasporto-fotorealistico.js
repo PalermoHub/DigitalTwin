@@ -5,7 +5,7 @@ import { scegliQuota, puntoSuTracciato, quotaDaCampioni, PASSO_CAMPIONI_M } from
 import { quotaAllaDistanza } from './trasporto-quote.js';
 import { DIMENSIONI } from './trasporto-simulazione.js';
 import { colorePerTesto } from './trasporto-orari.js';
-import { anelliEdifici, edificioInPunto, geometriaEdifici, altezzaEdificio } from './trasporto-fotorealistico-edifici.js';
+import { anelliEdifici, edificioInPunto, geometriaEdifici, altezzaEdificio, puntiCampione, quantileFinito } from './trasporto-fotorealistico-edifici.js';
 import { coloriAttiviEdifici3d, versioneColori3d } from '../core/colori-3d.js';
 
 // Vista fotorealistica dei mezzi: Three.js + 3d-tiles-renderer con i Google 3D Tiles (via Cesium ion). I tile sono solo lo sfondo visivo:
@@ -203,7 +203,7 @@ export async function apriFotorealistico({ mappa, contenitore = document.body, l
 
   // Edifici della mappa: volumi semitrasparenti con i colori dei layer attivi (come nel 3D della mappa) e, al clic, l'edificio scelto in giallo con la sua scheda.
   // I poligoni vengono dai tile già caricati dalla mappa (zoom 12 o più): fuori da quell'area non ce ne sono.
-  const sovrapposti = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthWrite: false }));
+  const sovrapposti = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
   sovrapposti.frustumCulled = false;
   sovrapposti.raycast = () => {};
   sovrapposti.renderOrder = 3;
@@ -211,18 +211,48 @@ export async function apriFotorealistico({ mappa, contenitore = document.body, l
   tiles.group.add(sovrapposti);
   let edificiMappa = [];
   try { edificiMappa = anelliEdifici(mappa.querySourceFeatures('edificato', { sourceLayer: 'edificato' })); } catch { /* senza sorgente non c'è nulla da sovrapporre */ }
-  let scelto = null, versioneVista = -1;
+  let scelto = null, versioneVista = -1, daMisurare = [], ultimaMisura = 0;
   const quotaTerreno = (lng, lat) => (mappa.queryTerrainElevation?.({ lng, lat }) ?? 0) + OFFSET_GEOIDE_M;
   const ricostruisciEdifici = () => {
     versioneVista = versioneColori3d();
     const colori = coloriAttiviEdifici3d();
     const voci = [];
+    daMisurare = [];
     for (const e of edificiMappa) {
       const colore = e === scelto ? '#ffd400' : colori.get(e.id);
-      if (colore) voci.push({ ...e, colore });
+      if (!colore) continue;
+      voci.push({ ...e, colore });
+      daMisurare.push(e);
     }
     sovrapposti.geometry.dispose();
     sovrapposti.geometry = geometriaEdifici(THREE, voci, { ellissoide, origine, quotaTerreno });
+  };
+  // Quota del tetto sulla mesh (raggio verticale su alcuni punti del contorno, mediana): se i tile non ci sono ancora, si riprova (tetto = undefined → NaN → di nuovo).
+  const QUOTA_PARTENZA_M = 400, VALIDITA_TETTO_MS = 6000;
+  const quotaMesh = (lng, lat) => {
+    const la = lat * Math.PI / 180, lo = lng * Math.PI / 180;
+    ellissoide.getEastNorthUpAxes(la, lo, E, N, U, P);
+    ellissoide.getCartographicToPosition(la, lo, QUOTA_PARTENZA_M, orig).applyMatrix4(tiles.group.matrixWorld);
+    dir.copy(U).transformDirection(tiles.group.matrixWorld).negate();
+    raggio.set(orig, dir);
+    const colpo = raggio.intersectObject(tiles.group, true).find(h => h.object.isMesh && !h.object.isInstancedMesh);
+    const q = colpo ? QUOTA_PARTENZA_M - colpo.distance : NaN;
+    return q > OFFSET_GEOIDE_M - 60 && q < QUOTA_PARTENZA_M ? q : NaN; // fuori da questo intervallo non è un tetto (tile non ancora carichi: il raggio arriva alla sfera grossolana)
+  };
+  const misuraTetti = ora => {
+    if (!daMisurare.length || ora - ultimaMisura < 400) return;
+    ultimaMisura = ora;
+    // i tile si affinano: una quota presa con quelli grossolani è sbagliata, quindi si rimisura ogni VALIDITA_TETTO_MS (prima i più vecchi)
+    const scaduti = daMisurare.filter(e => ora - (e.quando ?? -1e9) > VALIDITA_TETTO_MS).sort((a, b) => (a.quando ?? -1e9) - (b.quando ?? -1e9));
+    if (!scaduti.length) return;
+    tiles.group.updateMatrixWorld();
+    let cambiato = false;
+    for (const e of scaduti.slice(0, 20)) {
+      const q = quantileFinito(puntiCampione(e.anelli[0]).map(([lng, lat]) => quotaMesh(lng, lat)), 0.75); // quantile alto: il tetto, non il cortile
+      e.quando = ora;
+      if (Number.isFinite(q) && !(Math.abs(q - e.tetto) <= 0.5)) { e.tetto = q; cambiato = true; }
+    }
+    if (cambiato) versioneVista = -1; // ridisegna con le quote nuove
   };
   const scheda = el('div', 'trasporto-foto-edificio');
   scheda.setAttribute('role', 'status');
@@ -381,13 +411,14 @@ export async function apriFotorealistico({ mappa, contenitore = document.body, l
   let ultimoTasto = 0, ultimoCalcolo = 0, ultimoCredito = 0, raf = 0, chiuso = false;
   const ciclo = ora => {
     if (chiuso) return;
-    raf = requestAnimationFrame(ciclo);
+  raf = requestAnimationFrame(ciclo);
     if (document.hidden) return;
     if (ora - ultimoCalcolo > INTERVALLO_MEZZI_MS) {
       ultimoCalcolo = ora;
       scenaCorrente = mezziInScena(leggiMezzi(), leggiProfili(), OFFSET_GEOIDE_M);
       agganciaAllaMesh(scenaCorrente, leggiProfili(), ora);
     }
+    misuraTetti(ora);
     if (versioneVista !== versioneColori3d()) ricostruisciEdifici();
     if (ora - ultimoCredito > 1000) {
       ultimoCredito = ora;

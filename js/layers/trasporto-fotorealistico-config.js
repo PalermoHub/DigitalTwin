@@ -3,7 +3,7 @@
 // Token Cesium ion DEDICATO a questo sito: solo «assets:read» sull'asset 2275207 e URL consentiti https://palermohub.opendatasicilia.it/,
 // https://palermohub.github.io/ (e http://localhost:* per lo sviluppo). Sta in chiaro nella pagina: la restrizione di URL è la sua difesa.
 // Vuoto = la vista non è disponibile e il pulsante resta nascosto. Non riusare il token di altri progetti.
-export const TOKEN_ION = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6IjdGaWhWYU0yVjJ4YjVOUHMiLCJqdGkiOiIyZjk3ZDIxMC0wMjExLTQ0ZjYtODJmYy03MDRjZWE0OTJhZDciLCJpZCI6MTc2ODkzLCJzdWIiOiJnYnZpdHJhbm8iLCJpc3MiOiJodHRwczovL2FwaS5jZXNpdW0uY29tIiwiYXVkIjoiZGlnaXRhbHR3aW4iLCJpYXQiOjE3OTY4NDIwNjN9.zzW2L8nbsqKDAcg7J1RHMmaNLDtxHuef0ZmnSKPAVG4';
+export const TOKEN_ION = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6IjM3WDVFOHFWSGZwZU1mVGEiLCJqdGkiOiIyZjk3ZDIxMC0wMjExLTQ0ZjYtODJmYy03MDRjZWE0OTJhZDciLCJpZCI6MTc2ODkzLCJzdWIiOiJnYnZpdHJhbm8iLCJpc3MiOiJodHRwczovL2FwaS5jZXNpdW0uY29tIiwiYXVkIjoiZGlnaXRhbHR3aW4iLCJpYXQiOjE3OTY4NTIwNjh9.iBlihFE6NImMWDxo2Z_4k4TKorqEz7EJgdyevA7VkiE';
 
 export const ASSET_GOOGLE = 2275207; // «Google Photorealistic 3D Tiles» su Cesium ion
 

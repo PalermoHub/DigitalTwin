@@ -1,7 +1,8 @@
 // Edifici della mappa (layer «Edifici») sovrapposti alla vista fotorealistica: volumi semitrasparenti colorati come nel 3D della mappa
 // (colori per fid dei layer attivi) e selezione al clic. La parte pura (anelli, punto nell'anello) è testata a parte; la geometria usa THREE passato da fuori.
 
-const ALTEZZA_IGNOTA_M = 6; // lo stesso valore del layer edifici-3d e delle ombre
+const ALTEZZA_IGNOTA_M = 6;
+const MARGINE_TETTO_M = 2; // il volume sporge un poco dal tetto: la mesh ha parti più alte della quota misurata (camini, abbaini) e coprirebbe il colore // lo stesso valore del layer edifici-3d e delle ombre
 
 export const altezzaEdificio = props => (Number(props?.altezza) > 0 ? Number(props.altezza) : ALTEZZA_IGNOTA_M);
 
@@ -41,6 +42,37 @@ export function edificioInPunto(edifici, lng, lat) {
   return edifici.find(e => e.anelli.some(a => puntoInAnello(lng, lat, a))) ?? null;
 }
 
+// Quote (ellissoidiche) di base e cima del volume. Se il tetto è stato misurato sulla mesh il volume lo segue: cima poco sopra il tetto,
+// base `altezza` più in basso. Altrimenti si parte dal suolo del terreno 3D.
+export function quoteVolume(tetto, props, suolo) {
+  if (Number.isFinite(tetto)) return { base: tetto - altezzaEdificio(props) - 1, cima: tetto + MARGINE_TETTO_M };
+  return { base: suolo - 1, cima: suolo + 1 + altezzaEdificio(props) };
+}
+
+// Quantile q (0..1) dei valori finiti, con interpolazione (NaN se non ce ne sono). Con q=0,5 è la mediana: un albero o un palazzo vicino non spostano la quota.
+export function quantileFinito(valori, q = 0.5) {
+  const v = valori.filter(Number.isFinite).sort((x, y) => x - y);
+  if (!v.length) return NaN;
+  const pos = (v.length - 1) * q, i = Math.floor(pos);
+  return i + 1 < v.length ? v[i] + (v[i + 1] - v[i]) * (pos - i) : v[i];
+}
+export const medianaFinita = valori => quantileFinito(valori, 0.5);
+
+// Punti dove misurare il tetto: i vertici dell'anello spostati verso il baricentro (cadono sul tetto, non sul cortile) e il baricentro se è dentro.
+export function puntiCampione(anello, max = 6) {
+  let cx = 0, cy = 0;
+  for (const [x, y] of anello) { cx += x; cy += y; }
+  cx /= anello.length; cy /= anello.length;
+  const passo = Math.max(1, Math.floor(anello.length / max));
+  const punti = [];
+  for (let i = 0; i < anello.length; i += passo) {
+    const p = [anello[i][0] * 0.8 + cx * 0.2, anello[i][1] * 0.8 + cy * 0.2];
+    if (puntoInAnello(p[0], p[1], anello)) punti.push(p);
+  }
+  if (puntoInAnello(cx, cy, anello)) punti.push([cx, cy]);
+  return punti;
+}
+
 // Geometria unica (pareti + tetto) di edifici { anelli, props, colore }. quotaTerreno(lng, lat) → quota ellissoidica del suolo.
 // Posizioni relative a `origine`: a 6,4 milioni di metri dal centro della Terra un float32 sbaglia di mezzo metro.
 export function geometriaEdifici(THREE, voci, { ellissoide, origine, quotaTerreno }) {
@@ -54,8 +86,7 @@ export function geometriaEdifici(THREE, voci, { ellissoide, origine, quotaTerren
     c.set(v.colore);
     for (const a of v.anelli) {
       const lng0 = a[0][0], lat0 = a[0][1];
-      const base = quotaTerreno(lng0, lat0) - 1;
-      const cima = base + 1 + altezzaEdificio(v.props);
+      const { base, cima } = quoteVolume(v.tetto, v.props, quotaTerreno(lng0, lat0));
       const basso = a.map(([lng, lat]) => punto(lng, lat, base));
       const alto = a.map(([lng, lat]) => punto(lng, lat, cima));
       const tri = (...p) => { for (const q of p) { pos.push(...q); col.push(c.r, c.g, c.b); } };

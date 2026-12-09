@@ -33,3 +33,23 @@ test('edificioInPunto e altezzaEdificio', () => {
   assert.equal(altezzaEdificio({ altezza: 0 }), 6);
   assert.equal(altezzaEdificio({}), 6);
 });
+
+import { quoteVolume, medianaFinita, puntiCampione } from '../../js/layers/trasporto-fotorealistico-edifici.js';
+
+test('quoteVolume: col tetto misurato il volume lo segue, senza parte dal suolo', () => {
+  assert.deepEqual(quoteVolume(80, { altezza: 15 }, 50), { base: 64, cima: 82 });
+  assert.deepEqual(quoteVolume(NaN, { altezza: 15 }, 50), { base: 49, cima: 66 });
+});
+
+test('medianaFinita ignora i NaN', () => {
+  assert.equal(medianaFinita([NaN, 3, 1, 2]), 2);
+  assert.equal(medianaFinita([4, 2]), 3);
+  assert.ok(Number.isNaN(medianaFinita([NaN])));
+});
+
+test('puntiCampione: tutti i punti stanno dentro l\'anello', () => {
+  const a = quad(0, 0, 10).slice(0, -1);
+  const p = puntiCampione(a);
+  assert.ok(p.length >= 2);
+  assert.ok(p.every(([x, y]) => puntoInAnello(x, y, a)));
+});
