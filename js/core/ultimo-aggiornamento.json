@@ -1,9 +1,9 @@
 {
  "data": "2026-12-09",
  "cosa": [
-  "Trasporto quote",
+  "Trasporto fotorealistico",
+  "Ripulisce le quote del DTM lungo i tracciati con un filtro mediano",
   "Rende il mouse affidabile nella vista fotorealistica e nasconde i mezzi oltre i 25 km",
-  "Aggiunge i comandi di movimento alla vista fotorealistica e mostra i mezzi dietro gli edifici",
-  "Aggiorna il GTFS AMAT al feed del 9 dicembre 2026"
+  "Aggiunge i comandi di movimento alla vista fotorealistica e mostra i mezzi dietro gli edifici"
  ]
 }

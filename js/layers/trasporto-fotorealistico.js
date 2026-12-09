@@ -17,6 +17,9 @@ export function messaggioErrore(status, tokenPresente) {
 
 const CAPIENZA = 4000; // istanze per tipo di mezzo
 const DISTANZA_MAX_M = 25000; // i mezzi più lontani non si disegnano
+const RAGGIO_AGGANCIO_M = 4000; // entro questa distanza dalla camera la quota dei mezzi si corregge sulla mesh (strada reale, non il DTM)
+const MAX_AGGANCI = 150; // raycast per ricalcolo
+const ALTEZZA_RAGGIO_M = 150; // il raggio parte da qui sopra la quota attesa: sopra i tetti più alti, altrimenti partirebbe dentro un edificio e non lo colpirebbe
 const INTERVALLO_MEZZI_MS = 200; // le posizioni si ricalcolano 5 volte al secondo (come la simulazione, ma più fitta per la fluidità)
 
 const el = (tag, classe, testo) => {
@@ -266,6 +269,39 @@ export async function apriFotorealistico({ mappa, contenitore = document.body, l
     }
   };
 
+  // La quota dal profilo (DTM + offset del geoide) sbaglia di qualche metro rispetto alla mesh: un mezzo alto 3 m finisce sotto la strada. Da vicino si
+  // lancia un raggio verticale sui tile e si prende la superficie più vicina alla quota attesa (-10…+8 m: così non si agganciano tetti, alberi o
+  // un ponte sopra la strada). I mezzi in galleria restano sulla quota del profilo.
+  const raggio = new THREE.Raycaster();
+  const orig = new THREE.Vector3(), dir = new THREE.Vector3(), vicini = [];
+  const agganciaAllaMesh = lista => {
+    tiles.group.updateMatrixWorld();
+    vicini.length = 0;
+    for (const v of lista) {
+      if (v.interrato) continue;
+      ellissoide.getCartographicToPosition(v.lat * Math.PI / 180, v.lng * Math.PI / 180, v.quotaM, Pw).applyMatrix4(tiles.group.matrixWorld);
+      v.dist = camera.position.distanceTo(Pw);
+      if (v.dist < RAGGIO_AGGANCIO_M) vicini.push(v);
+    }
+    vicini.sort((a, b) => a.dist - b.dist);
+    for (const v of vicini.slice(0, MAX_AGGANCI)) {
+      const lat = v.lat * Math.PI / 180, lon = v.lng * Math.PI / 180;
+      ellissoide.getEastNorthUpAxes(lat, lon, E, N, U, P);
+      ellissoide.getCartographicToPosition(lat, lon, v.quotaM + ALTEZZA_RAGGIO_M, orig).applyMatrix4(tiles.group.matrixWorld);
+      dir.copy(U).transformDirection(tiles.group.matrixWorld).negate();
+      raggio.set(orig, dir);
+      let migliore = null;
+      for (const h of raggio.intersectObject(tiles.group, true)) {
+        if (!h.object.isMesh || h.object.isInstancedMesh) continue;
+        const quota = v.quotaM + ALTEZZA_RAGGIO_M - h.distance;
+        const scarto = quota - v.quotaM;
+        if (scarto < -10 || scarto > 8) continue;
+        if (!migliore || Math.abs(scarto) < Math.abs(migliore)) migliore = scarto;
+      }
+      if (migliore != null) v.quotaM += migliore;
+    }
+  };
+
   let scenaCorrente = [];
   let ultimoTasto = 0, ultimoCalcolo = 0, ultimoCredito = 0, raf = 0, chiuso = false;
   const ciclo = ora => {
@@ -275,6 +311,7 @@ export async function apriFotorealistico({ mappa, contenitore = document.body, l
     if (ora - ultimoCalcolo > INTERVALLO_MEZZI_MS) {
       ultimoCalcolo = ora;
       scenaCorrente = mezziInScena(leggiMezzi(), leggiProfili(), OFFSET_GEOIDE_M);
+      agganciaAllaMesh(scenaCorrente);
     }
     if (ora - ultimoCredito > 1000) {
       ultimoCredito = ora;
