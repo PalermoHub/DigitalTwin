@@ -1,9 +1,9 @@
 {
  "data": "2026-12-09",
  "cosa": [
-  "Foto fonte",
-  "Foto mappa",
-  "Scheda trasporto",
-  "Porta i 3D tiles fotorealistici dentro la mappa principale"
+  "Trasporto fotorealistico config",
+  "Mostra i mezzi della simulazione sulla mesh dentro la mappa",
+  "Porta i 3D tiles fotorealistici dentro la mappa principale",
+  "Aggancia i volumi degli edifici al tetto della mesh e aggiorna il token ion"
  ]
 }
