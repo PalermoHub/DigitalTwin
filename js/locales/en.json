@@ -1903,6 +1903,8 @@
   "foto.zoomMeno": "Zoom out",
   "foto.aiuto": "Drag: move · right button: rotate · wheel: zoom · arrows/WASD, Q/E, +/−",
   "foto.apri": "Photorealistic view",
+  "foto.edificio": "Building height",
+  "foto.residenti": "Residents (estimate)",
   "foto.carico": "Preparing the view…",
   "foto.chiudi": "Close the photorealistic view",
   "foto.errToken": "The photorealistic view is not configured.",

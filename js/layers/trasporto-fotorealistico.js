@@ -5,6 +5,8 @@ import { scegliQuota, puntoSuTracciato, quotaDaCampioni, PASSO_CAMPIONI_M } from
 import { quotaAllaDistanza } from './trasporto-quote.js';
 import { DIMENSIONI } from './trasporto-simulazione.js';
 import { colorePerTesto } from './trasporto-orari.js';
+import { anelliEdifici, edificioInPunto, geometriaEdifici, altezzaEdificio } from './trasporto-fotorealistico-edifici.js';
+import { coloriAttiviEdifici3d, versioneColori3d } from '../core/colori-3d.js';
 
 // Vista fotorealistica dei mezzi: Three.js + 3d-tiles-renderer con i Google 3D Tiles (via Cesium ion). I tile sono solo lo sfondo visivo:
 // la quota dei mezzi viene dal profilo del tracciato (DTM + gallerie/ponti), mai dalla mesh.
@@ -199,6 +201,60 @@ export async function apriFotorealistico({ mappa, contenitore = document.body, l
   const E = new THREE.Vector3(), N = new THREE.Vector3(), U = new THREE.Vector3(), P = new THREE.Vector3(), Pw = new THREE.Vector3();
   const avanti = new THREE.Vector3(), su = new THREE.Vector3(), destra = new THREE.Vector3(), colore = new THREE.Color(), mat = new THREE.Matrix4();
 
+  // Edifici della mappa: volumi semitrasparenti con i colori dei layer attivi (come nel 3D della mappa) e, al clic, l'edificio scelto in giallo con la sua scheda.
+  // I poligoni vengono dai tile già caricati dalla mappa (zoom 12 o più): fuori da quell'area non ce ne sono.
+  const sovrapposti = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthWrite: false }));
+  sovrapposti.frustumCulled = false;
+  sovrapposti.raycast = () => {};
+  sovrapposti.renderOrder = 3;
+  sovrapposti.position.copy(origine);
+  tiles.group.add(sovrapposti);
+  let edificiMappa = [];
+  try { edificiMappa = anelliEdifici(mappa.querySourceFeatures('edificato', { sourceLayer: 'edificato' })); } catch { /* senza sorgente non c'è nulla da sovrapporre */ }
+  let scelto = null, versioneVista = -1;
+  const quotaTerreno = (lng, lat) => (mappa.queryTerrainElevation?.({ lng, lat }) ?? 0) + OFFSET_GEOIDE_M;
+  const ricostruisciEdifici = () => {
+    versioneVista = versioneColori3d();
+    const colori = coloriAttiviEdifici3d();
+    const voci = [];
+    for (const e of edificiMappa) {
+      const colore = e === scelto ? '#ffd400' : colori.get(e.id);
+      if (colore) voci.push({ ...e, colore });
+    }
+    sovrapposti.geometry.dispose();
+    sovrapposti.geometry = geometriaEdifici(THREE, voci, { ellissoide, origine, quotaTerreno });
+  };
+  const scheda = el('div', 'trasporto-foto-edificio');
+  scheda.setAttribute('role', 'status');
+  Object.assign(scheda.style, { position: 'absolute', left: '50%', bottom: '12px', transform: 'translateX(-50%)', zIndex: '2', padding: '6px 12px', background: 'rgba(0,0,0,.65)', color: '#fff', font: '13px sans-serif', borderRadius: '6px', display: 'none' });
+  velo.append(scheda);
+  const ndc = new THREE.Vector2(), inversa = new THREE.Matrix4(), ps = new THREE.Vector3(), cart = {};
+  let giu = null;
+  renderer.domElement.addEventListener('pointerdown', e => { giu = [e.clientX, e.clientY]; });
+  renderer.domElement.addEventListener('pointerup', e => {
+    if (!giu || Math.hypot(e.clientX - giu[0], e.clientY - giu[1]) > 4) return; // un trascinamento muove la camera, non sceglie
+    const r = renderer.domElement.getBoundingClientRect();
+    ndc.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    camera.updateMatrixWorld();
+    raggio.setFromCamera(ndc, camera);
+    const colpo = raggio.intersectObject(tiles.group, true).find(h => h.object.isMesh && !h.object.isInstancedMesh && h.object !== sovrapposti);
+    scelto = null;
+    if (colpo) {
+      tiles.group.updateMatrixWorld();
+      ps.copy(colpo.point).applyMatrix4(inversa.copy(tiles.group.matrixWorld).invert());
+      ellissoide.getPositionToCartographic(ps, cart);
+      scelto = edificioInPunto(edificiMappa, cart.lon * 180 / Math.PI, cart.lat * 180 / Math.PI);
+    }
+    if (scelto) {
+      const p = scelto.props;
+      const righe = [`${tr('foto.edificio')}: ${altezzaEdificio(p).toFixed(1)} m`];
+      if (p.pop_stim != null) righe.push(`${tr('foto.residenti')}: ${Math.round(p.pop_stim)}`);
+      scheda.textContent = righe.join(' · ');
+      scheda.style.display = '';
+    } else scheda.style.display = 'none';
+    ricostruisciEdifici();
+  });
+
   // Etichette con il numero della linea (come nella mappa 2D): elementi HTML proiettati sullo schermo a ogni fotogramma,
   // quindi sempre della stessa dimensione. Una per mezzo, riusate. Posizione nel mondo conservata in `punti`.
   const strato = el('div', 'trasporto-foto-etichette');
@@ -332,6 +388,7 @@ export async function apriFotorealistico({ mappa, contenitore = document.body, l
       scenaCorrente = mezziInScena(leggiMezzi(), leggiProfili(), OFFSET_GEOIDE_M);
       agganciaAllaMesh(scenaCorrente, leggiProfili(), ora);
     }
+    if (versioneVista !== versioneColori3d()) ricostruisciEdifici();
     if (ora - ultimoCredito > 1000) {
       ultimoCredito = ora;
       credito.textContent = [tr('foto.attribuzione'), ...tiles.getAttributions().map(a => a.value).filter(Boolean)].join(' · ');
@@ -362,6 +419,8 @@ export async function apriFotorealistico({ mappa, contenitore = document.body, l
     removeEventListener('keyup', suTastoRilasciato);
     controlli.dispose();
     tiles.dispose();
+    sovrapposti.geometry.dispose();
+    sovrapposti.material.dispose();
     for (const m of Object.values(mesh)) { m.geometry.dispose(); m.material.dispose(); m.dispose(); }
     for (const f of Object.values(fantasmi)) { f.material.dispose(); f.dispose(); }
     draco.dispose();

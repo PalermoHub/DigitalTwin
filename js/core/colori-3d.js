@@ -23,7 +23,18 @@ export function espressioneColori(reg, sotto = EDIFICATO_NEUTRAL) {
 export function coloraEdifici3d(map, chiave, perFid) {
   if (perFid?.size) registro.set(chiave, perFid);
   else registro.delete(chiave);
+  versione++;
   ridisegnaSeLibera(map);
+}
+
+// Per chi disegna gli stessi colori altrove (vista fotorealistica): fid → colore dei layer attivi (o dell'interrogazione) e un contatore che cambia a ogni modifica.
+let versione = 0;
+export const versioneColori3d = () => versione;
+export function coloriAttiviEdifici3d() {
+  if (interrogazione !== null) return new Map(interrogazione);
+  const finale = new Map();
+  for (const perFid of registro.values()) for (const [fid, colore] of perFid) finale.set(fid, colore);
+  return finale;
 }
 
 // Il neutro della palette (blu-grigio medio) confonde ombre e dettagli: sul volume 3D il fondo è un chiaro caldo. Il tema per attributo del pannello Colori resta com'è.
@@ -52,6 +63,7 @@ export function impostaBaseEdifici3d(map, espressione) {
 export function interrogazioneEdifici3d(map, perFid) {
   if (interrogazione === perFid) return; // già in questo stato: niente setPaintProperty inutili
   interrogazione = perFid;
+  versione++;
   ridisegna(map);
 }
 

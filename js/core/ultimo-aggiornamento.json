@@ -1,9 +1,9 @@
 {
  "data": "2026-12-09",
  "cosa": [
-  "Edifici",
+  "Trasporto fotorealistico edifici",
   "Trasporto fotorealistico",
-  "Rifà la quota dei mezzi sulla mesh dei tile 3D",
-  "Aggancia i mezzi vicini alla superficie della mesh fotorealistica"
+  "Aggiunge i 3D tiles fotorealistici come interruttore del layer Edifici",
+  "Rifà la quota dei mezzi sulla mesh dei tile 3D"
  ]
 }
