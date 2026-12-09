@@ -1,9 +1,9 @@
 {
  "data": "2026-12-09",
  "cosa": [
-  "Scheda trasporto",
+  "Trasporto fotorealistico config",
+  "Aggiunge il pulsante della vista fotorealistica alla simulazione dei mezzi",
   "Aggiunge la scena fotorealistica dei mezzi con i Google 3D Tiles",
-  "Aggiunge la posizione 3D dei mezzi con quota e pendenza",
-  "Aggiunge il campionamento del DTM lungo i tracciati"
+  "Aggiunge la posizione 3D dei mezzi con quota e pendenza"
  ]
 }
