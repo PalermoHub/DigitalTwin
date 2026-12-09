@@ -1,9 +1,9 @@
 {
  "data": "2026-12-09",
  "cosa": [
-  "Trasporto fotorealistico config",
-  "Trasporto fotorealistico edifici",
+  "Edifici",
+  "Foto mappa",
   "Trasporto fotorealistico",
-  "Sovrappone gli edifici della mappa alla vista fotorealistica"
+  "Aggancia i volumi degli edifici al tetto della mesh e aggiorna il token ion"
  ]
 }

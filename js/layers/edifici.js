@@ -6,7 +6,7 @@ import { EDIFICI_3D_CHIARO } from '../core/colori-3d.js';
 import { primo, righe } from '../core/scheda-util.js';
 import { rigaUso } from './scheda-uso.js';
 
-let vista = null; // la vista fotorealistica aperta, se c'è
+let opacitaVolumi = null; // opacità dei volumi grigi prima di accendere i tile fotorealistici
 
 export default {
   id: 'edifici',
@@ -43,19 +43,26 @@ export default {
     id: 'edifici3d', etichetta: 'Edifici 3D (da zoom 12)', layers: ['edifici-3d'], attivo: false,
     suCambio(attivo, map) { aggiorna3D(map); },
   }, {
-    // Google Photorealistic 3D Tiles: si apre a tutto schermo (senza mezzi); chiudendo la vista l'interruttore si spegne
+    // Google Photorealistic 3D Tiles dentro la mappa (layer custom, stessa scena e stesso depth buffer degli edifici 3D). Mentre sono accesi
+    // i volumi grigi si rendono invisibili (restano visibili per il resto del codice): coprirebbero la mesh. I colori per fid passano alla mesh.
     id: 'edifici-foto', etichetta: 'Edifici fotorealistici (3D tiles)', layers: [], attivo: false,
     async suCambio(attivo, map) {
       const casella = document.getElementById('strato-edifici-foto');
-      if (!attivo) { vista?.chiudi(); return; }
-      if (vista) return;
       try {
-        const { apriFotorealistico } = await import('./trasporto-fotorealistico.js');
-        vista = await apriFotorealistico({ mappa: map, aChiusura: () => { vista = null; if (casella) casella.checked = false; } });
+        const { creaLayerFotorealistico, ID_FOTO } = await import('./foto-mappa.js');
+        if (attivo && !map.getLayer(ID_FOTO)) {
+          map.addLayer(await creaLayerFotorealistico(map), 'edifici-hit');
+          opacitaVolumi = map.getPaintProperty('edifici-3d', 'fill-extrusion-opacity');
+          map.setPaintProperty('edifici-3d', 'fill-extrusion-opacity', 0);
+        } else if (!attivo && map.getLayer(ID_FOTO)) {
+          map.removeLayer(ID_FOTO);
+          map.setPaintProperty('edifici-3d', 'fill-extrusion-opacity', opacitaVolumi ?? 0.85);
+        }
       } catch (err) {
         if (casella) casella.checked = false;
         segnala(err.message);
       }
+      aggiorna3D(map);
     },
   }],
   scheda: {

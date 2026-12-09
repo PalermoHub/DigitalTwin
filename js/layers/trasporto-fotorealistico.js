@@ -35,7 +35,7 @@ const el = (tag, classe, testo) => {
 };
 
 // Controlla il token con l'API ion prima di caricare la scena: dà un errore chiaro invece di una scena vuota.
-async function verificaToken() {
+export async function verificaToken() {
   if (!TOKEN_ION) throw new Error(tr(messaggioErrore(null, false)));
   let r;
   try {
