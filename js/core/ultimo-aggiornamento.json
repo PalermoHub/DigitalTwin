@@ -1,7 +1,8 @@
 {
  "data": "2026-12-09",
  "cosa": [
-  "Scheda trasporto",
+  "Trasporto terreno",
+  "Aggiunge i tratti in galleria e su ponte dei tracciati dei mezzi",
   "Aggiunge il profilo di quota dei tracciati (gallerie e ponti interpolati)"
  ]
 }
