@@ -19,6 +19,7 @@ import { raggioVicini } from '../core/raggio-vicini.js';
 import { mezziAl, volumi, fattoreZoom, geojsonMezzi, preparaRotte } from './trasporto-simulazione.js';
 import { decodificaCorse } from '../core/compatto.js';
 import { MEZZI } from './trasporto-strati.js';
+import { fonteMezzi } from './foto-fonte.js';
 
 // Linee bus/tram e fermate AMAT (GTFS) e linee e stazioni della ferrovia urbana (GTFS Trenitalia, file ferrovia-*): stesso schema,
 // stesse mappe in memoria (id con prefisso: stazioni «f…», rotte «ferrovia-…»). Strati spenti di default; i layer «hit» trasparenti sono sempre presenti
@@ -425,6 +426,9 @@ export default {
       });
     }
     map.on('zoomend', () => { if (sim.timer) aggiornaMezzi(); });
+    // i mezzi e i profili di quota per il layer fotorealistico dentro la mappa
+    fonteMezzi.leggiMezzi = () => (sim.rotte ? mezziAttuali() : []);
+    fonteMezzi.preparaProfili = async () => (sim.rotte ? preparaProfili() : null);
     collegaTooltip(map);
   },
   async avvia() {

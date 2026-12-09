@@ -1,9 +1,9 @@
 {
  "data": "2026-12-09",
  "cosa": [
-  "Edifici",
+  "Foto fonte",
   "Foto mappa",
-  "Trasporto fotorealistico",
-  "Aggancia i volumi degli edifici al tetto della mesh e aggiorna il token ion"
+  "Scheda trasporto",
+  "Porta i 3D tiles fotorealistici dentro la mappa principale"
  ]
 }

@@ -7,11 +7,26 @@ import { verificaToken } from './trasporto-fotorealistico.js';
 import { t as tr } from '../core/i18n.js';
 import { coloriAttiviEdifici3d, versioneColori3d } from '../core/colori-3d.js';
 import { anelliEdifici, geometriaEdifici, puntiCampione, quantileFinito } from './trasporto-fotorealistico-edifici.js';
+import { fonteMezzi } from './foto-fonte.js';
+import { MEZZI } from './trasporto-strati.js';
+import { mezziInScena, fattoreVista, dimensioniMezzo, testoEtichetta } from './trasporto-scena-mezzi.js';
+import { scegliQuota, puntoSuTracciato, quotaDaCampioni, PASSO_CAMPIONI_M } from './trasporto-quote-mesh.js';
+import { quotaAllaDistanza } from './trasporto-quote.js';
+import { DIMENSIONI } from './trasporto-simulazione.js';
+import { colorePerTesto } from './trasporto-orari.js';
 
 export const ID_FOTO = 'edifici-fotorealistici';
 const QUOTA_PARTENZA_M = 400; // i raggi per il tetto partono da qui (altezza ellissoidica)
 const VALIDITA_TETTO_MS = 6000; // i tile si affinano: la quota del tetto si rimisura
 const PER_CICLO = 20; // edifici misurati a ogni giro
+// Mezzi (stessi valori della vista a schermo intero)
+const CAPIENZA = 4000; // istanze per tipo
+const DISTANZA_MAX_M = 25000; // i mezzi più lontani non si disegnano
+const RAGGIO_AGGANCIO_M = 4000; // entro questa distanza dalla camera la quota dei mezzi si corregge sulla mesh
+const MAX_RAGGI = 120; // raggi per ricalcolo
+const VALIDITA_CAMPIONI_MS = 8000;
+const ALTEZZA_RAGGIO_M = 150;
+const INTERVALLO_MEZZI_MS = 200;
 
 export async function creaLayerFotorealistico(mappa) {
   await verificaToken();
@@ -23,7 +38,7 @@ export async function creaLayerFotorealistico(mappa) {
   const origineMerc = maplibregl.MercatorCoordinate.fromLngLat(centro, 0);
   const s = origineMerc.meterInMercatorCoordinateUnits(); // un metro nello spazio Mercator
 
-  let renderer, scena, camRender, camLod, tiles, draco, credito, sovrapposti, timerCredito, timerMossa;
+  let renderer, scena, camRender, camLod, tiles, draco, credito, sovrapposti, timerCredito, timerMossa, strato2d;
   let edificiMappa = new Map(); // id → { id, anelli, props, tetto, quando }
   let versioneVista = -1, daMisurare = [], ultimaMisura = 0;
   const raggio = new THREE.Raycaster();
@@ -79,6 +94,170 @@ export async function creaLayerFotorealistico(mappa) {
       if (Number.isFinite(q) && !(Math.abs(q - e.tetto) <= 0.5)) { e.tetto = q; cambiato = true; }
     }
     if (cambiato) versioneVista = -1;
+  };
+
+
+  // ---- Mezzi sulla mesh (stessa logica della vista a schermo intero) ----
+  let profili = null, preparando = false, ultimoProfili = 0, scenaCorrente = [], ultimoCalcolo = 0;
+  const mesh = {}, fantasmi = {}, campioni = new Map(), punti = [], badge = [], opacita2d = new Map();
+  const occhioEcef = new THREE.Vector3(), inversaGruppo = new THREE.Matrix4(), Pa = new THREE.Vector3(), Pw = new THREE.Vector3();
+  const avanti = new THREE.Vector3(), su = new THREE.Vector3(), destra = new THREE.Vector3(), colore = new THREE.Color(), mat = new THREE.Matrix4(), pr = new THREE.Vector3();
+  const vicini = [];
+
+  const creaMezzi = () => {
+    for (const tipo of Object.keys(DIMENSIONI)) {
+      const g = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0); // la base poggia sulla strada
+      const m = new THREE.InstancedMesh(g, new THREE.MeshLambertMaterial(), CAPIENZA);
+      m.frustumCulled = false; m.raycast = () => {}; m.count = 0;
+      m.position.copy(sovrapposti.position);
+      tiles.group.add(m);
+      mesh[tipo] = m;
+      // passata «fantasma»: dove un edificio copre il mezzo lo si vede lo stesso, semitrasparente
+      const f = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.45, depthFunc: THREE.GreaterDepth, depthWrite: false }), CAPIENZA);
+      f.instanceMatrix = m.instanceMatrix;
+      f.frustumCulled = false; f.raycast = () => {}; f.count = 0; f.renderOrder = 5;
+      f.position.copy(sovrapposti.position);
+      tiles.group.add(f);
+      fantasmi[tipo] = f;
+    }
+    strato2d = document.createElement('div');
+    Object.assign(strato2d.style, { position: 'absolute', inset: '0', overflow: 'hidden', pointerEvents: 'none', zIndex: '1' });
+    mappa.getContainer().append(strato2d);
+    // i volumi 2D dei mezzi e i loro numeri si nascondono: li sostituiscono questi
+    for (const m of MEZZI) {
+      for (const [id, prop] of [[m.id, 'fill-extrusion-opacity'], [`${m.id}-nome`, 'text-opacity']]) {
+        if (!mappa.getLayer(id)) continue;
+        opacita2d.set(id + '|' + prop, mappa.getPaintProperty(id, prop));
+        mappa.setPaintProperty(id, prop, 0);
+      }
+    }
+  };
+  const ripristinaMezzi2d = () => {
+    for (const [k, v] of opacita2d) { const [id, prop] = k.split('|'); if (mappa.getLayer(id)) mappa.setPaintProperty(id, prop, v ?? 1); }
+    opacita2d.clear();
+  };
+
+  const campiona = (profilo, c, k, ora, ellissoide) => {
+    c.t[k] = ora;
+    const d = Math.min(k * PASSO_CAMPIONI_M, profilo.cum[profilo.cum.length - 1]);
+    const [lng, lat] = puntoSuTracciato(profilo.coord, profilo.cum, d);
+    if ((profilo.gallerie ?? []).some(g => d >= g.da && d <= g.a)) return; // sottoterra non c'è una superficie da seguire
+    const atteso = quotaAllaDistanza(profilo.cum, profilo.quote, d) + OFFSET_GEOIDE_M;
+    const sulPonte = (profilo.ponti ?? []).some(g => d >= g.da && d <= g.a);
+    const la = lat * Math.PI / 180, lo = lng * Math.PI / 180;
+    ellissoide.getEastNorthUpAxes(la, lo, E, N, U, P);
+    ellissoide.getCartographicToPosition(la, lo, atteso + ALTEZZA_RAGGIO_M, orig).applyMatrix4(tiles.group.matrixWorld);
+    dir.copy(U).transformDirection(tiles.group.matrixWorld).negate();
+    raggio.set(orig, dir);
+    const quote = raggio.intersectObject(tiles.group, true).filter(h => h.object.isMesh && !h.object.isInstancedMesh && h.object !== sovrapposti).map(h => atteso + ALTEZZA_RAGGIO_M - h.distance / s);
+    c.q[k] = scegliQuota(quote, atteso, sulPonte);
+  };
+  const agganciaAllaMesh = (lista, ora, ellissoide) => {
+    vicini.length = 0;
+    for (const v of lista) {
+      if (v.interrato) continue;
+      ellissoide.getCartographicToPosition(v.lat * Math.PI / 180, v.lng * Math.PI / 180, v.quotaM, Pa);
+      v.dist = occhioEcef.distanceTo(Pa);
+      if (v.dist < RAGGIO_AGGANCIO_M) vicini.push(v);
+    }
+    vicini.sort((a, b) => a.dist - b.dist);
+    let budget = MAX_RAGGI;
+    for (const v of vicini) {
+      const chiave = `${v.rotta}|${v.direzione}`, profilo = profili.get(chiave);
+      if (!profilo?.coord) continue;
+      let c = campioni.get(chiave);
+      if (!c) {
+        const n = Math.ceil(profilo.cum[profilo.cum.length - 1] / PASSO_CAMPIONI_M) + 1;
+        c = { q: new Float32Array(n).fill(NaN), t: new Float64Array(n).fill(-1e12) };
+        campioni.set(chiave, c);
+      }
+      const k0 = Math.floor(v.lungo / PASSO_CAMPIONI_M);
+      for (let k = Math.max(0, k0 - 1); k <= Math.min(c.q.length - 1, k0 + 2) && budget > 0; k++) {
+        if (ora - c.t[k] > VALIDITA_CAMPIONI_MS) { campiona(profilo, c, k, ora, ellissoide); budget--; }
+      }
+      v.quotaM = quotaDaCampioni(c.q, v.lungo, PASSO_CAMPIONI_M, v.quotaM);
+    }
+  };
+
+  const disponi = (lista, ellissoide) => {
+    for (const m of Object.values(mesh)) m.count = 0;
+    let k = 0;
+    const origine = sovrapposti.position;
+    for (const v of lista) {
+      const m = mesh[DIMENSIONI[v.tipo] ? v.tipo : 'bus'];
+      if (m.count >= CAPIENZA) continue;
+      const lat = v.lat * Math.PI / 180, lon = v.lng * Math.PI / 180, b = v.bearing * Math.PI / 180;
+      ellissoide.getEastNorthUpAxes(lat, lon, E, N, U, P);
+      ellissoide.getCartographicToPosition(lat, lon, v.quotaM, P);
+      P.sub(origine);
+      Pa.copy(P).add(origine);
+      const distanzaCamera = occhioEcef.distanceTo(Pa); // metri
+      if (distanzaCamera > DISTANZA_MAX_M) continue;
+      const f = fattoreVista(distanzaCamera);
+      const [lun, lar, alt] = dimensioniMezzo(v.tipo, f);
+      avanti.copy(N).multiplyScalar(Math.cos(b)).addScaledVector(E, Math.sin(b));
+      su.copy(U).multiplyScalar(Math.cos(v.inclinazione)).addScaledVector(avanti, -Math.sin(v.inclinazione));
+      avanti.multiplyScalar(Math.cos(v.inclinazione)).addScaledVector(U, Math.sin(v.inclinazione));
+      destra.crossVectors(su, avanti);
+      mat.makeBasis(destra.multiplyScalar(lar), su.multiplyScalar(alt), avanti.multiplyScalar(lun));
+      mat.setPosition(P);
+      m.setMatrixAt(m.count, mat);
+      m.setColorAt(m.count, colore.set(v.colore));
+      m.count++;
+      const testo = testoEtichetta(v);
+      if (testo && !v.interrato) {
+        if (!punti[k]) punti[k] = { mondo: new THREE.Vector3() };
+        const pt = punti[k++];
+        pt.mondo.copy(P).addScaledVector(U, alt + 3).add(origine).applyMatrix4(tiles.group.matrixWorld);
+        Object.assign(pt, { testo, colore: v.colore, chiave: testo + v.colore });
+      }
+    }
+    punti.length = k;
+    for (const [tipo, m] of Object.entries(mesh)) {
+      m.instanceMatrix.needsUpdate = true;
+      if (m.instanceColor) m.instanceColor.needsUpdate = true;
+      const f = fantasmi[tipo];
+      f.count = m.count;
+      if (m.instanceColor && !f.instanceColor) f.instanceColor = m.instanceColor;
+    }
+  };
+  // numeri delle linee: elementi HTML proiettati sullo schermo a ogni fotogramma (sempre della stessa dimensione)
+  const aggiornaEtichette = () => {
+    const w = renderer.domElement.clientWidth, h = renderer.domElement.clientHeight;
+    punti.forEach((pt, i) => {
+      if (!badge[i]) {
+        badge[i] = document.createElement('span');
+        Object.assign(badge[i].style, { position: 'absolute', left: '0', top: '0', padding: '1px 5px', border: '1.5px solid #fff', borderRadius: '5px', font: 'bold 12px sans-serif', whiteSpace: 'nowrap', willChange: 'transform' });
+        strato2d.append(badge[i]);
+      }
+      pr.copy(pt.mondo).project(camRender);
+      const b = badge[i];
+      if (pr.z > 1 || pr.z < -1 || Math.abs(pr.x) > 1.05 || Math.abs(pr.y) > 1.05) { b.style.display = 'none'; return; }
+      b.style.display = '';
+      if (b.dataset.k !== pt.chiave) {
+        b.dataset.k = pt.chiave;
+        b.textContent = pt.testo;
+        b.style.background = pt.colore;
+        b.style.color = colorePerTesto(pt.colore);
+      }
+      b.style.transform = `translate(${((pr.x + 1) / 2 * w).toFixed(1)}px, ${((1 - pr.y) / 2 * h).toFixed(1)}px) translate(-50%, -130%)`;
+    });
+    for (let i = punti.length; i < badge.length; i++) badge[i].style.display = 'none';
+  };
+  const aggiornaMezzi = (ora, ellissoide) => {
+    if (!profili && !preparando && ora - ultimoProfili > 3000) {
+      ultimoProfili = ora;
+      preparando = true;
+      fonteMezzi.preparaProfili().then(p => { if (p) profili = p; }).catch(() => {}).finally(() => { preparando = false; });
+    }
+    if (ora - ultimoCalcolo > INTERVALLO_MEZZI_MS) {
+      ultimoCalcolo = ora;
+      scenaCorrente = profili ? mezziInScena(fonteMezzi.leggiMezzi(), profili, OFFSET_GEOIDE_M) : [];
+      if (scenaCorrente.length) agganciaAllaMesh(scenaCorrente, ora, ellissoide);
+    }
+    disponi(scenaCorrente, ellissoide);
+    aggiornaEtichette();
+    if (scenaCorrente.length) mappa.triggerRepaint(); // i mezzi si muovono: la mappa non è mai ferma
   };
 
   // Punto, direzione e «su» della camera nello spazio della scena, ricavati dalla matrice di MapLibre (scena → clip).
@@ -148,6 +327,7 @@ export async function creaLayerFotorealistico(mappa) {
 
       renderer = new THREE.WebGLRenderer({ canvas: map.getCanvas(), context: gl, antialias: true });
       renderer.autoClear = false;
+      creaMezzi();
 
       credito = document.createElement('div');
       credito.className = 'foto-mappa-credito';
@@ -167,6 +347,8 @@ export async function creaLayerFotorealistico(mappa) {
       aggiornaCameraLod();
       tiles.update();
       misuraTetti(ora, tiles.ellipsoid);
+      occhioEcef.copy(camLod.position).applyMatrix4(inversaGruppo.copy(tiles.group.matrixWorld).invert());
+      aggiornaMezzi(ora, tiles.ellipsoid);
       if (versioneVista !== versioneColori3d()) ricostruisci(tiles.ellipsoid);
       renderer.resetState();
       renderer.render(scena, camRender);
@@ -178,6 +360,9 @@ export async function creaLayerFotorealistico(mappa) {
       clearTimeout(timerMossa);
       clearInterval(timerCredito);
       credito?.remove();
+      strato2d?.remove();
+      ripristinaMezzi2d();
+      for (const m of [...Object.values(mesh), ...Object.values(fantasmi)]) { m.geometry.dispose(); m.material.dispose(); m.dispose?.(); }
       sovrapposti?.geometry.dispose();
       sovrapposti?.material.dispose();
       tiles?.dispose();
