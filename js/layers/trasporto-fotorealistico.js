@@ -44,7 +44,7 @@ async function verificaToken() {
   if (!r.ok) throw new Error(tr(messaggioErrore(r.status, true)));
 }
 
-export async function apriFotorealistico({ mappa, contenitore = document.body, leggiMezzi, leggiProfili, aChiusura }) {
+export async function apriFotorealistico({ mappa, contenitore = document.body, leggiMezzi = () => [], leggiProfili = () => new Map(), aChiusura }) {
   await verificaToken();
   const THREE = await import('../vendor/three.module.min.js');
   const L = await import('../vendor/3d-tiles-renderer.module.min.js');

@@ -1,10 +1,12 @@
 import { aggiorna3D } from '../core/mappa.js';
+import { segnala } from '../core/pannello.js';
 import { pmt } from '../core/config.js';
 import { EDIFICATO_NEUTRAL } from '../core/palette.js';
 import { EDIFICI_3D_CHIARO } from '../core/colori-3d.js';
 import { primo, righe } from '../core/scheda-util.js';
 import { rigaUso } from './scheda-uso.js';
 
+let vista = null; // la vista fotorealistica aperta, se c'è
 
 export default {
   id: 'edifici',
@@ -40,6 +42,21 @@ export default {
   }, {
     id: 'edifici3d', etichetta: 'Edifici 3D (da zoom 12)', layers: ['edifici-3d'], attivo: false,
     suCambio(attivo, map) { aggiorna3D(map); },
+  }, {
+    // Google Photorealistic 3D Tiles: si apre a tutto schermo (senza mezzi); chiudendo la vista l'interruttore si spegne
+    id: 'edifici-foto', etichetta: 'Edifici fotorealistici (3D tiles)', layers: [], attivo: false,
+    async suCambio(attivo, map) {
+      const casella = document.getElementById('strato-edifici-foto');
+      if (!attivo) { vista?.chiudi(); return; }
+      if (vista) return;
+      try {
+        const { apriFotorealistico } = await import('./trasporto-fotorealistico.js');
+        vista = await apriFotorealistico({ mappa: map, aChiusura: () => { vista = null; if (casella) casella.checked = false; } });
+      } catch (err) {
+        if (casella) casella.checked = false;
+        segnala(err.message);
+      }
+    },
   }],
   scheda: {
     layers: ['edifici-hit'],

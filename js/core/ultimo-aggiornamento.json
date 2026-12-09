@@ -1,9 +1,9 @@
 {
  "data": "2026-12-09",
  "cosa": [
+  "Edifici",
   "Trasporto fotorealistico",
-  "Trasporto quote mesh",
-  "Trasporto scena mezzi",
-  "Scheda trasporto"
+  "Rifà la quota dei mezzi sulla mesh dei tile 3D",
+  "Aggancia i mezzi vicini alla superficie della mesh fotorealistica"
  ]
 }
