@@ -134,7 +134,7 @@ async function preparaProfili() {
   for (const [chiave, r] of sim.rotte) {
     const terreno = await quoteTracciato(r.coord, url, z, leggi);
     const tratti = gallerie[chiave] ?? [];
-    profili.set(chiave, { cum: r.cum, quote: profiloQuote(terreno, r.cum, tratti), gallerie: tratti.filter(t => t.tipo === 'galleria') });
+    profili.set(chiave, { cum: r.cum, coord: r.coord, quote: profiloQuote(terreno, r.cum, tratti), gallerie: tratti.filter(t => t.tipo === 'galleria'), ponti: tratti.filter(t => t.tipo === 'ponte') });
   }
   foto.profili = profili;
   return profili;

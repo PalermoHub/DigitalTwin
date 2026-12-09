@@ -1,6 +1,8 @@
 import { t as tr } from '../core/i18n.js';
 import { TOKEN_ION, ASSET_GOOGLE, OFFSET_GEOIDE_M } from './trasporto-fotorealistico-config.js';
 import { mezziInScena, fattoreVista, dimensioniMezzo, testoEtichetta } from './trasporto-scena-mezzi.js';
+import { scegliQuota, puntoSuTracciato, quotaDaCampioni, PASSO_CAMPIONI_M } from './trasporto-quote-mesh.js';
+import { quotaAllaDistanza } from './trasporto-quote.js';
 import { DIMENSIONI } from './trasporto-simulazione.js';
 import { colorePerTesto } from './trasporto-orari.js';
 
@@ -18,7 +20,8 @@ export function messaggioErrore(status, tokenPresente) {
 const CAPIENZA = 4000; // istanze per tipo di mezzo
 const DISTANZA_MAX_M = 25000; // i mezzi più lontani non si disegnano
 const RAGGIO_AGGANCIO_M = 4000; // entro questa distanza dalla camera la quota dei mezzi si corregge sulla mesh (strada reale, non il DTM)
-const MAX_AGGANCI = 150; // raycast per ricalcolo
+const MAX_RAGGI = 120; // raggi per ricalcolo
+const VALIDITA_CAMPIONI_MS = 8000;
 const ALTEZZA_RAGGIO_M = 150; // il raggio parte da qui sopra la quota attesa: sopra i tetti più alti, altrimenti partirebbe dentro un edificio e non lo colpirebbe
 const INTERVALLO_MEZZI_MS = 200; // le posizioni si ricalcolano 5 volte al secondo (come la simulazione, ma più fitta per la fluidità)
 
@@ -269,12 +272,28 @@ export async function apriFotorealistico({ mappa, contenitore = document.body, l
     }
   };
 
-  // La quota dal profilo (DTM + offset del geoide) sbaglia di qualche metro rispetto alla mesh: un mezzo alto 3 m finisce sotto la strada. Da vicino si
-  // lancia un raggio verticale sui tile e si prende la superficie più vicina alla quota attesa (-10…+8 m: così non si agganciano tetti, alberi o
-  // un ponte sopra la strada). I mezzi in galleria restano sulla quota del profilo.
+  // Quota dalla mesh: lungo ogni tracciato si campiona la strada (raggio verticale sui tile, uno ogni PASSO_CAMPIONI_M) e il mezzo prende
+  // l'altezza dei campioni vicini (mediana + interpolazione). I campioni si fanno solo dove i tile sono caricati, entro RAGGIO_AGGANCIO_M dalla
+  // camera e con un tetto di raggi per ricalcolo; si rinfrescano ogni VALIDITA_CAMPIONI_MS perché i tile si affinano. Senza campioni vale il profilo.
   const raggio = new THREE.Raycaster();
   const orig = new THREE.Vector3(), dir = new THREE.Vector3(), vicini = [];
-  const agganciaAllaMesh = lista => {
+  const campioni = new Map(); // chiave rotta → { q: Float32Array (NaN = non misurato), t: Float64Array (quando si è provato) }
+  const campiona = (profilo, c, k, ora) => {
+    c.t[k] = ora;
+    const d = Math.min(k * PASSO_CAMPIONI_M, profilo.cum[profilo.cum.length - 1]);
+    const [lng, lat] = puntoSuTracciato(profilo.coord, profilo.cum, d);
+    if ((profilo.gallerie ?? []).some(g => d >= g.da && d <= g.a)) return; // sottoterra non c'è una superficie da seguire
+    const atteso = quotaAllaDistanza(profilo.cum, profilo.quote, d) + OFFSET_GEOIDE_M;
+    const sulPonte = (profilo.ponti ?? []).some(g => d >= g.da && d <= g.a);
+    const la = lat * Math.PI / 180, lo = lng * Math.PI / 180;
+    ellissoide.getEastNorthUpAxes(la, lo, E, N, U, P);
+    ellissoide.getCartographicToPosition(la, lo, atteso + ALTEZZA_RAGGIO_M, orig).applyMatrix4(tiles.group.matrixWorld);
+    dir.copy(U).transformDirection(tiles.group.matrixWorld).negate();
+    raggio.set(orig, dir);
+    const quote = raggio.intersectObject(tiles.group, true).filter(h => h.object.isMesh && !h.object.isInstancedMesh).map(h => atteso + ALTEZZA_RAGGIO_M - h.distance);
+    c.q[k] = scegliQuota(quote, atteso, sulPonte);
+  };
+  const agganciaAllaMesh = (lista, profili, ora) => {
     tiles.group.updateMatrixWorld();
     vicini.length = 0;
     for (const v of lista) {
@@ -284,21 +303,21 @@ export async function apriFotorealistico({ mappa, contenitore = document.body, l
       if (v.dist < RAGGIO_AGGANCIO_M) vicini.push(v);
     }
     vicini.sort((a, b) => a.dist - b.dist);
-    for (const v of vicini.slice(0, MAX_AGGANCI)) {
-      const lat = v.lat * Math.PI / 180, lon = v.lng * Math.PI / 180;
-      ellissoide.getEastNorthUpAxes(lat, lon, E, N, U, P);
-      ellissoide.getCartographicToPosition(lat, lon, v.quotaM + ALTEZZA_RAGGIO_M, orig).applyMatrix4(tiles.group.matrixWorld);
-      dir.copy(U).transformDirection(tiles.group.matrixWorld).negate();
-      raggio.set(orig, dir);
-      let migliore = null;
-      for (const h of raggio.intersectObject(tiles.group, true)) {
-        if (!h.object.isMesh || h.object.isInstancedMesh) continue;
-        const quota = v.quotaM + ALTEZZA_RAGGIO_M - h.distance;
-        const scarto = quota - v.quotaM;
-        if (scarto < -10 || scarto > 8) continue;
-        if (!migliore || Math.abs(scarto) < Math.abs(migliore)) migliore = scarto;
+    let budget = MAX_RAGGI;
+    for (const v of vicini) {
+      const chiave = `${v.rotta}|${v.direzione}`, profilo = profili.get(chiave);
+      if (!profilo?.coord) continue;
+      let c = campioni.get(chiave);
+      if (!c) {
+        const n = Math.ceil(profilo.cum[profilo.cum.length - 1] / PASSO_CAMPIONI_M) + 1;
+        c = { q: new Float32Array(n).fill(NaN), t: new Float64Array(n).fill(-1e12) };
+        campioni.set(chiave, c);
       }
-      if (migliore != null) v.quotaM += migliore;
+      const k0 = Math.floor(v.lungo / PASSO_CAMPIONI_M);
+      for (let k = Math.max(0, k0 - 1); k <= Math.min(c.q.length - 1, k0 + 2) && budget > 0; k++) {
+        if (ora - c.t[k] > VALIDITA_CAMPIONI_MS) { campiona(profilo, c, k, ora); budget--; }
+      }
+      v.quotaM = quotaDaCampioni(c.q, v.lungo, PASSO_CAMPIONI_M, v.quotaM);
     }
   };
 
@@ -311,7 +330,7 @@ export async function apriFotorealistico({ mappa, contenitore = document.body, l
     if (ora - ultimoCalcolo > INTERVALLO_MEZZI_MS) {
       ultimoCalcolo = ora;
       scenaCorrente = mezziInScena(leggiMezzi(), leggiProfili(), OFFSET_GEOIDE_M);
-      agganciaAllaMesh(scenaCorrente);
+      agganciaAllaMesh(scenaCorrente, leggiProfili(), ora);
     }
     if (ora - ultimoCredito > 1000) {
       ultimoCredito = ora;

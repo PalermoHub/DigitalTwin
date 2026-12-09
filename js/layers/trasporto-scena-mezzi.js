@@ -25,6 +25,8 @@ export function mezziInScena(mezzi, profili, offsetM) {
       quotaM: quotaAllaDistanza(profilo.cum, profilo.quote, p.lungo) + offsetM,
       inclinazione: inclinazione(profilo.cum, profilo.quote, p.lungo),
       bearing: p.bearing, tipo: p.tipo, colore: p.colore, numero: p.numero,
+      rotta: p.rotta, direzione: p.direzione, lungo: p.lungo, // servono per leggere la quota dai campioni della mesh
+      sulPonte: (profilo.ponti ?? []).some(t => p.lungo >= t.da && p.lungo <= t.a),
       interrato: (profilo.gallerie ?? []).some(t => p.lungo >= t.da && p.lungo <= t.a), // sottoterra: niente etichetta a mezz'aria
     });
   }
