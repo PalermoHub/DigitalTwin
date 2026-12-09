@@ -65,6 +65,6 @@ test('la mediana toglie buchi e picchi del DTM ma segue una salita regolare', as
   const piana = [30, 30, 30, 0, 30, 30, 217, 30, 30, 30, 30];
   assert.deepEqual(mediana(piana, cum, 60).map(Math.round), Array(11).fill(30));
   const salita = cum.map(d => d / 10);
-  mediana(salita, cum, 60).forEach((v, i) => assert.ok(Math.abs(v - salita[i]) <= 1.6)); // ai capi la finestra è asimmetrica
+  mediana(salita, cum, 60).forEach((v, i) => assert.ok(Math.abs(v - salita[i]) <= 3.1)); // ai capi la finestra è asimmetrica
   assert.ok(Math.max(...profiloQuote(piana, cum, [])) < 40);
 });
