@@ -141,7 +141,7 @@ async function preparaProfili() {
   return profili;
 }
 // Il pulsante della legenda accende «Edifici fotorealistici» (il layer dentro la mappa, nel pannello Edifici): stessa mappa, stessi mezzi e stesso orologio.
-// Se è già acceso lo spegne. I profili di quota li prepara il layer stesso, appena la simulazione è pronta.
+// A layer acceso diventa «Torna agli edifici 3D»: lo spegne e accende i volumi, se erano spenti. I profili di quota li prepara il layer stesso.
 async function apriVistaFoto(bottone) {
   if (!mappa) return;
   const casella = document.getElementById('strato-edifici-foto');
@@ -149,11 +149,25 @@ async function apriVistaFoto(bottone) {
   if (!casella.checked && !sim.rotte) { segnala(tr('foto.accendiMezzi')); return; }
   bottone.disabled = true;
   try {
+    const ritorno = casella.checked;
     casella.click(); // l'interruttore del pannello aggiunge o toglie il layer e avvisa se la chiave ion è rifiutata
+    const volumi = document.getElementById('strato-edifici3d');
+    if (ritorno && volumi && !volumi.checked) volumi.click();
     await new Promise(r => setTimeout(r, 400));
   } finally {
     bottone.disabled = false;
   }
+}
+// L'etichetta segue la casella, da qualunque parte venga cambiata (pannello, × del chip, link condiviso). `vista3d` copre il caricamento
+// fallito, in cui la spunta si toglie senza `change`.
+function seguiVistaFoto(bottone) {
+  const allinea = () => {
+    const acceso = !!document.getElementById('strato-edifici-foto')?.checked;
+    bottone.textContent = tr(acceso ? 'foto.torna' : 'foto.apri');
+  };
+  document.addEventListener('change', e => { if (e.target?.id === 'strato-edifici-foto') allinea(); });
+  document.addEventListener('vista3d', allinea);
+  allinea();
 }
 function aggiornaSimulazione() {
   const accesi = MEZZI.filter(m => casellaMezzi(m)?.checked);
@@ -284,6 +298,7 @@ function creaLegenda() {
     const bf = el('button', 'trasporto-foto-apri', tr('foto.apri'));
     bf.type = 'button';
     bf.addEventListener('click', () => apriVistaFoto(bf));
+    seguiVistaFoto(bf);
     sim.controllo.append(bf);
   }
   legenda.append(sim.controllo);

@@ -1,9 +1,6 @@
 {
- "data": "2026-12-09",
+ "data": "2026-12-10",
  "cosa": [
-  "Scheda trasporto",
-  "Aggiorna il token ion con quello che ammette il dominio del sito",
-  "Mostra i mezzi della simulazione sulla mesh dentro la mappa",
-  "Porta i 3D tiles fotorealistici dentro la mappa principale"
+  "Scheda trasporto"
  ]
 }
