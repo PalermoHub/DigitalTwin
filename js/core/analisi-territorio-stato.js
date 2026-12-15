@@ -9,6 +9,19 @@ const CAMPI = { circ: 'Circoscrizione', quart: 'Quartiere', upl: 'UPL' };
 // Livello che si mostra scendendo da `livello` (null se non c'è altro da scendere).
 export const livelloFigli = livello => (livello === '' ? LIVELLI[0] : LIVELLI[LIVELLI.indexOf(livello) + 1] ?? null);
 
+// Livello su cui il clic sceglie una zona: il primo sotto `livello` il cui confine è acceso (null se non c'è).
+export function livelloBersaglio(livello, visibile) {
+  for (let f = livelloFigli(livello); f; f = livelloFigli(f)) if (visibile(f)) return f;
+  return null;
+}
+
+// La zona (proprietà di una feature) sta dentro la zona scelta? Le UPL si riconoscono dal quartiere (vedi chiaviFigli).
+export function dentroZona(livello, chiave, props) {
+  if (livello === '') return true;
+  const p = chiave.split('|');
+  return livello === 'circ' ? props?.Circoscrizione === p[0] : props?.Quartiere === p[1];
+}
+
 // Chiavi delle zone figlie. Le UPL si riconoscono dal nome del quartiere e non dalla circoscrizione:
 // «Oreto- Stazione» è un quartiere di III con una UPL che cade in II.
 export function chiaviFigli(livello, chiave) {

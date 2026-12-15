@@ -9,7 +9,7 @@
 //  - tutto il resto (altri siti, POST, file interi pesanti): non si tocca.
 // Per rilasciare una versione nuova basta cambiare VERSIONE: le cache vecchie si cancellano all'attivazione.
 
-const VERSIONE = 'dt-v586';
+const VERSIONE = 'dt-v587';
 const STATICA = `${VERSIONE}-statica`;
 const DATI = `${VERSIONE}-dati`;
 const INTERVALLI = `${VERSIONE}-intervalli`;
@@ -71,7 +71,8 @@ async function reteProma(richiesta, nomeCache, ripiego) {
 
 async function copiaPoiRete(richiesta, evento) {
   const copia = await caches.match(richiesta);
-  const aggiorna = fetch(richiesta).then(risposta => { salva(STATICA, richiesta, risposta.clone()); return risposta; });
+  // cache: 'reload' salta la cache HTTP (max-age 600 di GitHub Pages): senza, l'aggiornamento poteva riscaricare la copia vecchia
+  const aggiorna = fetch(richiesta, { cache: 'reload' }).then(risposta => { salva(STATICA, richiesta, risposta.clone()); return risposta; });
   if (copia) { evento.waitUntil(aggiorna.catch(() => {})); return copia; }
   return aggiorna;
 }

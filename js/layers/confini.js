@@ -3,6 +3,7 @@ import { primo, righe } from '../core/scheda-util.js';
 import { registraTooltip } from '../core/tooltip.js';
 import { CONFINI_LEVEL_KEYS, confiniStyle, sezioniColors } from '../core/palette.js';
 import { STRATI_ZONA, EVIDENZIA_ZONA, SCELTA_ZONA } from '../core/zone.js';
+import { livelloBersaglio } from '../core/analisi-territorio-stato.js';
 
 export const SRC_SEZIONI = 'sezioni';
 const SRC_AMAP = 'amap-distretti';
@@ -12,14 +13,12 @@ const FONTE_AMAP = 'Fonte: AMAP S.p.A. — Distretti idrici di Palermo';
 const RIGHE = [['upl', 'UPL', 'UPL'], ['quartieri', 'Quartiere', 'Quartiere'], ['circoscrizioni', 'Circoscrizione', 'Circoscrizione']];
 const STRATO_CONFINI = { circ: 'circoscrizioni', quart: 'quartieri', upl: 'upl' };
 
-// Livello di confine su cui il clic scende in «Analizza il territorio» (null se spento o già alle UPL).
-function livelloCliccabile() {
-  if (typeof document === 'undefined' || document.getElementById('analisi-switch')?.getAttribute('aria-checked') !== 'true') return null;
+// Livello di confine su cui il clic sceglie la zona: il primo sotto la zona scelta con il confine acceso (null se non c'è).
+function livelloCliccabile(map) {
+  if (typeof document === 'undefined') return null;
   const valore = id => document.getElementById(id)?.value ?? '';
-  if (!valore('f-circ')) return 'circ';
-  if (!valore('f-quart')) return 'quart';
-  if (!valore('f-upl')) return 'upl';
-  return null;
+  const scelto = ['upl', 'quart', 'circ'].find(l => valore({ circ: 'f-circ', quart: 'f-quart', upl: 'f-upl' }[l])) ?? '';
+  return livelloBersaglio(scelto, l => map.getLayoutProperty(`confini-${STRATO_CONFINI[l]}`, 'visibility') === 'visible');
 }
 
 // Tooltip con i livelli di confine attivi, come nell'app palermo_popolazione (sezione di quello condiviso, in fondo).
@@ -49,7 +48,7 @@ function collegaTooltip(map) {
       html.append(riga);
     });
     // in «Analizza il territorio» la zona cliccabile sotto il cursore mostra il mirino di selezione
-    const figlio = livelloCliccabile();
+    const figlio = livelloCliccabile(map);
     const cursore = !!figlio && map.queryRenderedFeatures(e.point, { layers: [STRATI_ZONA[figlio]] }).length > 0;
     return { contenuto: html, ...(cursore ? { cursore: 'crosshair' } : {}) };
   }, 10);

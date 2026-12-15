@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { livelloFigli, chiaviFigli, percorso, chiaveDaProprieta } from '../../js/core/analisi-territorio-stato.js';
+import { livelloFigli, chiaviFigli, percorso, chiaveDaProprieta, livelloBersaglio, dentroZona } from '../../js/core/analisi-territorio-stato.js';
 
 test('livelloFigli: dalla radice alle UPL, poi niente', () => {
   assert.equal(livelloFigli(''), 'circ');
@@ -47,4 +47,21 @@ test('chiaveDaProprieta: tronca ai livelli richiesti', () => {
   assert.equal(chiaveDaProprieta('quart', props), 'IV|Altarello');
   assert.equal(chiaveDaProprieta('upl', props), 'IV|Altarello|Altarello - Tasca Lanza');
   assert.equal(chiaveDaProprieta('quart', { Circoscrizione: 'IV' }), '');
+});
+
+test('livelloBersaglio: primo livello sotto la zona con il confine acceso', () => {
+  const tutti = () => true;
+  assert.equal(livelloBersaglio('', tutti), 'circ');
+  assert.equal(livelloBersaglio('circ', tutti), 'quart');
+  assert.equal(livelloBersaglio('circ', l => l === 'upl'), 'upl'); // salta il livello spento
+  assert.equal(livelloBersaglio('upl', tutti), null);
+  assert.equal(livelloBersaglio('', () => false), null);
+});
+
+test('dentroZona: circoscrizione per nome, quartiere/UPL per quartiere', () => {
+  assert.ok(dentroZona('', '', {}));
+  assert.ok(dentroZona('circ', 'IV', { Circoscrizione: 'IV' }));
+  assert.ok(!dentroZona('circ', 'IV', { Circoscrizione: 'V' }));
+  assert.ok(dentroZona('quart', 'IV|Altarello', { Quartiere: 'Altarello' }));
+  assert.ok(!dentroZona('quart', 'IV|Altarello', { Quartiere: 'Noce' }));
 });

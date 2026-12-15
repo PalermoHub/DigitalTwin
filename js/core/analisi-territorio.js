@@ -2,7 +2,7 @@
 // per gli strati accesi, i dati precalcolati della zona (dati/territorio/zone-statistiche.json).
 // `creaAnalisi` è il controller, con tutto ciò che tocca mappa e DOM iniettato (si prova da node);
 // `collegaAnalisiTerritorio` lo collega alla mappa, ai filtri di zona di zone.js e al pannello.
-import { livelloFigli, chiaviFigli, percorso, chiaveDaProprieta } from './analisi-territorio-stato.js';
+import { livelloFigli, livelloBersaglio, dentroZona, percorso, chiaveDaProprieta, chiaviFigli } from './analisi-territorio-stato.js';
 import { schedeAttive, disegnaScheda } from './analisi-territorio-schede.js';
 import { LIVELLI, STRATI_ZONA, EVIDENZIA_ZONA, SCELTA_ZONA } from './zone.js';
 import { t } from './i18n.js';
@@ -202,16 +202,16 @@ export function collegaAnalisiTerritorio(map, { zone, interruttore, pannello }) 
   analisi.suCambioZona = z => { cambiaZona(z); evidenziaScelta(z); };
   evidenziaScelta(zone.corrente());
 
-  // La zona cliccabile sotto il punto del clic: solo il livello figlio di quello corrente e solo tra i suoi figli.
+  // La zona cliccabile sotto il punto: il primo livello sotto la zona scelta con il confine acceso (sempre, anche a interruttore spento)
+  // e solo tra le zone dentro quella scelta.
   function bersaglio(e) {
-    const figlio = livelloFigli(zone.corrente().livello);
+    const corrente = zone.corrente();
+    const figlio = livelloBersaglio(corrente.livello, l => map.getLayer(LAYER[l]) && map.getLayoutProperty(LAYER[l], 'visibility') === 'visible');
     if (!figlio) return null;
     const props = map.queryRenderedFeatures(e.point, { layers: [HIT[figlio]] })[0]?.properties;
     const chiave = chiaveDaProprieta(figlio, props);
-    if (!chiave) return null;
-    const corrente = zone.corrente();
-    if (corrente.livello !== '' && !chiaviFigli(corrente.livello, corrente.chiave).includes(chiave)) return null;
-    return { figlio, props };
+    if (!chiave || !dentroZona(corrente.livello, corrente.chiave, props)) return null;
+    return { figlio, chiave, props };
   }
 
   interruttore.addEventListener('click', () => {
@@ -229,21 +229,19 @@ export function collegaAnalisiTerritorio(map, { zone, interruttore, pannello }) 
   });
   document.getElementById('filtri-chips')?.addEventListener('click', azzeraEvidenza);
   map.on('click', e => {
-    if (!analisi.acceso()) return;
-    // un clic sceglie solo il livello figlio di quello corrente (niente discesa a cascata in un colpo)
+    // un clic sceglie un solo livello per volta (niente discesa a cascata in un colpo)
     const b = bersaglio(e);
-    if (b) analisi.suClic(b.figlio, b.props);
+    if (b) { if (analisi.acceso()) analisi.suClic(b.figlio, b.props); else zone.imposta(b.figlio, b.chiave); }
     azzeraEvidenza();
   });
   // al passaggio del mouse la zona che si può cliccare si evidenzia e il cursore diventa un mirino
   map.on('mousemove', e => {
-    if (!analisi.acceso()) return;
     const b = bersaglio(e);
     if (!b) return azzeraEvidenza();
     evidenziaZona(b.figlio, b.props);
   });
   map.on('mouseout', azzeraEvidenza);
   // in modalità analisi il clic su una zona sceglie la zona e non apre la scheda del luogo
-  analisi.clicRiservato = e => analisi.acceso() && !!bersaglio(e);
+  analisi.clicRiservato = e => !!bersaglio(e);
   return analisi;
 }
