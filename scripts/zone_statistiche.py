@@ -120,3 +120,70 @@ def popolazione_per_zona(classifica: dict, trend: dict, chiavi: dict[str, list[s
                 continue
             uscita[livello][chiave] = {"res21": r21[nome][1], "str21": r21[nome][2], "res23": r23[nome][1], "str23": r23[nome][2], "p11": p11[nome]}
     return uscita, mancanti
+
+
+CONFINI = Path("/home/coseerobe/GitHub-Clone/coseerobe/palermo_popolazione/data/confini_amministrativi.pmtiles")
+USCITA = DATI / "territorio" / "zone-statistiche.json"
+
+
+def _chiavi_gerarchia() -> dict[str, list[str]]:
+    """Chiavi di zona di js/core/gerarchia.js: sono quelle che il browser usa per scendere di livello."""
+    import json
+    import re
+
+    testo = (ROOT / "js/core/gerarchia.js").read_text(encoding="utf-8")
+    uscita = {}
+    for livello in ("circ", "quart", "upl"):
+        blocco = testo.split(f" {livello}: {{", 1)[1].split("\n }", 1)[0]
+        uscita[livello] = [json.loads('"' + m + '"') for m in re.findall(r'^\s*"((?:[^"\\]|\\.)*)": \[', blocco, re.M)]
+    return uscita
+
+
+def costruisci(zone: gpd.GeoDataFrame, dati: Path = DATI) -> dict:
+    """Mette insieme tutti gli strati: {'versione':1, 'zone':{livello:{chiave:{strato:misure}}}}."""
+    import json
+
+    chiavi = _chiavi_gerarchia()
+    canonici = quartieri_canonici(chiavi["quart"], list(zone["chiave"]))
+    strati = {}
+    for id_strato, cfg in STRATI_PUNTUALI.items():
+        punti = gpd.read_file(dati / cfg["file"])
+        strati[id_strato] = statistiche_punti(punti, zone, cfg.get("campo_tipo"))
+    strati["edifici"] = statistiche_edifici(dati / "edifici/edificato.gpkg", zone)
+
+    risultato = {livello: {k: {} for k in chiavi[livello]} for livello in chiavi}
+    for id_strato, per_upl in strati.items():
+        somme = somma_su(per_upl, canonici)
+        for livello in risultato:
+            for chiave, misure in somme[livello].items():
+                risultato[livello][chiave][id_strato] = misure
+    classifica = json.loads((dati / "popolazione/classifica.json").read_text(encoding="utf-8"))
+    trend = json.loads((dati / "trend/trend_livelli.json").read_text(encoding="utf-8"))
+    popolazione, mancanti = popolazione_per_zona(classifica, trend, chiavi)
+    if mancanti:
+        raise SystemExit(f"Zone senza dati di popolazione: {mancanti}")
+    for livello, per_zona in popolazione.items():
+        for chiave, misure in per_zona.items():
+            risultato[livello][chiave]["popolazione"] = misure
+    return {"versione": 1, "zone": risultato}
+
+
+def main(argv: list[str] | None = None) -> int:
+    import argparse
+    import json
+
+    from zone_confini import carica_zone
+
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--confini", type=Path, default=CONFINI)
+    ap.add_argument("--out", type=Path, default=USCITA)
+    args = ap.parse_args(argv)
+    dati = costruisci(carica_zone(args.confini))
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text(json.dumps(dati, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print(f"{args.out}: {args.out.stat().st_size // 1024} KB, " + ", ".join(f"{k}={len(v)}" for k, v in dati["zone"].items()))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

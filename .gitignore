@@ -18,6 +18,8 @@ dati/*/
 !dati/incedi/
 # eccezione: PAI (rigenerato dal workflow «Aggiorna PAI»)
 !dati/pai/
+# eccezione: statistiche per zona (piccole, rigenerate da scripts/zone_statistiche.py)
+!dati/territorio/
 # eccezione: immobili dichiarati al MEF (rigenerato dal workflow «Aggiorna MEF»)
 !dati/mef-immobili/
 # eccezione: PEBA (barriere architettoniche; GeoJSON e miniature, generati da scripts/peba.py)
