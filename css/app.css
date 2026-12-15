@@ -3056,3 +3056,4 @@ html.solo-scheda #scheda .scheda-corpo { overflow-y: auto; }
 .lg-edifici .rosa-switch[aria-checked="true"] { background: #c8693a; }
 .lg-edifici .rosa-switch[aria-checked="true"]::after { transform: translateX(13px); }
 .lg-edifici .rosa-switch:focus-visible { outline: 2px solid var(--accent, #c8693a); outline-offset: 2px; }
+.rosa-svg .rosa-vista-freccia { fill: #e8590c; stroke: var(--surface, #fff); stroke-width: .6; }

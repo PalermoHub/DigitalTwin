@@ -4544,5 +4544,6 @@
   "edifici.rosa.dominanti": "Dominant orientations",
   "edifici.rosa.asse": "{a} axis",
   "edifici.rosa.quota": "{q}% of buildings",
-  "edifici.rosa.specchio": "Axial counts mirrored at 180°, map north."
+  "edifici.rosa.specchio": "Axial counts mirrored at 180°, map north.",
+  "edifici.rosa.vista": "Direction the map is facing"
 }

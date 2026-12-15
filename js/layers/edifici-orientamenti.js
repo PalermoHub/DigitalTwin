@@ -135,6 +135,11 @@ export function rosaOrientamenti(conteggi) {
     const e = s('text', { x: ((R + 11) * Math.sin(az * RAD)).toFixed(1), y: (-(R + 11) * Math.cos(az * RAD) + 3).toFixed(1), 'text-anchor': 'middle', class: 'rosa-punto' });
     e.textContent = testo; svg.append(e);
   });
+  // direzione verso cui guarda la mappa (il «su» dello schermo): un triangolo sul bordo che ruota con l'azimut; la rosa resta ferma
+  const vista = s('g', { class: 'rosa-vista' });
+  const tv = s('title'); tv.textContent = t('edifici.rosa.vista');
+  vista.append(tv, s('path', { d: 'M0 -97 L-4.5 -88 L4.5 -88 Z', class: 'rosa-vista-freccia' }));
+  svg.append(vista);
   box.append(svg);
   const legenda = document.createElement('div');
   legenda.className = 'rosa-famiglie';
@@ -168,4 +173,9 @@ export function edificiInVista(map) {
   const dentro = ([x, y]) => x >= b.getWest() && x <= b.getEast() && y >= b.getSouth() && y <= b.getNorth();
   // i tile caricati arrivano oltre lo schermo: si tengono gli edifici con un vertice dentro la vista
   return map.querySourceFeatures('edificato', { sourceLayer: 'edificato' }).filter(f => anelli(f.geometry).some(a => a.some(dentro)));
+}
+
+/** Ruota l'indicatore di vista all'azimut della mappa (gradi); si chiama a ogni rotazione senza ridisegnare la rosa. */
+export function orientaVista(radice, azimut) {
+  radice?.querySelector('.rosa-vista')?.setAttribute('transform', `rotate(${(azimut || 0).toFixed(1)})`);
 }

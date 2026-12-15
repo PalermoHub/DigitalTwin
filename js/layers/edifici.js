@@ -5,7 +5,7 @@ import { EDIFICATO_NEUTRAL } from '../core/palette.js';
 import { EDIFICI_3D_CHIARO } from '../core/colori-3d.js';
 import { primo, righe } from '../core/scheda-util.js';
 import { rigaUso } from './scheda-uso.js';
-import { contaOrientamenti, coloriEdifici, edificiInVista, famiglie, rosaOrientamenti } from './edifici-orientamenti.js';
+import { contaOrientamenti, coloriEdifici, edificiInVista, famiglie, orientaVista, rosaOrientamenti } from './edifici-orientamenti.js';
 import { coloraEdifici3d, espressioneColori } from '../core/colori-3d.js';
 import { t } from '../core/i18n.js';
 
@@ -30,6 +30,7 @@ function aggiornaRosa() {
   const f = edificiInVista(mappa);
   const c = f.length ? contaOrientamenti(f) : null;
   corpo.replaceChildren(rosaOrientamenti(c));
+  orientaVista(corpo, mappa.getBearing());
   colora(c?.validi ? coloriEdifici(c.assi, famiglie(c.settori)) : null);
 }
 
@@ -72,6 +73,7 @@ export default {
   aggiungiLayer(map) {
     mappa = map;
     map.on('moveend', programma);
+    map.on('rotate', () => orientaVista(corpo, map.getBearing())); // solo l'indicatore di vista: la rosa resta ferma
     map.on('sourcedata', e => { if (e.sourceId === 'edificato' && e.isSourceLoaded && accesi.size) programma(); });
     map.addLayer({
       id: 'edifici-2d', type: 'fill', source: 'edificato', 'source-layer': 'edificato', minzoom: 12,

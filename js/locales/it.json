@@ -4544,5 +4544,6 @@
   "edifici.rosa.dominanti": "Orientamenti dominanti",
   "edifici.rosa.asse": "asse {a}",
   "edifici.rosa.quota": "{q}% degli edifici",
-  "edifici.rosa.specchio": "Conteggi degli assi specchiati a 180°, nord della mappa."
+  "edifici.rosa.specchio": "Conteggi degli assi specchiati a 180°, nord della mappa.",
+  "edifici.rosa.vista": "Direzione verso cui guarda la mappa"
 }
