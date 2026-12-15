@@ -65,3 +65,21 @@ def somma_su(upl: dict[str, dict]) -> dict[str, dict]:
             gia = uscita[livello].get(k)
             uscita[livello][k] = misure if gia is None else _somma(gia, misure)
     return uscita
+
+
+def statistiche_edifici(gpkg: Path, zone: gpd.GeoDataFrame) -> dict[str, dict]:
+    """Edifici per UPL: {n, area_mq, volume_mc, usi:{occupancy:n}}. Ogni edificio va alla zona del suo punto interno."""
+    edifici = gpd.read_file(gpkg, layer="edificato", engine="pyogrio")
+    punti = gpd.GeoDataFrame(
+        edifici[["occupancy", "area_mq", "volume_mc"]],
+        geometry=edifici.geometry.representative_point(), crs=edifici.crs,
+    )  # punto interno: sta sempre dentro l'edificio, anche se concavo, e non da' avvisi sul CRS geografico
+    punti["zona"] = assegna_punti(punti, zone)
+    risultato = {k: {"n": 0, "area_mq": 0.0, "volume_mc": 0.0, "usi": {}} for k in zone["chiave"]}
+    for zona, gruppo in punti.dropna(subset=["zona"]).groupby("zona"):
+        voce = risultato[zona]
+        voce["n"] = int(len(gruppo))
+        voce["area_mq"] = round(float(gruppo["area_mq"].fillna(0).sum()), 1)
+        voce["volume_mc"] = round(float(gruppo["volume_mc"].fillna(0).sum()), 1)
+        voce["usi"] = {str(u): int(c) for u, c in gruppo["occupancy"].fillna("n.d.").value_counts().sort_index().items()}
+    return risultato
