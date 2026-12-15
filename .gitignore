@@ -118,6 +118,8 @@ scripts/*
 !scripts/mef_localizza.py
 !scripts/opere.py
 !scripts/piano_triennale.py
+!scripts/zone_confini.py
+!scripts/zone_statistiche.py
 .playwright-mcp/
 # eccezione: ombre 3D (DTM, spigoli e tetti degli edifici, 23 MB; rigenerabili con scripts/ombre_*.py)
 !dati/ombre/
