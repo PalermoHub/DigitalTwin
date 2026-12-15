@@ -26,6 +26,8 @@ const PED = 'strade-pedonali';
 const PED_LINEA = 'strade-pedonali-linea';
 const HIT = 'strade-hit';
 const INC = 'strade-incidenti';
+// con uno qualsiasi degli strati del sottogruppo acceso, il clic su una via apre il tab «Analisi strade» della scheda
+const STRATI_TAB = [PEND, SENTIERI, ACC, INC, 'strade-iso-rete', 'strade-rag-linea', 'strade-perc-linea', 'isv-linea', SENSI, PED];
 
 export const COLORI_PENDENZA = { agevole: '#2a9d8f', impegnativa: '#e9c46a', difficile: '#e76f51', 'non accessibile': '#9d0208', nd: '#9aa0ad' };
 export const CLASSI_PENDENZA = [['agevole', 'fino al 5%'], ['impegnativa', '5–8%'], ['difficile', '8–12%'], ['non accessibile', 'oltre il 12%']];
@@ -180,7 +182,7 @@ export default {
   },
   scheda: {
     layers: [HIT],
-    tabAlClic: map => ([PEND, SENTIERI, ACC].some(l => map.getLayoutProperty(l, 'visibility') === 'visible') ? 'strade' : null),
+    tabAlClic: map => (STRATI_TAB.some(l => map.getLayer(l) && map.getLayoutProperty(l, 'visibility') === 'visible') ? 'strade' : null),
     voci: trovati => {
       if (!dati) return [];
       const f = primo(trovati, HIT);
