@@ -63,6 +63,22 @@ The chosen filters are also included in the link of «Share this view».
 
 ---
 
+## Analysing the territory by area
+
+Keywords: analyse the territory, area analysis, district, neighbourhood, UPL, switch, drill down, area data, residents, schools, buildings, charts, path.
+
+Typical questions: How do I see the data of a neighbourhood? How do I go from a district down to its neighbourhoods? How do I see how many schools are in a UPL?
+
+In the **Filters** tab, below the three area menus, there is the **«Analyse the territory»** switch. When on, the map shows the districts. A **click on a district** frames it and shows its neighbourhoods; a click on a neighbourhood shows its UPLs. You can also go down from the area menus. At the top, the **path** (Palermo › district › neighbourhood › UPL) lets you go back up with a click.
+
+Below the path there is **one card for each layer that is on**, with the numbers of the chosen area and a chart: **Population** (residents 2023, foreign residents, change 2021→2023 and bars 2011-2021-2023), **Schools** (total and bars by type), **Buildings** (number, built-up area, volume and a doughnut by use), plus the count of monuments, drinking fountains, charging points, monumental trees and emergency rooms. Turning a layer on or off makes its card appear or disappear. With no layer on, the panel invites you to turn one on; an area with no items of a layer shows 0.
+
+The numbers are **precomputed** (schools, buildings and the other layers crossed with the boundaries; residents from the ISTAT ranking) and are downloaded the first time you turn the switch on: if they do not arrive, the panel says so and the switch can still be turned off. The «Oreto- Stazione» neighbourhood has a UPL that falls in another district: its total includes them all.
+
+Turning the switch off clears the area and the boundaries go back as they were.
+
+---
+
 ## Live Zoom: the map follows the filters
 
 Keywords: live zoom, real-time zoom, fit the map, frame the results, follow the filters, switch, overlay.

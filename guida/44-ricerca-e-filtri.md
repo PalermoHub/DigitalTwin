@@ -63,6 +63,22 @@ I filtri scelti entrano anche nel link di «Condividi».
 
 ---
 
+## Analizzare il territorio per zona
+
+Parole chiave: analizza il territorio, analisi per zona, circoscrizione, quartiere, UPL, interruttore, scendere di livello, dati della zona, residenti, scuole, edifici, grafici, percorso.
+
+Domande tipiche: Come vedo i dati di un quartiere? Come scendo da una circoscrizione ai suoi quartieri? Come vedo quante scuole ci sono in una UPL?
+
+Nel tab **Filtri**, sotto i tre menu della zona, c'è l'interruttore **«Analizza il territorio»**. Acceso, la mappa mostra le circoscrizioni. Un **clic su una circoscrizione** la inquadra e mostra i suoi quartieri; un clic su un quartiere mostra le sue UPL. Si può scendere anche dai menu della zona. In alto, il **percorso** (Palermo › circoscrizione › quartiere › UPL) permette di risalire con un clic.
+
+Sotto il percorso compare **una scheda per ogni strato acceso**, con i numeri della zona scelta e un grafico: **Popolazione** (residenti 2023, stranieri, variazione 2021→2023 e barre 2011-2021-2023), **Scuole** (totale e barre per tipo), **Edifici** (numero, superficie coperta, volume e ciambella per uso), più il conteggio di monumenti, fontanelle, colonnine di ricarica, alberi monumentali e pronto soccorso. Accendendo o spegnendo uno strato la sua scheda compare o sparisce. Senza strati accesi il pannello invita ad accenderne uno; una zona senza elementi di uno strato mostra 0.
+
+I numeri sono **precalcolati** (scuole, edifici e gli altri strati incrociati con i confini; residenti dalla classifica ISTAT) e si scaricano alla prima accensione: se non arrivano, il pannello lo dice e l'interruttore si può spegnere. Il quartiere «Oreto- Stazione» ha una UPL che cade in un'altra circoscrizione: il suo totale le comprende tutte.
+
+Spegnendo l'interruttore la zona viene azzerata e i confini tornano come prima.
+
+---
+
 ## Live Zoom: la mappa segue i filtri
 
 Parole chiave: live zoom, zoom in tempo reale, adatta la mappa, inquadrare i risultati, seguire i filtri, interruttore, overlay.
