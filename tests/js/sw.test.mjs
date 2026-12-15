@@ -168,3 +168,9 @@ test('strategia: l\'indice della guida del Chat bot è un file statico (anche of
   assert.equal(strategia(r('guida/indice.json'), ORIGINE), 'statico');
   assert.equal(strategia(r('guida/indice.en.json'), ORIGINE), 'statico');
 });
+
+test('strategia: i tile 3D della vista fotorealistica non passano dalla cache (niente copie offline di Google)', () => {
+  for (const u of ['https://tile.googleapis.com/v1/3dtiles/root.json', 'https://api.cesium.com/v1/assets/2275207/endpoint']) {
+    assert.equal(strategia(r(u), ORIGINE), 'ignora', u);
+  }
+});

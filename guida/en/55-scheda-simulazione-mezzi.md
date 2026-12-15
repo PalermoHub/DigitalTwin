@@ -47,6 +47,16 @@ With the map seen from above, vehicles are rectangles; with the map tilted they 
 
 ---
 
+## Photorealistic view of the vehicles
+
+Keywords: photorealistic, Google, 3D Tiles, realistic 3D view, underpasses, slopes, vehicle height.
+
+Typical questions: How do I see the vehicles on a photorealistic city? Do the vehicles follow slopes and underpasses? Where do the images come from?
+
+The «Photorealistic view» button next to the simulation speeds opens a full-screen view with Google's 3D imagery as the background and the same vehicles as the map, at the same simulated time. Close it with «Close» or Esc. The vehicles follow slopes and underpasses because their height is computed from the project's terrain model and from OpenStreetMap tunnels and bridges, not from Google's imagery; inside a tunnel the vehicle disappears below the surface, as in reality. Positions stay theoretical, as on the map. The button only appears when the view is configured, and the imagery has a monthly request limit: if it is used up, the view does not open.
+
+---
+
 ## Notes on the simulation
 
 Keywords: notes, delays, traffic, cancellations, theoretical positions, reliability, credits, inspired.

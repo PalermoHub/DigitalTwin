@@ -50,7 +50,7 @@ Parti dinamiche e comandi della scheda:
 | `34-orari-e-percorsi-del-trasporto.md` | Selettore del giorno, partenze, riepilogo linea, fermate in sequenza, fermate vicine |
 | `35-grafici-popolazione-trend-pendolarismo.md` | Classifica dei residenti, grafico del trend, riquadri e classifiche del pendolarismo |
 | `36-grafici-colonnine-isole-calore-peba.md` | Grafici colonnine, grafico isole di calore, barra/criticità/foto/visore del PEBA |
-| `37-intestazione-e-comandi-della-scheda.md` | Intestazione, copia, stampa, personalizza, chiudi, dati mancanti, disclaimer |
+| `37-intestazione-e-comandi-della-scheda.md` | Intestazione, grafo dei dati, copia, stampa, personalizza, chiudi, dati mancanti, disclaimer |
 | `38-tema-dell-interfaccia.md` | Pannello Tema (temi pronti, colori, testo, file) e colori degli strati (riempimento, bordo, per attributo) |
 | `39-strati-in-3d.md` | Strati in 3D (pila, varchi, comandi), vista 3D della mappa, demo nella presentazione |
 | `40-tabella-dei-dati-ed-esportazione.md` | Tabella dei dati: selezione, colonne, filtro, esportazione CSV e GeoJSON |
@@ -70,6 +70,8 @@ Parti dinamiche e comandi della scheda:
 | `54-talia-assistente.md` | Talia, l'assistente (il Chat bot): chi è, come si apre, cosa può fare |
 | `55-scheda-simulazione-mezzi.md` | Simulazione dei mezzi in movimento: treni, tram e autobus da orario; come attivarla, velocità, 2D e 3D, avvertenze |
 | `65-tab-opzioni.md` | Il tab Opzioni (ingranaggio): overlay informativi, raggio dei dintorni, selezione in mappa, valori iniziali e salvataggio |
+| `67-terre-bruciate.md` | Terre bruciate: particelle percorse dal fuoco e divieti dell'art. 10 della L. 353/2000, scheda della particella e sette grafici |
+| `68-analisi-strade.md` | Analisi strade: pendenza, accessibilità universale, sensi di marcia, aree pedonali e scheda con profilo altimetrico |
 
 Per riprendere il lavoro: `RIPRESA.md`.
 

@@ -16,6 +16,10 @@ dati/*/
 !dati/voli/
 # eccezione: incendi (piccoli, rigenerati dal workflow «Aggiorna incendi»)
 !dati/incedi/
+# eccezione: terre bruciate (particelle percorse dal fuoco, generate a mano da scripts/terre_bruciate.py dal repository catasto_terre_bruciate)
+!dati/terre-bruciate/
+# eccezione: analisi strade (copiate da ../analisi_strade con scripts/analisi_strade.py; profili raggruppati a 100 per file)
+!dati/analisi-strade/
 # eccezione: PAI (rigenerato dal workflow «Aggiorna PAI»)
 !dati/pai/
 # eccezione: statistiche per zona (piccole, rigenerate da scripts/zone_statistiche.py)
@@ -100,6 +104,7 @@ dati/README.md
 dati/pai/README.md
 scripts/*
 !scripts/serve.py
+!scripts/analisi_strade.py
 !scripts/genera_modulepreload.mjs
 !scripts/edificio/
 !scripts/estrai_stile_omi.mjs
@@ -120,6 +125,7 @@ scripts/*
 !scripts/mef_localizza.py
 !scripts/opere.py
 !scripts/piano_triennale.py
+!scripts/terre_bruciate.py
 !scripts/zone_confini.py
 !scripts/zone_statistiche.py
 .playwright-mcp/

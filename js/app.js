@@ -63,6 +63,11 @@ import uffici from './layers/uffici.js';
 import colonnine from './layers/colonnine.js';
 import distributori from './layers/distributori.js';
 import incendi from './layers/incendi.js';
+import terreBruciate from './layers/terre-bruciate.js';
+import analisiStrade from './layers/analisi-strade.js';
+import { clicRiservato as clicRiservatoStrade } from './layers/strade-raggio.js';
+import { clicRiservato as clicRiservatoPercorso } from './layers/strade-percorso.js';
+import { clicRiservato as clicRiservatoIsoviste } from './layers/strade-isoviste.js';
 import protezioneCivile from './layers/protezione-civile.js';
 import camminabilita from './layers/camminabilita.js';
 import luoghiOsm from './layers/luoghi-osm.js';
@@ -110,7 +115,7 @@ riduciLegenda.addEventListener('click', () => {
 });
 
 // ordine = ordine di sovrapposizione dei layer (il primo sta sotto)
-const MODULI = [base, terreno, popolazione, territorio, mefImmobili, peba, pnrr, opere, pianoTriennale, pendolarismo, trendPopolazione, edifici, crociferi, pai, monumenti, alberi, fontanelle, trasporto, voli, navi, traffico, eventi, terremoti, satelliti, radarAllerte, salute, prontoSoccorso, sicurezza, colonnine, distributori, uffici, scuole, incendi, protezioneCivile, isoleCalore, camminabilita, luoghiOsm, confini];
+const MODULI = [base, terreno, popolazione, territorio, mefImmobili, peba, pnrr, opere, pianoTriennale, pendolarismo, trendPopolazione, edifici, crociferi, pai, monumenti, alberi, fontanelle, trasporto, voli, navi, traffico, eventi, terremoti, satelliti, radarAllerte, salute, prontoSoccorso, sicurezza, colonnine, distributori, uffici, scuole, incendi, terreBruciate, protezioneCivile, isoleCalore, camminabilita, analisiStrade, luoghiOsm, confini];
 traduciModuli(MODULI); // in inglese: titoli, etichette e descrizioni dei layer dai dizionari (lbl.*)
 
 const catalogoPromessa = caricaCatalogo().catch(() => null);
@@ -149,6 +154,7 @@ const differiti = creaDifferiti(map, { segnala, suAttesa: p => attesaDati.durant
 const caricaDifferiti = () => differiti.tutti().then(() => { window.dt.differitiPronti = true; });
 window.dt = {
   map, moduli: Object.fromEntries(MODULI.map(m => [m.id, m])), pronto: false, differitiPronti: false,
+  clicRiservato: () => clicRiservatoStrade() || clicRiservatoPercorso() || clicRiservatoIsoviste(),
   differiti: () => window.dt.differitiPronti ? Promise.resolve() : attesaDati.durante(caricaDifferiti()), // chiesto dalla scheda e dai test
 };
 

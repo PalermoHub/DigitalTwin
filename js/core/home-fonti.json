@@ -1287,5 +1287,66 @@
     ]
    ]
   }
+ },
+ "terre-bruciate": {
+  "data": "2026-12-15",
+  "aggiornati": "2026-12-14",
+  "enti": [
+   "Regione Siciliana",
+   "Agenzia delle Entrate"
+  ],
+  "fonte": {
+   "it": "Corpo Forestale della Regione Siciliana (SIF), perimetri degli incendi, e Agenzia delle Entrate, particelle catastali (CC BY 4.0); elaborazione PalermoHub. Non è una certificazione.",
+   "en": "Sicilian Region Forestry Corps (SIF), fire perimeters, and Italian Revenue Agency, cadastral parcels (CC BY 4.0); PalermoHub processing. Not a certification."
+  },
+  "link": {
+   "it": [
+    [
+     "Catasto delle terre bruciate, PalermoHub",
+     "https://github.com/PalermoHub/catasto_terre_bruciate"
+    ],
+    [
+     "SIF Regione Siciliana",
+     "https://sif.regione.sicilia.it/ilportale/"
+    ]
+   ],
+   "en": [
+    [
+     "Burnt-land cadastre, PalermoHub",
+     "https://github.com/PalermoHub/catasto_terre_bruciate"
+    ],
+    [
+     "SIF Regione Siciliana",
+     "https://sif.regione.sicilia.it/ilportale/"
+    ]
+   ]
+  }
+ },
+ "analisi-strade": {
+  "data": "2026-12-15",
+  "aggiornati": "2026-12-04",
+  "enti": [
+   "OpenStreetMap",
+   "ISTAT",
+   "Agenzia delle Entrate"
+  ],
+  "fonte": {
+   "it": "Strade e sentieri © contributori OpenStreetMap (ODbL); quote HR-DTM-5m (Panza et al. 2026, CC BY 4.0); incidenti 2015–2023 e civici ANNCSU (CC BY 4.0); elaborazione PalermoHub.",
+   "en": "Streets and paths © OpenStreetMap contributors (ODbL); elevations HR-DTM-5m (Panza et al. 2026, CC BY 4.0); crashes 2015–2023 and ANNCSU addresses (CC BY 4.0); PalermoHub processing."
+  },
+  "link": {
+   "it": [
+    [
+     "Salite e discese di Palermo, PalermoHub",
+     "https://github.com/PalermoHub/analisi_strade"
+    ]
+   ],
+   "en": [
+    [
+     "Ups and downs of Palermo, PalermoHub",
+     "https://github.com/PalermoHub/analisi_strade"
+    ]
+   ]
+  }
  }
 }

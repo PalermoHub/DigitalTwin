@@ -118,7 +118,7 @@ function mostra(contenitore, lngLat, dati, chiusura, adattaVista, pref, tabInizi
   // visibile solo in stampa, sempre, anche se la nota legale è nascosta dalle preferenze
   const disclaimer = el('p', 'scheda-disclaimer', DISCLAIMER_STAMPA);
   // Schede (tab) per argomento: l'ordine è la gerarchia delle informazioni, dal luogo cliccato ai dati di contesto.
-  const SCHEDE = [['luogo', tr('scheda.tab.luogo')], ['walkably', tr('scheda.tab.walkably')], ['strumenti', tr('scheda.tab.strumenti')], ['mercato', tr('scheda.tab.mercato')], ['popolazione', tr('scheda.tab.popolazione')], ['terreno', tr('scheda.tab.terreno')], ['servizi', tr('scheda.tab.servizi')], ['pnrr', tr('scheda.tab.pnrr')], ['opere', tr('scheda.tab.opere')], ['piano', tr('scheda.tab.piano')], ['pronto-soccorso', tr('scheda.tab.prontoSoccorso')], ['rndt', tr('scheda.tab.rndt')]];
+  const SCHEDE = [['luogo', tr('scheda.tab.luogo')], ['walkably', tr('scheda.tab.walkably')], ['strumenti', tr('scheda.tab.strumenti')], ['mercato', tr('scheda.tab.mercato')], ['popolazione', tr('scheda.tab.popolazione')], ['terreno', tr('scheda.tab.terreno')], ['servizi', tr('scheda.tab.servizi')], ['pnrr', tr('scheda.tab.pnrr')], ['opere', tr('scheda.tab.opere')], ['piano', tr('scheda.tab.piano')], ['pronto-soccorso', tr('scheda.tab.prontoSoccorso')], ['strade', tr('scheda.tab.strade')], ['rndt', tr('scheda.tab.rndt')]];
   const tabDi = tabScheda;
   const tabs = el('div', 'scheda-tabs');
   const prev = el('button', 'scheda-tabs-freccia', '\u2039');
@@ -575,7 +575,7 @@ if (typeof window !== 'undefined') window.dtSchedaGrafo = () => grafoScheda?.sce
 const COLORE_TAB = {
   luogo: '#d6283c', walkably: '#16a085', strumenti: '#7a52c7', mercato: '#b8478f',
   popolazione: '#2f6fd6', terreno: '#8a6d4a', servizi: '#e08600', pnrr: '#0e8a9e',
-  opere: '#b5651d', piano: '#178a63', 'pronto-soccorso': '#c46f00', rndt: '#6b7280',
+  opere: '#b5651d', piano: '#178a63', 'pronto-soccorso': '#c46f00', strade: '#a23b72', rndt: '#6b7280',
 };
 const COLORE_CATASTO = '#2f9e44'; // il catasto ha un nodo suo dentro Strumenti urbanistici
 let grafoPopup = null; // grafo nella finestra staccata
@@ -795,6 +795,7 @@ export function collegaScheda(map, moduli, contenitore, opzioni = {}) {
   let anelli = [];
   fetch(urlDati('popolazione/confini_zone.json')).then(r => r.json()).then(z => { anelli = anelliDaZone(z); }).catch(() => {});
   map.on('click', async e => {
+    if (window.dt?.clicRiservato?.()) return; // un layer sta aspettando un punto (es. «Dove arrivo»): la scheda non si apre
     // Fuori dal Comune si apre la scheda solo dei moduli che lo chiedono (`scheda.apertoFuoriComune(map, e)`, es. l'aeroporto di Punta Raisi e gli aerei in volo)
     const fuori = anelli.length > 0 && !anelli.some(a => dentroAnello([e.lngLat.lng, e.lngLat.lat], a));
     const emergenza = inModoEmergenza(); // telefono con il Piano di emergenza: la scheda è solo quella dell'area

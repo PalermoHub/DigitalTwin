@@ -168,6 +168,29 @@
   ]
  },
  {
+  "id": "terre-bruciate",
+  "strati": [
+   "terre-bruciate",
+   "incendi",
+   "catasto"
+  ],
+  "it": {
+   "titolo": "Terre bruciate",
+   "testo": "Le particelle percorse dal fuoco, i divieti di edificazione ancora in vigore e gli incendi da cui nascono: per leggere un terreno bruciato. Non è una certificazione."
+  },
+  "en": {
+   "titolo": "Burnt land",
+   "testo": "Parcels swept by fire, the building bans still in force and the fires behind them, to read a burnt plot. Not a certification."
+  },
+  "vista": [
+   13.285,
+   38.165,
+   12.5,
+   0,
+   0
+  ]
+ },
+ {
   "id": "sicurezza",
   "strati": [
    "sicurezza-hotspot",

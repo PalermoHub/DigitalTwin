@@ -246,5 +246,20 @@
  ],
  "66-pronto-soccorso.md": [
   "pronto-soccorso"
+ ],
+ "67-terre-bruciate.md": [
+  "terre-bruciate",
+  "terre-bruciate-ricorrenza"
+ ],
+ "68-analisi-strade.md": [
+  "strade-pendenza",
+  "strade-accessibilita",
+  "strade-incidenti",
+  "strade-isocrone",
+  "strade-raggio",
+  "strade-percorso",
+  "strade-isoviste",
+  "strade-sensi",
+  "strade-pedonali"
  ]
 }
