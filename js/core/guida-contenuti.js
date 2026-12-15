@@ -189,6 +189,17 @@ export const PASSI = [
     scena: { strati: ['edificato', 'catasto'], centro: PUNTO_CLIC, zoom: 17, clic: PUNTO_CLIC, schedaTab: 'Strumenti urbanistici' },
   },
   {
+    id: 'grafo-dati',
+    gruppo: 'funzioni',
+    titolo: 'Il grafo dei dati della scheda',
+    statico: true,
+    paragrafi: [
+      'In cima alla scheda del luogo, sotto le linguette, il «Grafo dei dati» mostra in tre dimensioni che cosa c\'è nel punto scelto: al centro il punto cliccato, attorno un nodo per ogni tab, ciascuno del colore del suo tab e con il numero delle sue schede (per esempio «Opere · 3»; compare anche «Analisi strade», quando il clic cade su una via). Si trascina per ruotarlo, si ingrandisce con la rotella o con due dita. Si apre da solo con la scheda e il pulsante «Nascondi» (poi «Mostra») lo chiude e lo riapre.',
+      'Un clic su un nodo apre il suo tab e fa comparire attorno al nodo le sue schede; un clic su una scheda apre quella scheda, dentro il suo tab. Un secondo clic sullo stesso nodo, o un clic sul centro, riporta il grafo com\'era. Il pulsante «Finestra» lo apre in una finestra che si può spostare, con il pulsante «Ricentra» per rimettere la vista in ordine.',
+    ],
+    immagine: { file: 'img/guida/passi/grafo-dati.webp', alt: 'La scheda del luogo con il «Grafo dei dati»: il punto al centro e attorno i nodi dei tab (Analisi strade, Walkably, Opere, Terreno, Strumenti urbanistici) con il numero delle loro schede; a sinistra la mappa del centro di Palermo.', didascalia: 'Il «Grafo dei dati» in cima alla scheda: un nodo per ogni tab, con il numero delle schede.' },
+  },
+  {
     id: 'filtri',
     gruppo: 'funzioni',
     titolo: 'Cercare e filtrare',

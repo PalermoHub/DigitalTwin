@@ -16,6 +16,21 @@ On a smartphone the profile rises from the bottom like a sheet; a handle changes
 
 ---
 
+## The data graph of the profile
+
+Keywords: data graph, 3D graph, three-dimensional graph, tab nodes, graph window, recenter, Hide, Show, Road analysis.
+
+Typical questions: What is the graph at the top of the profile? How do I use the data graph? How do I open the graph in a window? How do I hide the graph?
+
+Under the tabs, at the top of the place profile, the **«Data graph»** shows in three dimensions what there is at the chosen point:
+- the clicked point is in the middle; around it, **one node per tab**, in the colour of the tab and with the number of its profiles (for example «Works · 3»). The «Road analysis» node is there when the click falls on a street;
+- **drag to rotate it** and zoom with the wheel or two fingers;
+- it opens by itself with the profile; the **«Hide»** button closes it and **«Show»** reopens it;
+- a **click on a node** opens its tab and brings its profiles up around the node; a click on a profile opens that profile, inside its tab. A second click on the same node, or a click on the centre, puts the graph back as it was;
+- the **«Window»** button opens the graph in a window that can be moved; there the **«Recenter»** button resets the view.
+
+---
+
 ## Profile controls: copy, print, customise, close
 
 Keywords: copy address, cadastral references, print the profile, customise the information, close the profile, Esc.

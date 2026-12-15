@@ -16,6 +16,21 @@ Su smartphone la scheda sale dal basso come un foglio; una maniglia cambia l'alt
 
 ---
 
+## Il grafo dei dati della scheda
+
+Parole chiave: grafo dei dati, grafo 3D, grafo tridimensionale, nodi dei tab, finestra del grafo, ricentra, Nascondi, Mostra, Analisi strade.
+
+Domande tipiche: Cos'è il grafo in cima alla scheda? Come uso il grafo dei dati? Come apro il grafo in una finestra? Come nascondo il grafo?
+
+Sotto le linguette dei tab, in cima alla scheda del luogo, il **«Grafo dei dati»** mostra in tre dimensioni che cosa c'è nel punto scelto:
+- al centro c'è il punto cliccato; attorno, **un nodo per ogni tab**, del colore del tab e con il numero delle sue schede (per esempio «Opere · 3»). Il nodo «Analisi strade» c'è quando il clic cade su una via;
+- si **trascina per ruotarlo** e si ingrandisce con la rotella o con due dita;
+- si apre da solo con la scheda; il pulsante **«Nascondi»** lo chiude e **«Mostra»** lo riapre;
+- un **clic su un nodo** apre il suo tab e fa comparire attorno al nodo le sue schede; un clic su una scheda apre quella scheda, dentro il suo tab. Un secondo clic sullo stesso nodo, o un clic sul centro, riporta il grafo com'era;
+- il pulsante **«Finestra»** apre il grafo in una finestra che si può spostare; lì il pulsante **«Ricentra»** rimette la vista in ordine.
+
+---
+
 ## Comandi della scheda: copia, stampa, personalizza, chiudi
 
 Parole chiave: copia indirizzo, riferimenti catastali, stampa la scheda, personalizza le informazioni, chiudi la scheda, Esc.
