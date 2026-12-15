@@ -26,6 +26,18 @@ export const CLASSI_PENDENZA = [['agevole', 'fino al 5%'], ['impegnativa', '5–
 const COLORE_SENSI = '#3b5bdb';
 const vuoto = { type: 'FeatureCollection', features: [] };
 
+// freccia bianca con bordo blu, come nell'app originale: ruota lungo la linea nel verso di marcia
+function disegnoFreccia() {
+  const lato = 40, c = document.createElement('canvas');
+  c.width = lato; c.height = lato;
+  const x = c.getContext('2d');
+  [[5, 15], [20, 15], [20, 8], [36, 20], [20, 32], [20, 25], [5, 25]].forEach(([a, b], n) => (n ? x.lineTo(a, b) : x.moveTo(a, b)));
+  x.closePath();
+  x.lineJoin = 'round'; x.lineWidth = 3.5; x.strokeStyle = COLORE_SENSI; x.stroke();
+  x.fillStyle = '#fff'; x.fill();
+  return x.getImageData(0, 0, lato, lato);
+}
+
 let dati = null; // { vie: Map id -> via, acc, inc }
 let inCaricamento = null;
 const leggi = rel => fetch(urlDati(`analisi-strade/${rel}`)).then(r => r.json());
@@ -74,8 +86,10 @@ function creaLegenda() {
 }
 
 let legenda = null;
+let mappa = null;
 const accesi = new Set();
-const mostra = (id, on) => { on ? accesi.add(id) : accesi.delete(id); if (legenda) legenda.hidden = !accesi.size; };
+// accendere uno strato legge subito i dati (la mappa può restare «in caricamento» e non diventare mai ferma)
+const mostra = (id, on) => { on ? accesi.add(id) : accesi.delete(id); if (legenda) legenda.hidden = !(accesi.has('p') || accesi.has('a')); if (on && mappa) carica(mappa).catch(() => {}); };
 
 export default {
   id: 'analisi-strade',
@@ -90,7 +104,9 @@ export default {
     map.addSource(SRC_PED, { type: 'geojson', data: vuoto });
   },
   aggiungiLayer(map) {
+    mappa = map;
     const nascosto = { visibility: 'none' };
+    if (!map.hasImage('strade-freccia')) map.addImage('strade-freccia', disegnoFreccia(), { pixelRatio: 2 });
     map.addLayer({ id: PED, type: 'fill', source: SRC_PED, layout: nascosto, paint: { 'fill-color': '#d9a441', 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 12, 0.35, 17, 0.5] } });
     map.addLayer({ id: PED_LINEA, type: 'line', source: SRC_PED, layout: nascosto, paint: { 'line-color': '#a8741a', 'line-width': 1, 'line-opacity': 0.8 } });
     map.addLayer({ id: PEND, type: 'line', source: SRC, minzoom: 10, filter: ['==', ['get', 'categoria'], 'strada'], layout: nascosto, paint: { 'line-color': colorePendenza, 'line-width': larghezza, 'line-opacity': 0.85 } });
@@ -99,11 +115,12 @@ export default {
     map.addLayer({ id: ACC, type: 'line', source: SRC, minzoom: 10, layout: nascosto, paint: { 'line-color': coloreAcc, 'line-width': larghezza, 'line-opacity': 0.9 } });
     map.addLayer({ id: SENSI, type: 'line', source: SRC_SENSI, minzoom: 12, layout: { ...nascosto, 'line-cap': 'round', 'line-join': 'round' },
       paint: { 'line-color': COLORE_SENSI, 'line-opacity': 0.9, 'line-width': ['interpolate', ['linear'], ['zoom'], 12, 0.6, 17, 1.8] } });
-    map.addLayer({ id: SENSI_FRECCE, type: 'symbol', source: SRC_SENSI, minzoom: 15, layout: { ...nascosto, 'symbol-placement': 'line', 'symbol-spacing': 70, 'text-field': '›', 'text-size': 16, 'text-allow-overlap': true, 'text-keep-upright': false },
-      paint: { 'text-color': COLORE_SENSI, 'text-halo-color': '#fff', 'text-halo-width': 1 } });
+    map.addLayer({ id: SENSI_FRECCE, type: 'symbol', source: SRC_SENSI, minzoom: 15, layout: { ...nascosto, 'symbol-placement': 'line', 'symbol-spacing': 70, 'icon-image': 'strade-freccia', 'icon-rotation-alignment': 'map',
+        'icon-size': ['interpolate', ['linear'], ['zoom'], 15, 0.38, 18, 0.62], 'icon-allow-overlap': true, 'icon-ignore-placement': true } });
     // strato di interrogazione sempre presente: la scheda compare anche a strato spento
     map.addLayer({ id: HIT, type: 'line', source: SRC, minzoom: 12, paint: { 'line-width': 14, 'line-opacity': 0 } });
-    map.once('idle', () => setTimeout(() => carica(map).catch(() => {}), 4000));
+    setTimeout(() => carica(map).catch(() => {}), 5000); // qualche secondo dopo l'avvio: la mappa può restare «in caricamento» e non diventare mai ferma
+    map.once('click', () => carica(map).catch(() => {})); // il primo clic: la scheda ha bisogno dei dati
     registraTooltipStrati(map, [{
       layers: [PEND, SENTIERI, ACC], icona: 'strada', sezione: 'Analisi strade', colore: () => COLORI_PENDENZA.difficile,
       campione: () => null,
@@ -124,8 +141,8 @@ export default {
   strati: [
     { id: 'strade-pendenza', etichetta: 'Strade e sentieri per pendenza (da zoom 10)', layers: [PEND, SENTIERI], attivo: false, suCambio: on => mostra('p', on) },
     { id: 'strade-accessibilita', etichetta: 'Accessibilità universale delle vie', layers: [ACC], attivo: false, suCambio: on => mostra('a', on) },
-    { id: 'strade-sensi', etichetta: 'Sensi di marcia (da zoom 12)', layers: [SENSI, SENSI_FRECCE], attivo: false },
-    { id: 'strade-pedonali', etichetta: 'Aree pedonali', layers: [PED, PED_LINEA], attivo: false },
+    { id: 'strade-sensi', etichetta: 'Sensi di marcia (da zoom 12)', layers: [SENSI, SENSI_FRECCE], attivo: false, suCambio: on => mostra('s', on) },
+    { id: 'strade-pedonali', etichetta: 'Aree pedonali', layers: [PED, PED_LINEA], attivo: false, suCambio: on => mostra('e', on) },
   ],
   pannello: () => { legenda = creaLegenda(); },
 };
