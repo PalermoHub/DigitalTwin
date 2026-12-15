@@ -155,7 +155,7 @@ const differiti = creaDifferiti(map, { segnala, suAttesa: p => attesaDati.durant
 const caricaDifferiti = () => differiti.tutti().then(() => { window.dt.differitiPronti = true; });
 window.dt = {
   map, moduli: Object.fromEntries(MODULI.map(m => [m.id, m])), pronto: false, differitiPronti: false,
-  clicRiservato: () => clicRiservatoStrade() || clicRiservatoPercorso() || clicRiservatoIsoviste(),
+  clicRiservato: e => clicRiservatoStrade() || clicRiservatoPercorso() || clicRiservatoIsoviste() || window.dt.clicRiservatoZona?.(e),
   differiti: () => window.dt.differitiPronti ? Promise.resolve() : attesaDati.durante(caricaDifferiti()), // chiesto dalla scheda e dai test
 };
 
@@ -315,6 +315,7 @@ map.once('style.load', async () => {
   analisi = collegaAnalisiTerritorio(map, {
     zone, interruttore: document.getElementById('analisi-switch'), pannello: document.getElementById('analisi-pannello'),
   });
+  window.dt.clicRiservatoZona = e => analisi.clicRiservato(e);
   const filtroIncidenti = collegaFiltroIncidenti(map, {
     annoSelect: document.getElementById('sicurezza-anno'), gravitaSelect: document.getElementById('sicurezza-gravita'),
     chips: document.getElementById('filtri-incidenti-chips'), layers: STRATI_INCIDENTI, strato: 'sicurezza-incidenti',

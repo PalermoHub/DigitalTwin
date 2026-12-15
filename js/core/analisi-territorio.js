@@ -4,7 +4,7 @@
 // `collegaAnalisiTerritorio` lo collega alla mappa, ai filtri di zona di zone.js e al pannello.
 import { livelloFigli, chiaviFigli, percorso, chiaveDaProprieta } from './analisi-territorio-stato.js';
 import { schedeAttive, disegnaScheda } from './analisi-territorio-schede.js';
-import { LIVELLI, STRATI_ZONA, EVIDENZIA_ZONA } from './zone.js';
+import { LIVELLI, STRATI_ZONA, EVIDENZIA_ZONA, SCELTA_ZONA } from './zone.js';
 import { t } from './i18n.js';
 
 export function creaAnalisi({ imposta, corrente, caricaDati, mostraConfini, ripristinaConfini, aggiorna }) {
@@ -76,6 +76,7 @@ export function creaAnalisi({ imposta, corrente, caricaDati, mostraConfini, ripr
 const LAYER = { circ: 'confini-circoscrizioni', quart: 'confini-quartieri', upl: 'confini-upl' };
 const HIT = STRATI_ZONA;
 const HOVER = EVIDENZIA_ZONA;
+const SCELTA = SCELTA_ZONA;
 const FILTRO_VUOTO = ['==', ['get', 'Circoscrizione'], ''];
 const CAMPI_ZONA = { circ: ['Circoscrizione'], quart: ['Circoscrizione', 'Quartiere'], upl: ['Circoscrizione', 'Quartiere', 'UPL'] };
 
@@ -84,6 +85,15 @@ export function filtroEvidenza(livello, props) {
   const campi = CAMPI_ZONA[livello];
   if (!campi || !campi.every(c => props?.[c])) return null;
   const condizioni = campi.map(c => ['==', ['get', c], props[c]]);
+  return condizioni.length === 1 ? condizioni[0] : ['all', ...condizioni];
+}
+
+// Stesso filtro dalla chiave di zona di zone.js (es. «IV|Altarello|Altarello - Tasca Lanza»).
+export function filtroEvidenzaChiave(livello, chiave) {
+  const campi = CAMPI_ZONA[livello];
+  const parti = String(chiave ?? '').split('|');
+  if (!campi || parti.length !== campi.length || parti.some(v => !v)) return null;
+  const condizioni = campi.map((c, i) => ['==', ['get', c], parti[i]]);
   return condizioni.length === 1 ? condizioni[0] : ['all', ...condizioni];
 }
 
@@ -120,6 +130,7 @@ const stratiAccesi = () => new Set([...document.querySelectorAll('input[id^="str
 export function collegaAnalisiTerritorio(map, { zone, interruttore, pannello }) {
   let originali = null; // visibilità dei confini prima dell'accensione
   let evidenziato = null; // { livello, filtro } della zona sotto il cursore
+  let scelto = null; // { livello, filtro } della zona scelta (resta evidenziata)
   let mioCursore = false; // il cursore lo rimettiamo a posto solo se l'abbiamo cambiato noi
   const analisi = creaAnalisi({
     imposta: zone.imposta,
@@ -164,14 +175,53 @@ export function collegaAnalisiTerritorio(map, { zone, interruttore, pannello }) 
       if (map.getLayer(HOVER[livello])) map.setFilter(HOVER[livello], filtro);
       evidenziato = { livello, filtro };
     }
-    canvas.style.cursor = 'pointer';
+    canvas.style.cursor = 'crosshair';
     mioCursore = true;
+  }
+  function azzeraScelta() {
+    if (scelto) {
+      if (map.getLayer(SCELTA[scelto.livello])) map.setFilter(SCELTA[scelto.livello], FILTRO_VUOTO);
+      scelto = null;
+    }
+  }
+  function evidenziaScelta(zona) {
+    const filtro = zona?.livello && zona?.chiave ? filtroEvidenzaChiave(zona.livello, zona.chiave) : null;
+    if (scelto && (!filtro || scelto.livello !== zona.livello)) {
+      if (map.getLayer(SCELTA[scelto.livello])) map.setFilter(SCELTA[scelto.livello], FILTRO_VUOTO);
+      scelto = null;
+    }
+    if (!filtro) return;
+    if (!scelto || JSON.stringify(scelto.filtro) !== JSON.stringify(filtro)) {
+      if (map.getLayer(SCELTA[zona.livello])) map.setFilter(SCELTA[zona.livello], filtro);
+      scelto = { livello: zona.livello, filtro };
+    }
+  }
+
+  // a ogni cambio di zona (anche dai menu o dalla ricerca) si aggiorna l'evidenza della zona scelta
+  const cambiaZona = analisi.suCambioZona;
+  analisi.suCambioZona = z => { cambiaZona(z); evidenziaScelta(z); };
+  evidenziaScelta(zone.corrente());
+
+  // La zona cliccabile sotto il punto del clic: solo il livello figlio di quello corrente e solo tra i suoi figli.
+  function bersaglio(e) {
+    const figlio = livelloFigli(zone.corrente().livello);
+    if (!figlio) return null;
+    const props = map.queryRenderedFeatures(e.point, { layers: [HIT[figlio]] })[0]?.properties;
+    const chiave = chiaveDaProprieta(figlio, props);
+    if (!chiave) return null;
+    const corrente = zone.corrente();
+    if (corrente.livello !== '' && !chiaviFigli(corrente.livello, corrente.chiave).includes(chiave)) return null;
+    return { figlio, props };
   }
 
   interruttore.addEventListener('click', () => {
     const acceso = interruttore.getAttribute('aria-checked') !== 'true';
     interruttore.setAttribute('aria-checked', String(acceso));
-    if (acceso) { analisi.suStrati(stratiAccesi()); analisi.accendi(); } else { analisi.spegni(); azzeraEvidenza(); }
+    if (acceso) { analisi.suStrati(stratiAccesi()); analisi.accendi(); } else {
+      analisi.spegni();
+      azzeraEvidenza();
+      azzeraScelta();
+    }
   });
   document.addEventListener('change', e => {
     if (e.target?.id?.startsWith('strato-')) analisi.suStrati(stratiAccesi());
@@ -180,21 +230,20 @@ export function collegaAnalisiTerritorio(map, { zone, interruttore, pannello }) 
   document.getElementById('filtri-chips')?.addEventListener('click', azzeraEvidenza);
   map.on('click', e => {
     if (!analisi.acceso()) return;
-    for (const figlio of LIVELLI) {
-      const f = map.queryRenderedFeatures(e.point, { layers: [HIT[figlio]] })[0];
-      if (f) analisi.suClic(figlio, f.properties);
-    }
+    // un clic sceglie solo il livello figlio di quello corrente (niente discesa a cascata in un colpo)
+    const b = bersaglio(e);
+    if (b) analisi.suClic(b.figlio, b.props);
     azzeraEvidenza();
   });
-  // al passaggio del mouse la zona che si può cliccare si evidenzia e il cursore diventa una mano
+  // al passaggio del mouse la zona che si può cliccare si evidenzia e il cursore diventa un mirino
   map.on('mousemove', e => {
     if (!analisi.acceso()) return;
-    const figlio = livelloFigli(zone.corrente().livello);
-    if (!figlio) return azzeraEvidenza();
-    const f = map.queryRenderedFeatures(e.point, { layers: [HIT[figlio]] })[0];
-    if (!f) return azzeraEvidenza();
-    evidenziaZona(figlio, f.properties);
+    const b = bersaglio(e);
+    if (!b) return azzeraEvidenza();
+    evidenziaZona(b.figlio, b.props);
   });
   map.on('mouseout', azzeraEvidenza);
+  // in modalità analisi il clic su una zona sceglie la zona e non apre la scheda del luogo
+  analisi.clicRiservato = e => analisi.acceso() && !!bersaglio(e);
   return analisi;
 }

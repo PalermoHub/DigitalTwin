@@ -795,7 +795,7 @@ export function collegaScheda(map, moduli, contenitore, opzioni = {}) {
   let anelli = [];
   fetch(urlDati('popolazione/confini_zone.json')).then(r => r.json()).then(z => { anelli = anelliDaZone(z); }).catch(() => {});
   map.on('click', async e => {
-    if (window.dt?.clicRiservato?.()) return; // un layer sta aspettando un punto (es. «Dove arrivo»): la scheda non si apre
+    if (window.dt?.clicRiservato?.(e)) return; // un layer sta aspettando un punto (es. «Dove arrivo», la zona in «Analizza il territorio»): la scheda non si apre
     // Fuori dal Comune si apre la scheda solo dei moduli che lo chiedono (`scheda.apertoFuoriComune(map, e)`, es. l'aeroporto di Punta Raisi e gli aerei in volo)
     const fuori = anelli.length > 0 && !anelli.some(a => dentroAnello([e.lngLat.lng, e.lngLat.lat], a));
     const emergenza = inModoEmergenza(); // telefono con il Piano di emergenza: la scheda è solo quella dell'area

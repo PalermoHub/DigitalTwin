@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { creaAnalisi, filtroEvidenza } from '../../js/core/analisi-territorio.js';
+import { creaAnalisi, filtroEvidenza, filtroEvidenzaChiave } from '../../js/core/analisi-territorio.js';
 
 const DATI = { zone: {
   citta: { scuole: { n: 270, tipi: { 'Asilo nido': 26 } } },
@@ -112,6 +112,17 @@ test('filtroEvidenza: circoscrizione, quartiere e UPL si riconoscono dalle propr
     ['all', ['==', ['get', 'Circoscrizione'], 'IV'], ['==', ['get', 'Quartiere'], 'Altarello'], ['==', ['get', 'UPL'], 'Altarello - Tasca Lanza']]);
   assert.equal(filtroEvidenza('quart', { Circoscrizione: 'IV' }), null);
   assert.equal(filtroEvidenza('boh', { Circoscrizione: 'IV' }), null);
+});
+
+test('filtroEvidenzaChiave: dalla chiave di zona al filtro MapLibre, null se incompleta', () => {
+  assert.deepEqual(filtroEvidenzaChiave('circ', 'IV'), ['==', ['get', 'Circoscrizione'], 'IV']);
+  assert.deepEqual(filtroEvidenzaChiave('quart', 'IV|Altarello'),
+    ['all', ['==', ['get', 'Circoscrizione'], 'IV'], ['==', ['get', 'Quartiere'], 'Altarello']]);
+  assert.deepEqual(filtroEvidenzaChiave('upl', 'IV|Altarello|Altarello - Tasca Lanza'),
+    ['all', ['==', ['get', 'Circoscrizione'], 'IV'], ['==', ['get', 'Quartiere'], 'Altarello'], ['==', ['get', 'UPL'], 'Altarello - Tasca Lanza']]);
+  assert.equal(filtroEvidenzaChiave('quart', 'IV'), null);
+  assert.equal(filtroEvidenzaChiave('circ', ''), null);
+  assert.equal(filtroEvidenzaChiave('boh', 'IV'), null);
 });
 
 test('i dati si scaricano una volta sola, anche accendendo di nuovo', async () => {

@@ -2,7 +2,7 @@ import { pmt, urlDati } from '../core/config.js';
 import { primo, righe } from '../core/scheda-util.js';
 import { registraTooltip } from '../core/tooltip.js';
 import { CONFINI_LEVEL_KEYS, confiniStyle, sezioniColors } from '../core/palette.js';
-import { STRATI_ZONA, EVIDENZIA_ZONA } from '../core/zone.js';
+import { STRATI_ZONA, EVIDENZIA_ZONA, SCELTA_ZONA } from '../core/zone.js';
 
 export const SRC_SEZIONI = 'sezioni';
 const SRC_AMAP = 'amap-distretti';
@@ -48,10 +48,10 @@ function collegaTooltip(map) {
       riga.append(et, val);
       html.append(riga);
     });
-    // in «Analizza il territorio» la zona cliccabile sotto il cursore diventa una mano
+    // in «Analizza il territorio» la zona cliccabile sotto il cursore mostra il mirino di selezione
     const figlio = livelloCliccabile();
     const cursore = !!figlio && map.queryRenderedFeatures(e.point, { layers: [STRATI_ZONA[figlio]] }).length > 0;
-    return { contenuto: html, ...(cursore ? { cursore: true } : {}) };
+    return { contenuto: html, ...(cursore ? { cursore: 'crosshair' } : {}) };
   }, 10);
 }
 
@@ -76,14 +76,15 @@ export default {
       id: 'filtro-maschera', type: 'fill', source: 'confini', 'source-layer': 'upl',
       layout: { visibility: 'none' }, paint: { 'fill-color': '#ffffff', 'fill-opacity': 0.72 },
     });
-    // evidenziazione al passaggio del mouse delle zone cliccabili in «Analizza il territorio»:
-    // il filtro è impostato da core/analisi-territorio.js (una zona per volta, al livello corrente)
-    for (const [livello, id] of Object.entries(EVIDENZIA_ZONA)) {
-      map.addLayer({
-        id, type: 'fill', source: 'confini', 'source-layer': STRATO_CONFINI[livello],
-        filter: ['==', ['get', 'Circoscrizione'], ''],
-        paint: { 'fill-color': '#f5a623', 'fill-opacity': 0.3, 'fill-outline-color': '#b45309' },
-      });
+    // evidenziazione al passaggio del mouse e della zona scelta: i filtri sono impostati da core/analisi-territorio.js
+    for (const [strati, opacita] of [[SCELTA_ZONA, 0.22], [EVIDENZIA_ZONA, 0.32]]) {
+      for (const [livello, id] of Object.entries(strati)) {
+        map.addLayer({
+          id, type: 'fill', source: 'confini', 'source-layer': STRATO_CONFINI[livello],
+          filter: ['==', ['get', 'Circoscrizione'], ''],
+          paint: { 'fill-color': '#f5a623', 'fill-opacity': opacita, 'fill-outline-color': '#b45309' },
+        });
+      }
     }
     // stessi colori, spessori e tratti dell'app palermo_popolazione (tema chiaro);
     // l'ordine delle chiavi è l'ordine dei layer (l'ultimo sta sopra)

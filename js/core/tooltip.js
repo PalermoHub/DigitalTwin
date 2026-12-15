@@ -64,7 +64,8 @@ export function contenutoTooltip(e) {
     sezione.append(s.contenuto);
     corpo.append(sezione);
   }
-  return { corpo, cursore: sezioni.some(s => s.cursore), colore: sezioni.find(s => s.colore)?.colore };
+  const cursore = sezioni.map(s => s.cursore).find(Boolean);
+  return { corpo, cursore: cursore || false, colore: sezioni.find(s => s.colore)?.colore };
 }
 
 // Il tooltip semplice sta in basso a destra del puntatore, alla stessa distanza dai due assi del mirino. Se lì non c'è
@@ -90,7 +91,7 @@ function collega(map) {
     if (!abilitato || aperti.size) return; // spento o popup aperto nel frattempo
     const tip = contenutoTooltip(e);
     if (!tip) return nascondi(map);
-    if (tip.cursore) { map.getCanvas().style.cursor = 'pointer'; mioCursore = true; }
+    if (tip.cursore) { map.getCanvas().style.cursor = typeof tip.cursore === 'string' ? tip.cursore : 'pointer'; mioCursore = true; }
     else if (mioCursore) { map.getCanvas().style.cursor = ''; mioCursore = false; }
     const { corpo } = tip;
     if (tip.colore) { // voce con intestazione: come il popup, con la linea di richiamo verticale e orizzontale
