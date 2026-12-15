@@ -31,6 +31,7 @@ import { collegaStampa } from './core/stampa.js';
 import { collegaStrati3d } from './core/strati-3d.js';
 import { collegaChipBarra } from './core/chip-barra.js';
 import { collegaZone } from './core/zone.js';
+import { impostaZona } from './core/filtro-zona-punti.js';
 import { collegaAnalisiTerritorio } from './core/analisi-territorio.js';
 import { collegaMirino } from './core/mirino-cad.js';
 import { collegaRipristino, collegaTastoDestro } from './core/ripristino.js';
@@ -309,7 +310,7 @@ map.once('style.load', async () => {
   const zone = collegaZone(map, {
     selezioni: { circ: document.getElementById('f-circ'), quart: document.getElementById('f-quart'), upl: document.getElementById('f-upl') },
     chips: document.getElementById('filtri-chips'),
-    suCambio: z => analisi?.suCambioZona(z),
+    suCambio: z => { impostaZona(z); analisi?.suCambioZona(z); },
   });
   analisi = collegaAnalisiTerritorio(map, {
     zone, interruttore: document.getElementById('analisi-switch'), pannello: document.getElementById('analisi-pannello'),

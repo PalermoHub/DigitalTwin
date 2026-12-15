@@ -9,7 +9,7 @@
 //  - tutto il resto (altri siti, POST, file interi pesanti): non si tocca.
 // Per rilasciare una versione nuova basta cambiare VERSIONE: le cache vecchie si cancellano all'attivazione.
 
-const VERSIONE = 'dt-v582';
+const VERSIONE = 'dt-v583';
 const STATICA = `${VERSIONE}-statica`;
 const DATI = `${VERSIONE}-dati`;
 const INTERVALLI = `${VERSIONE}-intervalli`;

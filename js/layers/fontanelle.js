@@ -6,6 +6,7 @@ import { tl, t } from '../core/i18n.js';
 import { apriPopupScheda } from './popup-traffico.js';
 
 import { registraGlifo, layerGlifo, stileGlifo, simboloGlifo } from '../core/icone-mappa.js';
+import { EVENTO, condizione } from '../core/filtro-zona-punti.js';
 
 const COLORE = '#1c7ed6';
 const SRC = 'fontanelle';
@@ -41,6 +42,11 @@ function collegaPopup(map) {
   map.on('mouseleave', PUNTI, () => { map.getCanvas().style.cursor = ''; });
 }
 
+function applicaFiltro(map) {
+  const filtro = condizione('fontanelle');
+  for (const id of [PUNTI, HIT]) if (map.getLayer(id)) map.setFilter(id, filtro);
+}
+
 function creaLegenda() {
   legenda = el('div', 'legenda legenda-monumenti legenda-fontanelle lg-fontanelle');
   legenda.hidden = true;
@@ -62,6 +68,8 @@ export default {
     registraGlifo(map, ICONA);
     map.addLayer(layerGlifo({ id: PUNTI, source: SRC, icona: ICONA, colore: COLORE, layout: { visibility: 'none' } }));
     map.addLayer({ id: HIT, type: 'circle', source: SRC, paint: { 'circle-radius': 9, 'circle-opacity': 0 } });
+    applicaFiltro(map);
+    document.addEventListener(EVENTO, () => applicaFiltro(map));
     collegaPopup(map);
   },
   async avvia() {

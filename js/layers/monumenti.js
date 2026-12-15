@@ -8,6 +8,7 @@ import { coloraEdifici3d, coloriPerFid, volumi3dAcceso } from '../core/colori-3d
 import { voceUsoEdificio } from './scheda-uso.js';
 import { tl, t } from '../core/i18n.js';
 import { registraGlifo, layerGlifo, espressioneGlifo, stileGlifo, simboloGlifo } from '../core/icone-mappa.js';
+import { EVENTO, combina, condizione, idAmmessi } from '../core/filtro-zona-punti.js';
 
 // Un colore per categoria (poligono dell'edificio e marker). palette.js è una copia vincolata
 // di quella di palermo_popolazione e non si tocca: questi colori sono specifici del viewer.
@@ -58,11 +59,14 @@ let categorieAccese = MONUMENTI_CATEGORIE.map(([nome]) => nome);
 const filtraEdifici = map => {
   const volume3d = volumi3dAcceso(map);
   stileCluster(map, volume3d);
-  for (const id of [POLI, CONTORNI]) map.setFilter(id, filtroEdifici(categorieAccese, scomparsi, volume3d));
-  map.setFilter(HIT_POLI, filtroEdifici(categorieAccese, []));
+  const zona = condizione('monumenti');
+  for (const id of [POLI, CONTORNI]) map.setFilter(id, combina(filtroEdifici(categorieAccese, scomparsi, volume3d), zona));
+  map.setFilter(HIT_POLI, combina(filtroEdifici(categorieAccese, []), zona));
   // in 3D l'edificio del monumento si colora nel volume di edifici-3d (stesso fid del tile edificato)
-  coloraEdifici3d(map, 'monumenti', strato && Object.keys(fidPerBene).length
-    ? coloriPerFid(fidPerBene, id => dettagli.get(id)?.categoria, coloriCategorie, categorieAccese, scomparsi) : null);
+  const ids = idAmmessi('monumenti');
+  const fidZona = ids ? Object.fromEntries(Object.entries(fidPerBene).filter(([id]) => ids.has(String(id)))) : fidPerBene;
+  coloraEdifici3d(map, 'monumenti', strato && Object.keys(fidZona).length
+    ? coloriPerFid(fidZona, id => dettagli.get(id)?.categoria, coloriCategorie, categorieAccese, scomparsi) : null);
 };
 // In 3D i gruppi coprirebbero i tetti: cerchi più piccoli e più trasparenti.
 const RAGGI_CLUSTER = [14, 10, 18, 50, 23, 200, 29];
@@ -71,6 +75,14 @@ const stileCluster = (map, volume3d) => {
   map.setPaintProperty(CLUSTER, 'circle-radius', ['step', ['get', 'point_count'], ...r]);
   map.setPaintProperty(CLUSTER, 'circle-opacity', volume3d ? 0.6 : 0.85);
 };
+// La sorgente dei punti (con i cluster) riceve solo le categorie accese e, se c'è una zona, i punti della zona.
+const applicaPunti = map => {
+  if (!puntiTutti.length) return;
+  const ids = idAmmessi('monumenti');
+  const features = puntiTutti.filter(f => categorieAccese.includes(f.properties.categoria) && (!ids || ids.has(String(f.properties.id))));
+  map.getSource(SRC)?.setData({ type: 'FeatureCollection', features });
+};
+
 // dettagli completi per id (stanno solo sul punto: i poligoni portano id, nome e categoria)
 const dettagli = new Map();
 const completo = p => dettagli.get(p.id) ?? p;
@@ -150,9 +162,8 @@ function creaLegenda(gruppo, map) {
   const applica = () => {
     categorieAccese = [...attive];
     filtraEdifici(map);
-    // i cluster contano solo le categorie accese: si rialimenta la sorgente con i punti filtrati
-    if (!puntiTutti.length) return; // dati non ancora caricati
-    map.getSource(SRC).setData({ type: 'FeatureCollection', features: puntiTutti.filter(f => attive.has(f.properties.categoria)) });
+    // i cluster contano solo i punti di zona e delle categorie accese: si rialimenta la sorgente
+    applicaPunti(map);
   };
   const imposta = (nome, acceso, origine) => {
     acceso ? attive.add(nome) : attive.delete(nome);
@@ -225,6 +236,7 @@ export default {
     // poligoni e punti trasparenti, sempre presenti: la scheda mostra il monumento anche a layer spento
     map.addLayer({ id: HIT_POLI, type: 'fill', source: SRC_EDIFICI, 'source-layer': 'edifici', paint: { 'fill-opacity': 0 } });
     map.addLayer({ id: HIT_PUNTI, type: 'circle', source: SRC, filter: singolo, paint: { 'circle-radius': 9, 'circle-opacity': 0 } });
+    document.addEventListener(EVENTO, () => { filtraEdifici(map); applicaPunti(map); });
     collegaPopup(map);
   },
   async avvia(map) {
@@ -237,6 +249,7 @@ export default {
     } catch { fidPerBene = {}; } // senza il file i monumenti restano poligoni piatti
     document.addEventListener('vista3d', () => filtraEdifici(map)); // i volumi 3D si accendono e spengono
     filtraEdifici(map);
+    if (idAmmessi('monumenti') || categorieAccese.length < MONUMENTI_CATEGORIE.length) applicaPunti(map);
     attenuaScomparsi(map, scomparsi);
   },
   legendaPannello: '.lg-monumenti', // legenda sotto lo strato nel pannello (core/legenda-pannello.js)

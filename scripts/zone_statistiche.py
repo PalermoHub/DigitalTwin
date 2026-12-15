@@ -1,8 +1,8 @@
 """Statistiche precalcolate per circoscrizione, quartiere e UPL (modalita' «Analizza il territorio»).
 
 Ogni strato si aggrega a livello UPL e poi si somma verso l'alto: quartieri e circoscrizioni tornano
-con le UPL per costruzione. Uscita: dati/territorio/zone-statistiche.json.
-Uso: python3 scripts/zone_statistiche.py [--confini percorso.pmtiles] [--out percorso.json]
+con le UPL per costruzione. Uscita: dati/territorio/zone-statistiche.json e dati/territorio/zone-punti.json (id dei punti per UPL).
+Uso: python3 scripts/zone_statistiche.py [--confini percorso.pmtiles] [--out percorso.json] [--out-punti percorso.json]
 """
 from pathlib import Path
 
@@ -30,6 +30,30 @@ def assegna_punti(punti: gpd.GeoDataFrame, zone: gpd.GeoDataFrame) -> pd.Series:
     unite = gpd.sjoin(punti[["geometry"]], zone[["chiave", "geometry"]], how="left", predicate="within")
     unite = unite[~unite.index.duplicated(keep="first")]  # un punto sul bordo va a una zona sola
     return unite["chiave"].reindex(punti.index)
+
+
+def punti_per_upl(punti: gpd.GeoDataFrame, zone: gpd.GeoDataFrame, campo_id: str = "id") -> dict[str, list[str]]:
+    """Id dei punti per UPL (indice della UPL in `zone`, come stringa); i punti fuori da tutte le UPL non compaiono."""
+    chiavi = assegna_punti(punti, zone)
+    indici = {chiave: str(i) for i, chiave in enumerate(zone["chiave"])}
+    uscita: dict[str, list[str]] = {}
+    for indice, chiave in chiavi.items():
+        if pd.isna(chiave):
+            continue
+        valore = punti.at[indice, campo_id]
+        if pd.isna(valore):
+            raise ValueError(f"Punto senza {campo_id!r} nella riga {indice}")
+        uscita.setdefault(indici[chiave], []).append(str(valore))
+    return uscita
+
+
+def costruisci_punti(zone: gpd.GeoDataFrame, dati: Path = DATI) -> dict:
+    """Id dei punti di ogni strato puntuale per UPL: {'versione':1, 'upl':[chiave…], 'strati':{strato:{indice: [id…]}}}."""
+    strati = {}
+    for id_strato, cfg in STRATI_PUNTUALI.items():
+        punti = gpd.read_file(dati / cfg["file"])
+        strati[id_strato] = punti_per_upl(punti, zone)
+    return {"versione": 1, "upl": list(zone["chiave"]), "strati": strati}
 
 
 def statistiche_punti(punti: gpd.GeoDataFrame, zone: gpd.GeoDataFrame, campo_tipo: str | None = None) -> dict[str, dict]:
@@ -124,6 +148,7 @@ def popolazione_per_zona(classifica: dict, trend: dict, chiavi: dict[str, list[s
 
 CONFINI = Path("/home/coseerobe/GitHub-Clone/coseerobe/palermo_popolazione/data/confini_amministrativi.pmtiles")
 USCITA = DATI / "territorio" / "zone-statistiche.json"
+USCITA_PUNTI = DATI / "territorio" / "zone-punti.json"
 
 
 def _chiavi_gerarchia() -> dict[str, list[str]]:
@@ -181,11 +206,17 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--confini", type=Path, default=CONFINI)
     ap.add_argument("--out", type=Path, default=USCITA)
+    ap.add_argument("--out-punti", type=Path, default=USCITA_PUNTI)
     args = ap.parse_args(argv)
-    dati = costruisci(carica_zone(args.confini))
+    zone = carica_zone(args.confini)
+    dati = costruisci(zone)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(dati, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"{args.out}: {args.out.stat().st_size // 1024} KB, " + ", ".join(f"{k}={len(v)}" for k, v in dati["zone"].items()))
+    punti = costruisci_punti(zone)
+    args.out_punti.parent.mkdir(parents=True, exist_ok=True)
+    args.out_punti.write_text(json.dumps(punti, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print(f"{args.out_punti}: {args.out_punti.stat().st_size // 1024} KB, " + ", ".join(f"{k}={sum(len(v) for v in d.values())}" for k, d in punti["strati"].items()))
     return 0
 
 

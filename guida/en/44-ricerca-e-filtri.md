@@ -54,7 +54,7 @@ Typical questions: How do I limit the map to a neighbourhood? How do I filter a 
 
 The **Filters** tab of the left-hand bar (on a smartphone in the «Layers» sheet) gathers four filters. A number on the tab says how many are active; under the search field the **chips** of the filters appear, each with a ✕ to remove it.
 
-1. **Area: district › neighbourhood › UPL.** These are three cascading menus: choosing a level narrows the list of the next level, and choosing a low level also sets its parents. The entries are «— All —» and the areas; the districts have the full name (I · Centro Storico, II · Brancaccio, III · Oreto, IV · Mezzomonreale, V · Noce, VI · Resuttana, VII · Mondello, VIII · Libertà). The map **frames the area** and **lightens everything else** with a mask, for all layers. Removing a level also removes those below it; the level above stays.
+1. **Area: district › neighbourhood › UPL.** These are three cascading menus: choosing a level narrows the list of the next level, and choosing a low level also sets its parents. The entries are «— All —» and the areas; the districts have the full name (I · Centro Storico, II · Brancaccio, III · Oreto, IV · Mezzomonreale, V · Noce, VI · Resuttana, VII · Mondello, VIII · Libertà). The map **frames the area** and **lightens everything else** with a mask, for all layers. With an area chosen, the point layers (monuments, schools and nurseries, drinking fountains, charging points, monumental trees, emergency rooms) show **only the points in the area**: monument clusters are recalculated on the remaining points and each layer's own filters combine with the area filter. Removing a level also removes those below it; the level above stays.
 2. **Public transport line.** It restricts routes and stops to a single line (and to the stops where it passes). The list has one entry per line (the two directions joined): first the buses, then the trams, then the railway; the numbers in numerical order.
 3. **Accidents: year and severity.** «All years» or one of 2015, 2016, 2017, 2018, 2020, 2021, 2022, 2023 (2019 is not in the dataset); the severity is «All», Fatal, Injured with guarded prognosis, With injuries, Property damage only. They combine in AND with the **street** chosen from the search. When a filter is active the accidents layer turns on by itself and the points are visible from zoom 12 (otherwise from zoom 14). Chips: «Accidents [year]», «Accidents [severity]», «Accidents: [street]».
 4. **Cadastral parcel: sheet and number.** Two fields and a button. Both are needed («Enter both the sheet and the parcel»), the zoom must be at least 12 («Move closer to the area (zoom 12 or more) and try again») and the parcel is found **only if its tiles are already loaded**: if it does not find it, it says «No parcel found: move the map to the right area and try again». If it finds it, it turns on the cadastre, highlights it, frames it and shows a box «Searched parcel — Sheet [n] · Parcel [n]».
@@ -75,7 +75,9 @@ Below the path there is **one card for each layer that is on**, with the numbers
 
 The numbers are **precomputed** (schools, buildings and the other layers crossed with the boundaries; residents from the ISTAT ranking) and are downloaded the first time you turn the switch on: if they do not arrive, the panel says so and the switch can still be turned off. The «Oreto- Stazione» neighbourhood has a UPL that falls in another district: its total includes them all.
 
-Turning the switch off clears the area and the boundaries go back as they were.
+With an area chosen, the map and the panel match: point layers show and count **only the points in the area**. The filter also applies without the «Analyse the territory» switch on, when you choose an area from the filter menus.
+
+Turning the switch off clears the area and the boundaries go back as they were; removing the area brings all the points back.
 
 ---
 

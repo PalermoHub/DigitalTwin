@@ -9,6 +9,7 @@ import { applicaSnapshot, scaricaSnapshot } from './colonnine-live.js';
 import { tl } from '../core/i18n.js';
 import { registraFiltriChat } from '../core/filtri-chat.js';
 import { registraBadge, layerBadge, espressioneBadge, stileBadge, simboloBadge } from '../core/icone-mappa.js';
+import { EVENTO, combina, condizione } from '../core/filtro-zona-punti.js';
 
 // Colonnine di ricarica di Palermo (dati/colonnine/colonnine.geojson, rigenerato ogni ora da un workflow dalla serie storica
 // PalermoHub/evcharginglogsicilia). All'apertura lo stato si aggiorna dallo snapshot remoto: se non risponde resta quello del file.
@@ -47,7 +48,7 @@ function applicaFiltri() {
     filtroInsieme(['get', 'stato'], accesi.stato, STATI.length),
     filtroInsieme(['get', 'corrente'], accesi.corrente, CORRENTI.length),
   ].filter(Boolean);
-  const filtro = filtri.length ? ['all', ...filtri] : null;
+  const filtro = combina(filtri.length ? ['all', ...filtri] : null, condizione('colonnine'));
   for (const id of [PUNTI, HIT]) mappa?.getLayer(id) && mappa.setFilter(id, filtro);
 }
 
@@ -167,6 +168,7 @@ export default {
     registraTooltipStrati(map, [{ layers: [PUNTI], icona: 'colonnine', sezione: 'Colonnine di ricarica', colore: p => STATI.find(([s]) => s === completo(p).stato)?.[1] ?? ALTRO, campione: p => { const col = STATI.find(([s]) => s === completo(p).stato)?.[1]; return col ? campioneTooltip('legenda-monumenti', ['monumenti-pallino', stileBadge(ICONA, col)]) : null; }, modello: p => modelloPopupColonnina(completo(p)) }]);
     map.on('mouseenter', PUNTI, () => { map.getCanvas().style.cursor = 'pointer'; });
     map.on('mouseleave', PUNTI, () => { map.getCanvas().style.cursor = ''; });
+    document.addEventListener(EVENTO, applicaFiltri);
   },
   async avvia() {
     const fc = await (await fetch(urlDati('colonnine/colonnine.geojson'))).json(); // già in cache: è il file della sorgente

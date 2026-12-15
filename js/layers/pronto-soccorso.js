@@ -7,6 +7,7 @@ import { scegliProxy } from '../rndt/proxy.js';
 import { registraBadge, layerBadge, stileBadge, simboloBadge } from '../core/icone-mappa.js';
 import { idPin, registraPin } from './pronto-soccorso-pin.js';
 import { LIVELLI, COLORE_LIVELLO, COLORE_CODICE, NOME_CODICE, livello, vocePs, modelloPopupPs, pannelloPs, quando } from './scheda-pronto-soccorso.js';
+import { EVENTO, condizione } from '../core/filtro-zona-punti.js';
 
 // Pronto soccorso di Palermo: 8 presidi (adulti e pediatrici), colorati per affollamento. I conteggi arrivano dal Worker (/pronto-soccorso, dati
 // dell'app palermo-ps, rinnovati ogni 2 minuti); l'anagrafica sta anche in dati/salute/pronto-soccorso.geojson, così i punti ci sono comunque.
@@ -45,6 +46,11 @@ function featureDi(p, usati) {
 function scrivi(map) {
   const usati = new Map();
   map.getSource(SRC)?.setData({ type: 'FeatureCollection', features: [...dettagli.values()].map(p => featureDi(p, usati)) });
+}
+
+function applicaFiltro(map) {
+  const filtro = condizione('pronto-soccorso');
+  for (const id of [PUNTI, HIT]) if (map.getLayer(id)) map.setFilter(id, filtro);
 }
 
 // Dati statici: solo anagrafica, nessuna lettura (livello «non disponibile»).
@@ -193,6 +199,8 @@ export default {
     registraPin(map);
     map.addLayer(layerBadge({ id: PUNTI, source: SRC, immagine: ['get', 'pin'], layout: { visibility: 'none', 'icon-size': ['interpolate', ['linear'], ['zoom'], 11, 0.7, 17, 1], 'icon-offset': ['get', 'off'], 'symbol-sort-key': ['-', 0, ['get', 'off']] } }));
     map.addLayer({ id: HIT, type: 'circle', source: SRC, paint: { 'circle-radius': 12, 'circle-opacity': 0 } });
+    applicaFiltro(map);
+    document.addEventListener(EVENTO, () => applicaFiltro(map));
     collegaPopup(map);
   },
   async avvia(map) {

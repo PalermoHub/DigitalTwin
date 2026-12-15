@@ -54,7 +54,7 @@ Domande tipiche: Come limito la mappa a un quartiere? Come filtro una linea del 
 
 Il tab **Filtri** della barra a sinistra (da smartphone nel foglio «Strati») raccoglie quattro filtri. Un numero sul tab dice quanti sono attivi; sotto il campo di ricerca compaiono i **chip** dei filtri, ciascuno con una ✕ per toglierlo.
 
-1. **Zona: circoscrizione › quartiere › UPL.** Sono tre menu a scalare: scegliere un livello restringe l'elenco del livello successivo, e scegliere un livello basso imposta anche i suoi genitori. Le voci sono «— Tutte —» e le zone; le circoscrizioni hanno il nome per esteso (I · Centro Storico, II · Brancaccio, III · Oreto, IV · Mezzomonreale, V · Noce, VI · Resuttana, VII · Mondello, VIII · Libertà). La mappa **inquadra la zona** e **schiarisce tutto il resto** con una maschera, per tutti gli strati. Togliendo un livello si tolgono anche quelli sotto; il livello sopra resta.
+1. **Zona: circoscrizione › quartiere › UPL.** Sono tre menu a scalare: scegliere un livello restringe l'elenco del livello successivo, e scegliere un livello basso imposta anche i suoi genitori. Le voci sono «— Tutte —» e le zone; le circoscrizioni hanno il nome per esteso (I · Centro Storico, II · Brancaccio, III · Oreto, IV · Mezzomonreale, V · Noce, VI · Resuttana, VII · Mondello, VIII · Libertà). La mappa **inquadra la zona** e **schiarisce tutto il resto** con una maschera, per tutti gli strati. Con una zona scelta gli strati a punti (monumenti, scuole e asili, fontanelle, colonnine, alberi monumentali, pronto soccorso) mostrano **solo i punti della zona**: i gruppi dei monumenti si ricalcolano sui punti rimasti e i filtri propri di ogni strato si sommano a quello di zona. Togliendo un livello si tolgono anche quelli sotto; il livello sopra resta.
 2. **Linea del trasporto pubblico.** Restringe tracciati e fermate a una sola linea (e alle fermate dove passa). L'elenco ha una voce per linea (le due direzioni unite): prima i bus, poi i tram, poi la ferrovia; i numeri in ordine numerico.
 3. **Incidenti: anno e gravità.** «Tutti gli anni» oppure uno tra 2015, 2016, 2017, 2018, 2020, 2021, 2022, 2023 (il 2019 non è nel dataset); la gravità è «Tutte», Mortale, Feriti con prognosi riservata, Con feriti, Solo danni a cose. Si combinano in AND con la **via** scelta dalla ricerca. Quando un filtro è attivo lo strato degli incidenti si accende da solo e i punti si vedono già da zoom 12 (altrimenti da zoom 14). Chip: «Incidenti [anno]», «Incidenti [gravità]», «Incidenti: [via]».
 4. **Particella catastale: foglio e numero.** Due campi e un pulsante. Servono entrambi («Inserire sia il foglio che la particella»), lo zoom deve essere almeno 12 («Avvicinati alla zona (zoom 12 o più) e riprova») e la particella si trova **solo se i suoi tile sono già caricati**: se non la trova dice «Nessuna particella trovata: sposta la mappa sulla zona giusta e riprova». Se la trova accende il catasto, la evidenzia, inquadra e mostra un riquadro «Particella cercata — Foglio [n] · Particella [n]».
@@ -75,7 +75,9 @@ Sotto il percorso compare **una scheda per ogni strato acceso**, con i numeri de
 
 I numeri sono **precalcolati** (scuole, edifici e gli altri strati incrociati con i confini; residenti dalla classifica ISTAT) e si scaricano alla prima accensione: se non arrivano, il pannello lo dice e l'interruttore si può spegnere. Il quartiere «Oreto- Stazione» ha una UPL che cade in un'altra circoscrizione: il suo totale le comprende tutte.
 
-Spegnendo l'interruttore la zona viene azzerata e i confini tornano come prima.
+Con una zona scelta la mappa e il pannello coincidono: gli strati a punti mostrano e contano **solo i punti della zona**. Il filtro vale anche senza l'interruttore «Analizza il territorio» acceso, quando si sceglie una zona dai menu dei filtri.
+
+Spegnendo l'interruttore la zona viene azzerata e i confini tornano come prima; togliendo la zona i punti tornano tutti.
 
 ---
 

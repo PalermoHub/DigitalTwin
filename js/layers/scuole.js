@@ -7,6 +7,7 @@ import { voceUsoEdificio } from './scheda-uso.js';
 import { coloraEdifici3d, coloriPerFid, senzaVolume, volumi3dAcceso } from '../core/colori-3d.js';
 import { tl } from '../core/i18n.js';
 import { idBadge, registraBadge, layerBadge, espressioneBadge, stileBadge, simboloBadge } from '../core/icone-mappa.js';
+import { EVENTO, combina, condizione, idAmmessi } from '../core/filtro-zona-punti.js';
 
 // Due strati con la stessa struttura: punto della sede + poligono dell'edificio abbinato in dati/scuole/.
 // I colori sono propri del viewer (palette.js è una copia vincolata e non si tocca).
@@ -38,13 +39,17 @@ let tipiAccesi = new Set(TIPI_SCUOLA.map(([nome]) => nome));
 function aggiorna3d(map, s) {
   const i = ids(s.chiave);
   const tipo = s.chiave === 'scuole';
-  const filtro = tipo ? filtroInsieme(['get', 'tipo'], tipiAccesi, TIPI_SCUOLA.length) : null;
+  const filtro = combina(tipo ? filtroInsieme(['get', 'tipo'], tipiAccesi, TIPI_SCUOLA.length) : null, tipo ? condizione('scuole') : null);
   const volume = volumi3dAcceso(map);
   for (const id of [i.poli, i.contorni]) map.setFilter(id, volume ? senzaVolume(filtro) : filtro);
   for (const id of [i.punti, i.hitPoli, i.hitPunti]) map.setFilter(id, filtro);
+  const idsZona = tipo ? idAmmessi('scuole') : null;
+  const fid = tipo && idsZona
+    ? Object.fromEntries(Object.entries(fidPerBene.scuole).filter(([id]) => idsZona.has(String(id))))
+    : fidPerBene[tipo ? 'scuole' : 'seggi'];
   const colori = tipo
-    ? coloriPerFid(fidPerBene.scuole, id => dettagli.get(id)?.tipo, Object.fromEntries(TIPI_SCUOLA), [...tipiAccesi])
-    : coloriPerFid(fidPerBene.seggi, () => 'seggi', { seggi: SEGGI_COLORE }, ['seggi']);
+    ? coloriPerFid(fid, id => dettagli.get(id)?.tipo, Object.fromEntries(TIPI_SCUOLA), [...tipiAccesi])
+    : coloriPerFid(fid, () => 'seggi', { seggi: SEGGI_COLORE }, ['seggi']);
   coloraEdifici3d(map, s.chiave, accesi[s.chiave] ? colori : null);
 }
 
@@ -128,6 +133,7 @@ export default {
       map.addLayer({ id: i.hitPunti, type: 'circle', source: s.chiave, paint: { 'circle-radius': 9, 'circle-opacity': 0 } });
       collegaPopup(map, s);
     }
+    document.addEventListener(EVENTO, () => STRATI.forEach(s => aggiorna3d(map, s)));
   },
   async avvia(map) {
     await Promise.all(STRATI.map(async s => {
