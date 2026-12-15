@@ -250,5 +250,11 @@
  "67-terre-bruciate.md": [
   "terre-bruciate",
   "terre-bruciate-ricorrenza"
+ ],
+ "68-analisi-strade.md": [
+  "strade-pendenza",
+  "strade-accessibilita",
+  "strade-sensi",
+  "strade-pedonali"
  ]
 }

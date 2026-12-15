@@ -1321,5 +1321,32 @@
     ]
    ]
   }
+ },
+ "analisi-strade": {
+  "data": "2026-12-15",
+  "aggiornati": "2026-12-04",
+  "enti": [
+   "OpenStreetMap",
+   "ISTAT",
+   "Agenzia delle Entrate"
+  ],
+  "fonte": {
+   "it": "Strade e sentieri © contributori OpenStreetMap (ODbL); quote HR-DTM-5m (Panza et al. 2026, CC BY 4.0); incidenti 2015–2023 e civici ANNCSU (CC BY 4.0); elaborazione PalermoHub.",
+   "en": "Streets and paths © OpenStreetMap contributors (ODbL); elevations HR-DTM-5m (Panza et al. 2026, CC BY 4.0); crashes 2015–2023 and ANNCSU addresses (CC BY 4.0); PalermoHub processing."
+  },
+  "link": {
+   "it": [
+    [
+     "Salite e discese di Palermo, PalermoHub",
+     "https://github.com/PalermoHub/analisi_strade"
+    ]
+   ],
+   "en": [
+    [
+     "Ups and downs of Palermo, PalermoHub",
+     "https://github.com/PalermoHub/analisi_strade"
+    ]
+   ]
+  }
  }
 }

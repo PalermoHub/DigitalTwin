@@ -71,6 +71,7 @@ Parti dinamiche e comandi della scheda:
 | `55-scheda-simulazione-mezzi.md` | Simulazione dei mezzi in movimento: treni, tram e autobus da orario; come attivarla, velocità, 2D e 3D, avvertenze |
 | `65-tab-opzioni.md` | Il tab Opzioni (ingranaggio): overlay informativi, raggio dei dintorni, selezione in mappa, valori iniziali e salvataggio |
 | `67-terre-bruciate.md` | Terre bruciate: particelle percorse dal fuoco e divieti dell'art. 10 della L. 353/2000, scheda della particella e sette grafici |
+| `68-analisi-strade.md` | Analisi strade: pendenza, accessibilità universale, sensi di marcia, aree pedonali e scheda con profilo altimetrico |
 
 Per riprendere il lavoro: `RIPRESA.md`.
 

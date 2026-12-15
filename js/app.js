@@ -63,6 +63,7 @@ import colonnine from './layers/colonnine.js';
 import distributori from './layers/distributori.js';
 import incendi from './layers/incendi.js';
 import terreBruciate from './layers/terre-bruciate.js';
+import analisiStrade from './layers/analisi-strade.js';
 import protezioneCivile from './layers/protezione-civile.js';
 import camminabilita from './layers/camminabilita.js';
 import luoghiOsm from './layers/luoghi-osm.js';
@@ -110,7 +111,7 @@ riduciLegenda.addEventListener('click', () => {
 });
 
 // ordine = ordine di sovrapposizione dei layer (il primo sta sotto)
-const MODULI = [base, terreno, popolazione, territorio, mefImmobili, peba, pnrr, opere, pianoTriennale, pendolarismo, trendPopolazione, edifici, crociferi, pai, monumenti, alberi, fontanelle, trasporto, voli, navi, traffico, eventi, terremoti, satelliti, radarAllerte, salute, prontoSoccorso, sicurezza, colonnine, distributori, uffici, scuole, incendi, terreBruciate, protezioneCivile, isoleCalore, camminabilita, luoghiOsm, confini];
+const MODULI = [base, terreno, popolazione, territorio, mefImmobili, peba, pnrr, opere, pianoTriennale, pendolarismo, trendPopolazione, edifici, crociferi, pai, monumenti, alberi, fontanelle, trasporto, voli, navi, traffico, eventi, terremoti, satelliti, radarAllerte, salute, prontoSoccorso, sicurezza, colonnine, distributori, uffici, scuole, incendi, terreBruciate, protezioneCivile, isoleCalore, camminabilita, analisiStrade, luoghiOsm, confini];
 traduciModuli(MODULI); // in inglese: titoli, etichette e descrizioni dei layer dai dizionari (lbl.*)
 
 const catalogoPromessa = caricaCatalogo().catch(() => null);

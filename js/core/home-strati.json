@@ -60,6 +60,43 @@
    ]
   },
   {
+   "id": "analisi-strade",
+   "titolo": "Analisi strade",
+   "descrizione": "Strade e sentieri di Palermo con profilo altimetrico, pendenza, accessibilità universale, sensi di marcia, aree pedonali e incidenti, dal progetto «Salite e discese di Palermo».",
+   "strati": [
+    {
+     "id": "strade-accessibilita",
+     "etichetta": "Accessibilità universale delle vie"
+    },
+    {
+     "id": "strade-pedonali",
+     "etichetta": "Aree pedonali"
+    },
+    {
+     "id": "strade-sensi",
+     "etichetta": "Sensi di marcia (da zoom 12)"
+    },
+    {
+     "id": "strade-pendenza",
+     "etichetta": "Strade e sentieri per pendenza (da zoom 10)"
+    }
+   ],
+   "fonte": "Strade e sentieri © contributori OpenStreetMap (ODbL); quote HR-DTM-5m (Panza et al. 2026, CC BY 4.0); incidenti 2015–2023 e civici ANNCSU (CC BY 4.0); elaborazione PalermoHub.",
+   "enti": [
+    "OpenStreetMap",
+    "ISTAT",
+    "Agenzia delle Entrate"
+   ],
+   "data": "2026-12-15",
+   "aggiornati": "2026-12-04",
+   "link": [
+    [
+     "Salite e discese di Palermo, PalermoHub",
+     "https://github.com/PalermoHub/analisi_strade"
+    ]
+   ]
+  },
+  {
    "id": "camminabilita",
    "titolo": "Camminabilità",
    "descrizione": "Quanto si vive a piedi: punteggio 0–100 per celle di circa 95 m, dalla raggiungibilità a piedi di negozi, salute, scuole, parchi, cultura e trasporto pubblico e dalla qualità della strada. Dati Walkably su OpenStreetMap.",
@@ -2144,6 +2181,43 @@
     [
      "RainViewer",
      "https://www.rainviewer.com/"
+    ]
+   ]
+  },
+  {
+   "id": "analisi-strade",
+   "titolo": "Road analysis",
+   "descrizione": "Streets and paths of Palermo with elevation profile, gradient, universal accessibility, driving directions, pedestrian areas and crashes, from the «Salite e discese di Palermo» project.",
+   "strati": [
+    {
+     "id": "strade-sensi",
+     "etichetta": "Driving directions (from zoom 12)"
+    },
+    {
+     "id": "strade-pedonali",
+     "etichetta": "Pedestrian areas"
+    },
+    {
+     "id": "strade-pendenza",
+     "etichetta": "Streets and paths by gradient (from zoom 10)"
+    },
+    {
+     "id": "strade-accessibilita",
+     "etichetta": "Universal accessibility of streets"
+    }
+   ],
+   "fonte": "Streets and paths © OpenStreetMap contributors (ODbL); elevations HR-DTM-5m (Panza et al. 2026, CC BY 4.0); crashes 2015–2023 and ANNCSU addresses (CC BY 4.0); PalermoHub processing.",
+   "enti": [
+    "OpenStreetMap",
+    "ISTAT",
+    "Agenzia delle Entrate"
+   ],
+   "data": "2026-12-15",
+   "aggiornati": "2026-12-04",
+   "link": [
+    [
+     "Ups and downs of Palermo, PalermoHub",
+     "https://github.com/PalermoHub/analisi_strade"
     ]
    ]
   },
