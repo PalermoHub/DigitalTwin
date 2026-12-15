@@ -49,13 +49,13 @@ function calcola() {
   disegnaLegenda();
 }
 
-function scegliPunto(ll) {
+function scegliPunto(ll, aggancia = true) {
   if (!grafo) return;
   const v = nodoVicino(grafo, ll.lng, ll.lat);
   if (!v) { s.avviso = 'Nessun incrocio entro 300 m: tocca più vicino a una strada.'; disegnaLegenda(); return; }
   s.avviso = '';
   s.origine = { nodo: v.nodo, lon: grafo.nodi[2 * v.nodo], lat: grafo.nodi[2 * v.nodo + 1] };
-  marcatore?.setLngLat([s.origine.lon, s.origine.lat]).addTo(mappa);
+  if (aggancia) marcatore?.setLngLat([s.origine.lon, s.origine.lat]).addTo(mappa);  // durante il trascinamento l'omino segue il mouse: lo si aggancia al nodo solo al rilascio
   calcola();
 }
 
@@ -120,7 +120,7 @@ export function aggiungiLayerRaggio(map) {
   e.innerHTML = '<svg viewBox="0 0 26 40" width="26" height="40" aria-hidden="true" style="pointer-events:none;display:block"><g fill="#f4a21c" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"><circle cx="13" cy="6.5" r="4.6"/><path d="M6.5 14.5c0-2 1.7-3.4 3.6-3.4h3.8c1.9 0 3.6 1.4 3.6 3.4V23H6.5z"/><path d="M7.5 23h4.4v13.5a2.2 2.2 0 0 1-4.4 0zM14.100 23h4.400v13.500a2.200 2.200 0 0 1-4.400 0z"/></g></svg>';
   marcatore = new maplibregl.Marker({ element: e, draggable: true, anchor: 'bottom' });
   marcatore.on('dragstart', () => { trascina = true; popup?.remove(); });
-  marcatore.on('drag', () => { ultimo = marcatore.getLngLat(); if (!richiesta) richiesta = requestAnimationFrame(() => { richiesta = 0; scegliPunto(ultimo); }); });
+  marcatore.on('drag', () => { ultimo = marcatore.getLngLat(); if (!richiesta) richiesta = requestAnimationFrame(() => { richiesta = 0; scegliPunto(ultimo, false); }); });
   marcatore.on('dragend', () => { trascina = false; cancelAnimationFrame(richiesta); richiesta = 0; scegliPunto(marcatore.getLngLat()); });
   map.on('click', ev => { if (!acceso || !inAttesa) return; scegliPunto(ev.lngLat); setTimeout(() => { inAttesa = false; map.getCanvas().style.cursor = ''; disegnaLegenda(); }, 0); });  // dopo il gestore della scheda, che deve ancora vedere il clic come riservato
   popup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 12, maxWidth: '260px', className: 'traffico-popup-box' });
