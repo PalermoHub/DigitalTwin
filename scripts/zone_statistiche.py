@@ -56,12 +56,15 @@ def _somma(a, b):
     return a + b
 
 
-def somma_su(upl: dict[str, dict]) -> dict[str, dict]:
-    """Da {chiave UPL: misure} a {'circ':…, 'quart':…, 'upl':…} sommando numeri e sotto-dizionari."""
+def somma_su(upl: dict[str, dict], quartieri: dict[str, str] | None = None) -> dict[str, dict]:
+    """Da {chiave UPL: misure} a {'circ':…, 'quart':…, 'upl':…} sommando numeri e sotto-dizionari.
+
+    `quartieri` riporta la chiave «Circ|Quartiere» ricavata da una UPL a quella canonica di GERARCHIA
+    (un quartiere puo' attraversare due circoscrizioni: vedi `quartieri_canonici`)."""
     uscita = {"circ": {}, "quart": {}, "upl": dict(upl)}
     for chiave, misure in upl.items():
         parti = chiave.split("|")
-        for livello, k in (("circ", parti[0]), ("quart", "|".join(parti[:2]))):
+        for livello, k in (("circ", parti[0]), ("quart", (quartieri or {}).get("|".join(parti[:2]), "|".join(parti[:2])))):
             gia = uscita[livello].get(k)
             uscita[livello][k] = misure if gia is None else _somma(gia, misure)
     return uscita
@@ -83,3 +86,37 @@ def statistiche_edifici(gpkg: Path, zone: gpd.GeoDataFrame) -> dict[str, dict]:
         voce["volume_mc"] = round(float(gruppo["volume_mc"].fillna(0).sum()), 1)
         voce["usi"] = {str(u): int(c) for u, c in gruppo["occupancy"].fillna("n.d.").value_counts().sort_index().items()}
     return risultato
+
+
+def quartieri_canonici(quartieri_gerarchia: list[str], chiavi_upl: list[str]) -> dict[str, str]:
+    """Chiavi «Circ|Quartiere» delle UPL che GERARCHIA non conosce -> la chiave del quartiere con lo stesso nome.
+
+    Succede per «Oreto- Stazione»: il quartiere e' in III, ma una sua UPL cade in II."""
+    per_nome = {k.split("|", 1)[1]: k for k in quartieri_gerarchia}
+    mappa = {}
+    for chiave in chiavi_upl:
+        circ_quart = "|".join(chiave.split("|")[:2])
+        if circ_quart not in quartieri_gerarchia and circ_quart.split("|", 1)[1] in per_nome:
+            mappa[circ_quart] = per_nome[circ_quart.split("|", 1)[1]]
+    return mappa
+
+
+def popolazione_per_zona(classifica: dict, trend: dict, chiavi: dict[str, list[str]]) -> tuple[dict[str, dict], list[str]]:
+    """Residenti e stranieri 2021/2023 (classifica.json) e residenti 2011 (trend_livelli.json) per zona.
+
+    Si abbina per nome (l'ultima parte della chiave; la circoscrizione per numero romano).
+    Restituisce ({'circ':{chiave:misure}, 'quart':…, 'upl':…}, elenco «livello:chiave» non abbinate)."""
+    livelli = {"circ": ("circoscrizioni", "circoscrizione"), "quart": ("quartieri", "quartiere"), "upl": ("upl", "upl")}
+    uscita, mancanti = {}, []
+    for livello, (nome_classifica, nome_trend) in livelli.items():
+        r21 = {r[0]: r for r in classifica["2021"][nome_classifica]}
+        r23 = {r[0]: r for r in classifica["2023"][nome_classifica]}
+        p11 = {r["nome"]: r["p11"] for r in trend[nome_trend]}
+        uscita[livello] = {}
+        for chiave in chiavi[livello]:
+            nome = chiave.split("|")[-1]
+            if nome not in r21 or nome not in r23 or nome not in p11:
+                mancanti.append(f"{livello}:{chiave}")
+                continue
+            uscita[livello][chiave] = {"res21": r21[nome][1], "str21": r21[nome][2], "res23": r23[nome][1], "str23": r23[nome][2], "p11": p11[nome]}
+    return uscita, mancanti
