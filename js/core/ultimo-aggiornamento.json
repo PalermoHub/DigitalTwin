@@ -1,9 +1,9 @@
 {
  "data": "2026-12-15",
  "cosa": [
+  "Analisi strade",
+  "Percorso: il tragitto più rapido tra due punti",
   "Dove arrivo: strade raggiungibili entro un tempo",
-  "Corregge la legenda di «Dove arrivo» e il trascinamento dell'omino",
-  "Corregge il titolo doppio del grafico di «Dove arrivo»",
-  "Aggiunge «Dove arrivo» a «Analisi strade»: strade raggiungibili entro un tempo"
+  "Rete"
  ]
 }

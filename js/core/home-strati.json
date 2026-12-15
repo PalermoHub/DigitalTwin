@@ -77,6 +77,10 @@
      "etichetta": "Dove arrivo: strade raggiungibili entro un tempo"
     },
     {
+     "id": "strade-percorso",
+     "etichetta": "Percorso: il tragitto più rapido tra due punti"
+    },
+    {
      "id": "strade-incidenti",
      "etichetta": "Incidenti per via 2015–2023 (da zoom 10)"
     },
@@ -2228,6 +2232,10 @@
     {
      "id": "strade-raggio",
      "etichetta": "Where can I get to: roads reachable within a time"
+    },
+    {
+     "id": "strade-percorso",
+     "etichetta": "Route: the quickest way between two points"
     }
    ],
    "fonte": "Streets and paths © OpenStreetMap contributors (ODbL); elevations HR-DTM-5m (Panza et al. 2026, CC BY 4.0); crashes 2015–2023 and ANNCSU addresses (CC BY 4.0); PalermoHub processing.",
