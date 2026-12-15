@@ -165,7 +165,11 @@ def costruisci(zone: gpd.GeoDataFrame, dati: Path = DATI) -> dict:
     for livello, per_zona in popolazione.items():
         for chiave, misure in per_zona.items():
             risultato[livello][chiave]["popolazione"] = misure
-    return {"versione": 1, "zone": risultato}
+    # totale di Palermo: la vista iniziale (nessuna zona scelta) mostra la somma delle circoscrizioni
+    citta = {}
+    for misure in risultato["circ"].values():
+        citta = _somma(citta, misure)
+    return {"versione": 1, "zone": {"citta": citta, **risultato}}
 
 
 def main(argv: list[str] | None = None) -> int:

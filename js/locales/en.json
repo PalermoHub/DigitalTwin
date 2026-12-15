@@ -4022,5 +4022,11 @@
   "analisi.riga.superficie": "Built-up area (m²)",
   "analisi.riga.volume": "Volume (m³)",
   "analisi.riga.elementi": "Items",
-  "lbl.Sede dell'istituto": "Institute seat"
+  "lbl.Sede dell'istituto": "Institute seat",
+  "html.analisi.interruttore": "Analyse the territory",
+  "analisi.percorso.aria": "Area path",
+  "analisi.aiuto": "Click an area on the map to go down a level: district, neighbourhood, local planning unit (UPL).",
+  "analisi.caricamento": "Loading area data…",
+  "analisi.errore": "Could not load the area data. Please try again shortly.",
+  "analisi.nessuno": "Turn on a layer (population, schools, buildings…) to see its data for this area."
 }

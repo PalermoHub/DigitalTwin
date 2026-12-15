@@ -31,6 +31,7 @@ import { collegaStampa } from './core/stampa.js';
 import { collegaStrati3d } from './core/strati-3d.js';
 import { collegaChipBarra } from './core/chip-barra.js';
 import { collegaZone } from './core/zone.js';
+import { collegaAnalisiTerritorio } from './core/analisi-territorio.js';
 import { collegaMirino } from './core/mirino-cad.js';
 import { collegaRipristino, collegaTastoDestro } from './core/ripristino.js';
 import { preparaCondivisione, collegaCondivisione } from './core/condivisione.js';
@@ -298,9 +299,14 @@ map.once('style.load', async () => {
     document.getElementById('cerca-particella-vai'), document.getElementById('cerca-particella-esito'));
   // «Mappa» nella scheda della particella: porta alla particella e ne evidenzia i bordi, come la ricerca per foglio e particella
   document.addEventListener('scheda:vai-particella', e => vaiParticella(e.detail.foglio, e.detail.numero));
+  let analisi = null; // collegata subito dopo: collegaZone chiama suCambio già alla creazione
   const zone = collegaZone(map, {
     selezioni: { circ: document.getElementById('f-circ'), quart: document.getElementById('f-quart'), upl: document.getElementById('f-upl') },
     chips: document.getElementById('filtri-chips'),
+    suCambio: z => analisi?.suCambioZona(z),
+  });
+  analisi = collegaAnalisiTerritorio(map, {
+    zone, interruttore: document.getElementById('analisi-switch'), pannello: document.getElementById('analisi-pannello'),
   });
   const filtroIncidenti = collegaFiltroIncidenti(map, {
     annoSelect: document.getElementById('sicurezza-anno'), gravitaSelect: document.getElementById('sicurezza-gravita'),

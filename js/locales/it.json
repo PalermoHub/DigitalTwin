@@ -4022,5 +4022,11 @@
   "analisi.riga.superficie": "Superficie coperta (m²)",
   "analisi.riga.volume": "Volume (m³)",
   "analisi.riga.elementi": "Elementi",
-  "lbl.Sede dell'istituto": "Sede dell'istituto"
+  "lbl.Sede dell'istituto": "Sede dell'istituto",
+  "html.analisi.interruttore": "Analizza il territorio",
+  "analisi.percorso.aria": "Percorso della zona",
+  "analisi.aiuto": "Clicca su una zona della mappa per scendere di livello: circoscrizione, quartiere, UPL.",
+  "analisi.caricamento": "Carico i dati delle zone…",
+  "analisi.errore": "Non riesco a caricare i dati delle zone. Riprova tra poco.",
+  "analisi.nessuno": "Accendi uno strato (popolazione, scuole, edifici…) per vederne i dati in questa zona."
 }

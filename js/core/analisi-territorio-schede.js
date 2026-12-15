@@ -46,9 +46,9 @@ function edifici(dati) {
 
 // Ordine = ordine delle schede nel pannello. `attivoSe`: id dei layer che, se acceso uno qualsiasi, mostrano la scheda.
 export const STRATI_ANALISI = {
-  popolazione: { attivoSe: ['popolazione', 'trend-popolazione'], titolo: () => t('analisi.strato.popolazione'), modello: popolazione },
+  popolazione: { attivoSe: ['coropletico', 'trend-popolazione'], titolo: () => t('analisi.strato.popolazione'), modello: popolazione },
   scuole: { attivoSe: ['scuole'], titolo: () => t('analisi.strato.scuole'), modello: scuole },
-  edifici: { attivoSe: ['edifici'], titolo: () => t('analisi.strato.edifici'), modello: edifici },
+  edifici: { attivoSe: ['edificato', 'edifici3d'], titolo: () => t('analisi.strato.edifici'), modello: edifici },
   monumenti: puntuale('monumenti'),
   fontanelle: puntuale('fontanelle'),
   colonnine: puntuale('colonnine'),

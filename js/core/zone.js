@@ -44,8 +44,14 @@ export function trovaZone(testo, max = 6) {
 // Filtri a scalare circoscrizione > quartiere > UPL: ogni scelta restringe l'elenco del livello
 // successivo, e scegliere un livello basso imposta anche i suoi genitori. Fuori dalla zona scelta
 // la mappa viene schiarita da una maschera (vale per tutti gli strati).
-export function collegaZone(map, { selezioni, chips }) {
+export function collegaZone(map, { selezioni, chips, suCambio = () => {} }) {
   const sel = { circ: '', quart: '', upl: '' };
+
+  // zona scelta: il livello più basso con una scelta, oppure la radice ('' = tutta Palermo)
+  const corrente = () => {
+    const l = LIVELLI.filter(x => sel[x]).at(-1);
+    return l ? { livello: l, chiave: sel[l] } : { livello: '', chiave: '' };
+  };
 
   function riempi(livello) {
     const s = selezioni[livello];
@@ -71,6 +77,7 @@ export function collegaZone(map, { selezioni, chips }) {
       map.fitBounds([[o, s], [e, n]], { padding: 60, maxZoom: 16 });
     }
     disegnaChips(attivi);
+    suCambio(corrente());
   }
 
   function scegli(livello, chiave, zoom = true) {
@@ -105,6 +112,8 @@ export function collegaZone(map, { selezioni, chips }) {
   applica(false);
 
   return {
+    imposta: scegli, // (livello, chiave, zoom = true): usata anche dall'analisi del territorio
+    corrente,
     reimposta() { scegli('circ', '', false); },
     // zone il cui nome contiene il testo digitato, per la barra di ricerca
     suggerisci(testo, max = 6) {

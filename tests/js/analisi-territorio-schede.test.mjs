@@ -61,3 +61,9 @@ test('schedeAttive: zona vuota o senza strati accesi', () => {
   assert.deepEqual(schedeAttive({}, new Set(['scuole'])), []);
   assert.deepEqual(schedeAttive(zona, new Set()), []);
 });
+
+test('schedeAttive: gli id reali degli strati accendono le schede (popolazione per sezione, edificato, edifici 3D)', () => {
+  assert.deepEqual(schedeAttive(zona, new Set(['coropletico'])).map(s => s.id), ['popolazione']);
+  assert.deepEqual(schedeAttive(zona, new Set(['edificato'])).map(s => s.id), ['edifici']);
+  assert.deepEqual(schedeAttive(zona, new Set(['edifici3d'])).map(s => s.id), ['edifici']);
+});

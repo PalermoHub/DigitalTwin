@@ -2917,3 +2917,31 @@ html.solo-scheda #scheda .scheda-corpo { overflow-y: auto; }
 :root:not([data-tema="scuro"]) .scheda-grafo-popup-ricentra { color: var(--text); background: var(--surface); border-color: var(--border-ui); }
 :root:not([data-tema="scuro"]) .scheda-grafo-popup-ricentra:hover,
 :root:not([data-tema="scuro"]) .scheda-grafo-popup-ricentra:focus-visible { background: var(--surface-hover); }
+
+/* Analizza il territorio: interruttore nei filtri di zona, percorso e schede dei dati della zona */
+.analisi-switch { display: flex; align-items: center; gap: 10px; width: 100%; margin: 10px 0 4px; padding: 6px 0; border: 0; background: none; color: var(--text); font-size: var(--fs-sm); font-weight: 700; cursor: pointer; }
+.analisi-switch-pista { position: relative; flex: none; width: 44px; height: 24px; box-sizing: border-box; border: 1px solid var(--border-ui); border-radius: var(--r-pill); background: var(--surface-alt); transition: background var(--t-rapida), border-color var(--t-rapida); }
+.analisi-switch-manopola { position: absolute; top: 1px; left: 1px; width: 20px; height: 20px; border-radius: 50%; background: var(--surface); border: 1px solid var(--border-ui); box-shadow: var(--ombra); transition: transform var(--t-rapida); }
+.analisi-switch[aria-checked="true"] .analisi-switch-pista { background: var(--accent); border-color: var(--accent); }
+.analisi-switch[aria-checked="true"] .analisi-switch-manopola { transform: translateX(20px); }
+.analisi-switch:focus-visible .analisi-switch-pista { outline: 2px solid var(--focus); outline-offset: 2px; }
+#analisi-pannello[hidden] { display: none; }
+#analisi-pannello { display: flex; flex-direction: column; gap: 8px; max-height: 46vh; overflow-y: auto; padding-right: 2px; }
+.analisi-percorso { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; font-size: var(--fs-sm); }
+.analisi-percorso-vai { padding: 2px 4px; border: 0; background: none; color: var(--accent-testo, var(--accent)); text-decoration: underline; cursor: pointer; font: inherit; }
+.analisi-percorso-qui { font-weight: 700; }
+.analisi-percorso-sep { color: var(--text-muted); }
+.analisi-nota { margin: 0; font-size: var(--fs-xs); color: var(--text-muted); }
+.analisi-errore { color: var(--danger, #c0392b); }
+.analisi-scheda { padding: 8px 10px; border: 1px solid var(--border-ui); border-radius: var(--r-md); background: var(--surface-alt); }
+.analisi-scheda-titolo { margin: 0 0 6px; font-size: var(--fs-sm); }
+.analisi-righe { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; margin: 0 0 6px; font-size: var(--fs-xs); }
+.analisi-righe dt { color: var(--text-muted); }
+.analisi-righe dd { margin: 0; font-weight: 700; text-align: right; }
+.analisi-barra { display: grid; grid-template-columns: 8em 1fr 3.5em; align-items: center; gap: 6px; margin: 2px 0; font-size: var(--fs-xs); }
+.analisi-barra-piena { display: block; height: 10px; border-radius: 3px; min-width: 2px; }
+.analisi-barra-val { text-align: right; font-weight: 700; }
+.analisi-ciambella { display: flex; align-items: center; gap: 10px; }
+.analisi-ciambella-anello { flex: none; width: 72px; height: 72px; border-radius: 50%; -webkit-mask: radial-gradient(circle, transparent 46%, #000 47%); mask: radial-gradient(circle, transparent 46%, #000 47%); }
+.analisi-legenda { margin: 0; padding: 0; list-style: none; font-size: var(--fs-xs); }
+.analisi-punto { display: inline-block; width: 9px; height: 9px; margin-right: 5px; border-radius: 50%; }
