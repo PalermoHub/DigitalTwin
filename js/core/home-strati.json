@@ -175,6 +175,10 @@
     {
      "id": "edifici3d",
      "etichetta": "Edifici 3D (da zoom 12)"
+    },
+    {
+     "id": "edifici-foto",
+     "etichetta": "Edifici fotorealistici (3D tiles)"
     }
    ],
    "fonte": "Poligoni 3D (2026): Overture Maps Foundation, Global Building Atlas (DLR / TU München) e OpenBuildingMap (Awesome GEE Community Catalog), uniti con geoprocessing; Comune di Palermo, unità volumetriche CTC (2006); popolazione per edificio: stima DigitalTwin Palermo. Licenza CC BY 4.0.",
@@ -827,6 +831,38 @@
    ]
   },
   {
+   "id": "terre-bruciate",
+   "titolo": "Terre bruciate",
+   "descrizione": "Particelle catastali di Palermo percorse dal fuoco dal 2010 e divieti dell’art. 10 della L. 353/2000 (edificazione, destinazione d’uso), con grafici su stato, anni, scadenze e ripetizione degli incendi.",
+   "strati": [
+    {
+     "id": "terre-bruciate",
+     "etichetta": "Divieti sulle particelle bruciate (da zoom 12)"
+    },
+    {
+     "id": "terre-bruciate-ricorrenza",
+     "etichetta": "Particelle percorse più volte (da zoom 12)"
+    }
+   ],
+   "fonte": "Corpo Forestale della Regione Siciliana (SIF), perimetri degli incendi, e Agenzia delle Entrate, particelle catastali (CC BY 4.0); elaborazione PalermoHub. Non è una certificazione.",
+   "enti": [
+    "Regione Siciliana",
+    "Agenzia delle Entrate"
+   ],
+   "data": "2026-12-15",
+   "aggiornati": "2026-12-14",
+   "link": [
+    [
+     "Catasto delle terre bruciate, PalermoHub",
+     "https://github.com/PalermoHub/catasto_terre_bruciate"
+    ],
+    [
+     "SIF Regione Siciliana",
+     "https://sif.regione.sicilia.it/ilportale/"
+    ]
+   ]
+  },
+  {
    "id": "terremoti",
    "titolo": "Terremoti in tempo reale",
    "descrizione": "I terremoti degli ultimi 30 giorni attorno a Palermo, in Sicilia e nel Tirreno meridionale, dal servizio dell'INGV: magnitudo, profondità, zona e distanza da Palermo, aggiornati ogni 2 minuti.",
@@ -1288,6 +1324,10 @@
     {
      "id": "edificato",
      "etichetta": "Built-up area (from zoom 12)"
+    },
+    {
+     "id": "edifici-foto",
+     "etichetta": "Photorealistic buildings (3D tiles)"
     }
    ],
    "fonte": "3D polygons (2026): Overture Maps Foundation, Global Building Atlas (DLR / TU München) and OpenBuildingMap (Awesome GEE Community Catalog), merged with geoprocessing; Comune di Palermo, CTC volumetric units (2006); population per building: DigitalTwin Palermo estimate. Licence CC BY 4.0.",
@@ -1311,6 +1351,38 @@
     [
      "OpenBuildingMap, Awesome GEE Community Catalog",
      "https://gee-community-catalog.org/projects/obm/"
+    ]
+   ]
+  },
+  {
+   "id": "terre-bruciate",
+   "titolo": "Burnt land",
+   "descrizione": "Cadastral parcels of Palermo swept by fire since 2010 and the bans of art. 10 of Law 353/2000 (building, land use), with charts on status, years, expiry dates and repeated fires.",
+   "strati": [
+    {
+     "id": "terre-bruciate",
+     "etichetta": "Bans on burnt parcels (from zoom 12)"
+    },
+    {
+     "id": "terre-bruciate-ricorrenza",
+     "etichetta": "Parcels burnt more than once (from zoom 12)"
+    }
+   ],
+   "fonte": "Sicilian Region Forestry Corps (SIF), fire perimeters, and Italian Revenue Agency, cadastral parcels (CC BY 4.0); PalermoHub processing. Not a certification.",
+   "enti": [
+    "Regione Siciliana",
+    "Agenzia delle Entrate"
+   ],
+   "data": "2026-12-15",
+   "aggiornati": "2026-12-14",
+   "link": [
+    [
+     "Burnt-land cadastre, PalermoHub",
+     "https://github.com/PalermoHub/catasto_terre_bruciate"
+    ],
+    [
+     "SIF Regione Siciliana",
+     "https://sif.regione.sicilia.it/ilportale/"
     ]
    ]
   },

@@ -16,6 +16,8 @@ dati/*/
 !dati/voli/
 # eccezione: incendi (piccoli, rigenerati dal workflow «Aggiorna incendi»)
 !dati/incedi/
+# eccezione: terre bruciate (particelle percorse dal fuoco, generate a mano da scripts/terre_bruciate.py dal repository catasto_terre_bruciate)
+!dati/terre-bruciate/
 # eccezione: PAI (rigenerato dal workflow «Aggiorna PAI»)
 !dati/pai/
 # eccezione: immobili dichiarati al MEF (rigenerato dal workflow «Aggiorna MEF»)
@@ -118,6 +120,7 @@ scripts/*
 !scripts/mef_localizza.py
 !scripts/opere.py
 !scripts/piano_triennale.py
+!scripts/terre_bruciate.py
 .playwright-mcp/
 # eccezione: ombre 3D (DTM, spigoli e tetti degli edifici, 23 MB; rigenerabili con scripts/ombre_*.py)
 !dati/ombre/
