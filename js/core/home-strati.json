@@ -73,6 +73,10 @@
      "etichetta": "Aree pedonali"
     },
     {
+     "id": "strade-raggio",
+     "etichetta": "Dove arrivo: strade raggiungibili entro un tempo"
+    },
+    {
      "id": "strade-incidenti",
      "etichetta": "Incidenti per via 2015–2023 (da zoom 10)"
     },
@@ -2220,6 +2224,10 @@
     {
      "id": "strade-accessibilita",
      "etichetta": "Universal accessibility of streets"
+    },
+    {
+     "id": "strade-raggio",
+     "etichetta": "Where can I get to: roads reachable within a time"
     }
    ],
    "fonte": "Streets and paths © OpenStreetMap contributors (ODbL); elevations HR-DTM-5m (Panza et al. 2026, CC BY 4.0); crashes 2015–2023 and ANNCSU addresses (CC BY 4.0); PalermoHub processing.",

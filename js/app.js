@@ -64,6 +64,7 @@ import distributori from './layers/distributori.js';
 import incendi from './layers/incendi.js';
 import terreBruciate from './layers/terre-bruciate.js';
 import analisiStrade from './layers/analisi-strade.js';
+import { clicRiservato as clicRiservatoStrade } from './layers/strade-raggio.js';
 import protezioneCivile from './layers/protezione-civile.js';
 import camminabilita from './layers/camminabilita.js';
 import luoghiOsm from './layers/luoghi-osm.js';
@@ -150,6 +151,7 @@ const differiti = creaDifferiti(map, { segnala, suAttesa: p => attesaDati.durant
 const caricaDifferiti = () => differiti.tutti().then(() => { window.dt.differitiPronti = true; });
 window.dt = {
   map, moduli: Object.fromEntries(MODULI.map(m => [m.id, m])), pronto: false, differitiPronti: false,
+  clicRiservato: () => clicRiservatoStrade(),
   differiti: () => window.dt.differitiPronti ? Promise.resolve() : attesaDati.durante(caricaDifferiti()), // chiesto dalla scheda e dai test
 };
 

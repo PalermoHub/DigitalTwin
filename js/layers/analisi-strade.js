@@ -6,6 +6,7 @@ import { voceVia, TIPI } from './scheda-analisi-strade.js';
 import { profiloDom } from './strade/profilo-dom.js';
 import { COLORI_LIVELLO } from './strade/accessibilita.js';
 import { aggiungiSorgentiIsocrone, aggiungiLayerIsocrone, creaLegendaIsocrone, suCambioIsocrone } from './strade-isocrone.js';
+import { aggiungiSorgentiRaggio, aggiungiLayerRaggio, creaLegendaRaggio, suCambioRaggio } from './strade-raggio.js';
 import { coloreIncidenti, COLORI_INCIDENTI, NOMI_INCIDENTI, graficiIncidenti } from './strade-incidenti.js';
 
 // «Salite e discese di Palermo» (PalermoHub/analisi_strade) dentro il Digital Twin: strade e sentieri colorati per pendenza,
@@ -131,6 +132,7 @@ export default {
     map.addSource(SRC_SENSI, { type: 'geojson', data: vuoto });
     map.addSource(SRC_PED, { type: 'geojson', data: vuoto });
     aggiungiSorgentiIsocrone(map);
+    aggiungiSorgentiRaggio(map);
   },
   aggiungiLayer(map) {
     mappa = map;
@@ -144,6 +146,7 @@ export default {
     map.addLayer({ id: ACC, type: 'line', source: SRC, minzoom: 10, layout: nascosto, paint: { 'line-color': coloreAcc, 'line-width': larghezza, 'line-opacity': 0.9 } });
     map.addLayer({ id: INC, type: 'line', source: SRC, minzoom: 10, filter: ['==', ['get', 'categoria'], 'strada'], layout: nascosto, paint: { 'line-color': coloreIncidenti, 'line-width': larghezza, 'line-opacity': 0.9 } });
     aggiungiLayerIsocrone(map);
+    aggiungiLayerRaggio(map);
     map.addLayer({ id: SENSI, type: 'line', source: SRC_SENSI, minzoom: 12, layout: { ...nascosto, 'line-cap': 'round', 'line-join': 'round' },
       paint: { 'line-color': COLORE_SENSI, 'line-opacity': 0.9, 'line-width': ['interpolate', ['linear'], ['zoom'], 12, 0.6, 17, 1.8] } });
     map.addLayer({ id: SENSI_FRECCE, type: 'symbol', source: SRC_SENSI, minzoom: 15, layout: { ...nascosto, 'symbol-placement': 'line', 'symbol-spacing': 70, 'icon-image': 'strade-freccia', 'icon-rotation-alignment': 'map',
@@ -174,8 +177,9 @@ export default {
     { id: 'strade-accessibilita', etichetta: 'Accessibilità universale delle vie', layers: [ACC], attivo: false, suCambio: on => mostra('a', on) },
     { id: 'strade-incidenti', etichetta: 'Incidenti per via 2015–2023 (da zoom 10)', layers: [INC], attivo: false, legendaPannello: '.lg-strade-inc', suCambio: on => mostra('i', on) },
     { id: 'strade-isocrone', etichetta: 'Isocrone: minuti dal servizio più vicino (da zoom 10)', layers: ['strade-iso-rete', 'strade-iso-perso', 'strade-iso-servizi', 'strade-iso-servizi-et'], attivo: false, legendaPannello: '.lg-strade-iso', suCambio: suCambioIsocrone },
+    { id: 'strade-raggio', etichetta: 'Dove arrivo: strade raggiungibili entro un tempo', layers: ['strade-rag-bordo', 'strade-rag-linea'], attivo: false, legendaPannello: '.lg-strade-rag', suCambio: suCambioRaggio },
     { id: 'strade-sensi', etichetta: 'Sensi di marcia (da zoom 12)', layers: [SENSI, SENSI_FRECCE], attivo: false, suCambio: on => mostra('s', on) },
     { id: 'strade-pedonali', etichetta: 'Aree pedonali', layers: [PED, PED_LINEA], attivo: false, suCambio: on => mostra('e', on) },
   ],
-  pannello: () => { legenda = creaLegenda(); legendaInc = creaLegendaIncidenti(); creaLegendaIsocrone(); },
+  pannello: () => { legenda = creaLegenda(); legendaInc = creaLegendaIncidenti(); creaLegendaIsocrone(); creaLegendaRaggio(); },
 };
