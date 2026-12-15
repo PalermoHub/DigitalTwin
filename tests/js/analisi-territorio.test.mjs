@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { creaAnalisi } from '../../js/core/analisi-territorio.js';
+import { creaAnalisi, filtroEvidenza } from '../../js/core/analisi-territorio.js';
 
 const DATI = { zone: {
   citta: { scuole: { n: 270, tipi: { 'Asilo nido': 26 } } },
@@ -102,6 +102,16 @@ test('dati non scaricabili: messaggio d\'errore e l\'interruttore si può spegne
   assert.equal(ultima(e).acceso, true);
   e.analisi.spegni();
   assert.equal(ultima(e).acceso, false);
+});
+
+test('filtroEvidenza: circoscrizione, quartiere e UPL si riconoscono dalle proprietà della feature', () => {
+  assert.deepEqual(filtroEvidenza('circ', { Circoscrizione: 'IV' }), ['==', ['get', 'Circoscrizione'], 'IV']);
+  assert.deepEqual(filtroEvidenza('quart', { Circoscrizione: 'IV', Quartiere: 'Altarello' }),
+    ['all', ['==', ['get', 'Circoscrizione'], 'IV'], ['==', ['get', 'Quartiere'], 'Altarello']]);
+  assert.deepEqual(filtroEvidenza('upl', { Circoscrizione: 'IV', Quartiere: 'Altarello', UPL: 'Altarello - Tasca Lanza' }),
+    ['all', ['==', ['get', 'Circoscrizione'], 'IV'], ['==', ['get', 'Quartiere'], 'Altarello'], ['==', ['get', 'UPL'], 'Altarello - Tasca Lanza']]);
+  assert.equal(filtroEvidenza('quart', { Circoscrizione: 'IV' }), null);
+  assert.equal(filtroEvidenza('boh', { Circoscrizione: 'IV' }), null);
 });
 
 test('i dati si scaricano una volta sola, anche accendendo di nuovo', async () => {

@@ -2,6 +2,7 @@ import { pmt, urlDati } from '../core/config.js';
 import { primo, righe } from '../core/scheda-util.js';
 import { registraTooltip } from '../core/tooltip.js';
 import { CONFINI_LEVEL_KEYS, confiniStyle, sezioniColors } from '../core/palette.js';
+import { STRATI_ZONA, EVIDENZIA_ZONA } from '../core/zone.js';
 
 export const SRC_SEZIONI = 'sezioni';
 const SRC_AMAP = 'amap-distretti';
@@ -9,11 +10,22 @@ const ROSSO_AMAP = '#d32f2f';
 const FONTE_AMAP = 'Fonte: AMAP S.p.A. — Distretti idrici di Palermo';
 
 const RIGHE = [['upl', 'UPL', 'UPL'], ['quartieri', 'Quartiere', 'Quartiere'], ['circoscrizioni', 'Circoscrizione', 'Circoscrizione']];
+const STRATO_CONFINI = { circ: 'circoscrizioni', quart: 'quartieri', upl: 'upl' };
+
+// Livello di confine su cui il clic scende in «Analizza il territorio» (null se spento o già alle UPL).
+function livelloCliccabile() {
+  if (typeof document === 'undefined' || document.getElementById('analisi-switch')?.getAttribute('aria-checked') !== 'true') return null;
+  const valore = id => document.getElementById(id)?.value ?? '';
+  if (!valore('f-circ')) return 'circ';
+  if (!valore('f-quart')) return 'quart';
+  if (!valore('f-upl')) return 'upl';
+  return null;
+}
 
 // Tooltip con i livelli di confine attivi, come nell'app palermo_popolazione (sezione di quello condiviso, in fondo).
 function collegaTooltip(map) {
   registraTooltip(map, e => {
-    const props = map.queryRenderedFeatures(e.point, { layers: ['confini-upl-fill'] })[0]?.properties;
+    const props = map.queryRenderedFeatures(e.point, { layers: [STRATI_ZONA.upl] })[0]?.properties;
     const righe = [];
     for (const [livello, campo, nome] of RIGHE) {
       if (props?.[campo] && map.getLayoutProperty(`confini-${livello}`, 'visibility') === 'visible') {
@@ -36,7 +48,10 @@ function collegaTooltip(map) {
       riga.append(et, val);
       html.append(riga);
     });
-    return { contenuto: html };
+    // in «Analizza il territorio» la zona cliccabile sotto il cursore diventa una mano
+    const figlio = livelloCliccabile();
+    const cursore = !!figlio && map.queryRenderedFeatures(e.point, { layers: [STRATI_ZONA[figlio]] }).length > 0;
+    return { contenuto: html, ...(cursore ? { cursore: true } : {}) };
   }, 10);
 }
 
@@ -61,6 +76,15 @@ export default {
       id: 'filtro-maschera', type: 'fill', source: 'confini', 'source-layer': 'upl',
       layout: { visibility: 'none' }, paint: { 'fill-color': '#ffffff', 'fill-opacity': 0.72 },
     });
+    // evidenziazione al passaggio del mouse delle zone cliccabili in «Analizza il territorio»:
+    // il filtro è impostato da core/analisi-territorio.js (una zona per volta, al livello corrente)
+    for (const [livello, id] of Object.entries(EVIDENZIA_ZONA)) {
+      map.addLayer({
+        id, type: 'fill', source: 'confini', 'source-layer': STRATO_CONFINI[livello],
+        filter: ['==', ['get', 'Circoscrizione'], ''],
+        paint: { 'fill-color': '#f5a623', 'fill-opacity': 0.3, 'fill-outline-color': '#b45309' },
+      });
+    }
     // stessi colori, spessori e tratti dell'app palermo_popolazione (tema chiaro);
     // l'ordine delle chiavi è l'ordine dei layer (l'ultimo sta sopra)
     for (const livello of CONFINI_LEVEL_KEYS) {

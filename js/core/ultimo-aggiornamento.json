@@ -1,9 +1,9 @@
 {
  "data": "2026-12-15",
  "cosa": [
-  "Territorio",
-  "Analisi strade",
-  "Distributori di carburante",
-  "Incendi (da zoom 12)"
+  "Confini",
+  "Estende il filtro di zona a tutti gli strati locali",
+  "Aggiunge il filtro di zona agli strati a punti",
+  "Unisce main nel ramo dell'analisi del territorio"
  ]
 }

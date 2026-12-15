@@ -11,6 +11,9 @@ const NOMI_CIRC = {
 const CAMPI = ['Circoscrizione', 'Quartiere', 'UPL'];
 export const LIVELLI = ['circ', 'quart', 'upl'];
 const TIPI = { circ: 'Circoscrizione', quart: 'Quartiere', upl: 'UPL' };
+// layer di riempimento invisibili su cui si clicca la zona (js/layers/confini.js) e layer che la evidenziano al passaggio del mouse
+export const STRATI_ZONA = { circ: 'confini-circoscrizioni-hit', quart: 'confini-quartieri-hit', upl: 'confini-upl-fill' };
+export const EVIDENZIA_ZONA = { circ: 'confini-circoscrizioni-hover', quart: 'confini-quartieri-hover', upl: 'confini-upl-hover' };
 
 const parti = chiave => chiave.split('|');
 export const nomeBreve = (livello, chiave) => (livello === 'circ' ? NOMI_CIRC[chiave] ?? chiave : parti(chiave)[LIVELLI.indexOf(livello)]);
