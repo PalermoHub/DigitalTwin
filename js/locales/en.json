@@ -4565,6 +4565,7 @@
   "analisi.riga.elementi": "Items",
   "lbl.Sede dell'istituto": "Institute seat",
   "html.analisi.interruttore": "Analyse the territory",
+  "html.zone.interruttore": "Clickable areas on the map",
   "analisi.percorso.aria": "Area path",
   "analisi.aiuto": "Click an area on the map to go down a level: district, neighbourhood, local planning unit (UPL).",
   "analisi.caricamento": "Loading area data…",

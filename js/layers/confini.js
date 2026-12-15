@@ -3,7 +3,7 @@ import { primo, righe } from '../core/scheda-util.js';
 import { registraTooltip } from '../core/tooltip.js';
 import { CONFINI_LEVEL_KEYS, confiniStyle, sezioniColors } from '../core/palette.js';
 import { STRATI_ZONA, EVIDENZIA_ZONA, SCELTA_ZONA } from '../core/zone.js';
-import { livelloBersaglio } from '../core/analisi-territorio-stato.js';
+import { livelloBersaglio, zoneCliccabili } from '../core/analisi-territorio-stato.js';
 
 export const SRC_SEZIONI = 'sezioni';
 const SRC_AMAP = 'amap-distretti';
@@ -15,7 +15,7 @@ const STRATO_CONFINI = { circ: 'circoscrizioni', quart: 'quartieri', upl: 'upl' 
 
 // Livello di confine su cui il clic sceglie la zona: il primo sotto la zona scelta con il confine acceso (null se non c'è).
 function livelloCliccabile(map) {
-  if (typeof document === 'undefined') return null;
+  if (!zoneCliccabili()) return null;
   const valore = id => document.getElementById(id)?.value ?? '';
   const scelto = ['upl', 'quart', 'circ'].find(l => valore({ circ: 'f-circ', quart: 'f-quart', upl: 'f-upl' }[l])) ?? '';
   return livelloBersaglio(scelto, l => map.getLayoutProperty(`confini-${STRATO_CONFINI[l]}`, 'visibility') === 'visible');

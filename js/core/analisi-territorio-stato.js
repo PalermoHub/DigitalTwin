@@ -9,6 +9,15 @@ const CAMPI = { circ: 'Circoscrizione', quart: 'Quartiere', upl: 'UPL' };
 // Livello che si mostra scendendo da `livello` (null se non c'è altro da scendere).
 export const livelloFigli = livello => (livello === '' ? LIVELLI[0] : LIVELLI[LIVELLI.indexOf(livello) + 1] ?? null);
 
+// Le zone della mappa si evidenziano e si scelgono con il clic? Sì se è acceso «Analizza il territorio»
+// oppure l'interruttore «Zone cliccabili» (acceso di default; la scelta resta in localStorage).
+export const CHIAVE_ZONE = 'dt-zone-cliccabili';
+export function zoneCliccabili() {
+  if (typeof document === 'undefined') return true;
+  const aria = id => document.getElementById(id)?.getAttribute('aria-checked');
+  return aria('analisi-switch') === 'true' || aria('zone-switch') !== 'false';
+}
+
 // Livello su cui il clic sceglie una zona: il primo sotto `livello` il cui confine è acceso (null se non c'è).
 export function livelloBersaglio(livello, visibile) {
   for (let f = livelloFigli(livello); f; f = livelloFigli(f)) if (visibile(f)) return f;

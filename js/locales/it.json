@@ -4565,6 +4565,7 @@
   "analisi.riga.elementi": "Elementi",
   "lbl.Sede dell'istituto": "Sede dell'istituto",
   "html.analisi.interruttore": "Analizza il territorio",
+  "html.zone.interruttore": "Zone cliccabili sulla mappa",
   "analisi.percorso.aria": "Percorso della zona",
   "analisi.aiuto": "Clicca su una zona della mappa per scendere di livello: circoscrizione, quartiere, UPL.",
   "analisi.caricamento": "Carico i dati delle zone…",

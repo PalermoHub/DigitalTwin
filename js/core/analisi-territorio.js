@@ -2,7 +2,7 @@
 // per gli strati accesi, i dati precalcolati della zona (dati/territorio/zone-statistiche.json).
 // `creaAnalisi` è il controller, con tutto ciò che tocca mappa e DOM iniettato (si prova da node);
 // `collegaAnalisiTerritorio` lo collega alla mappa, ai filtri di zona di zone.js e al pannello.
-import { livelloFigli, livelloBersaglio, dentroZona, percorso, chiaveDaProprieta, chiaviFigli } from './analisi-territorio-stato.js';
+import { livelloFigli, livelloBersaglio, dentroZona, percorso, chiaveDaProprieta, chiaviFigli, zoneCliccabili, CHIAVE_ZONE } from './analisi-territorio-stato.js';
 import { schedeAttive, disegnaScheda } from './analisi-territorio-schede.js';
 import { LIVELLI, STRATI_ZONA, EVIDENZIA_ZONA, SCELTA_ZONA } from './zone.js';
 import { t } from './i18n.js';
@@ -74,6 +74,7 @@ export function creaAnalisi({ imposta, corrente, caricaDati, mostraConfini, ripr
 // ---- collegamento a mappa e pagina ----
 
 const LAYER = { circ: 'confini-circoscrizioni', quart: 'confini-quartieri', upl: 'confini-upl' };
+const CASELLA = { circ: 'circoscrizioni', quart: 'quartieri', upl: 'upl' };
 const HIT = STRATI_ZONA;
 const HOVER = EVIDENZIA_ZONA;
 const SCELTA = SCELTA_ZONA;
@@ -197,14 +198,32 @@ export function collegaAnalisiTerritorio(map, { zone, interruttore, pannello }) 
     }
   }
 
+  // Con l'interruttore spento la discesa resta fluida: scegliendo una zona si accende il confine del livello figlio
+  // (dalla stessa casella del tab Confini) e, risalendo, si spengono solo quelli accesi da qui.
+  const rivelati = new Set();
+  function accendiCasella(livello, acceso) {
+    const casella = document.getElementById(`strato-${CASELLA[livello]}`);
+    if (!casella || casella.checked === acceso) return;
+    casella.checked = acceso;
+    casella.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  function rivelaFiglio(zona) {
+    if (analisi.acceso() || !zoneCliccabili()) return; // in analisi i confini li gestisce mostraConfini
+    const figlio = livelloFigli(zona.livello);
+    for (const l of [...rivelati]) {
+      if (!figlio || LIVELLI.indexOf(l) > LIVELLI.indexOf(figlio)) { accendiCasella(l, false); rivelati.delete(l); }
+    }
+    if (zona.livello && figlio && map.getLayoutProperty(LAYER[figlio], 'visibility') !== 'visible') { accendiCasella(figlio, true); rivelati.add(figlio); }
+  }
   // a ogni cambio di zona (anche dai menu o dalla ricerca) si aggiorna l'evidenza della zona scelta
   const cambiaZona = analisi.suCambioZona;
-  analisi.suCambioZona = z => { cambiaZona(z); evidenziaScelta(z); };
+  analisi.suCambioZona = z => { cambiaZona(z); evidenziaScelta(z); rivelaFiglio(z); };
   evidenziaScelta(zone.corrente());
 
   // La zona cliccabile sotto il punto: il primo livello sotto la zona scelta con il confine acceso (sempre, anche a interruttore spento)
   // e solo tra le zone dentro quella scelta.
   function bersaglio(e) {
+    if (!zoneCliccabili()) return null;
     const corrente = zone.corrente();
     const figlio = livelloBersaglio(corrente.livello, l => map.getLayer(LAYER[l]) && map.getLayoutProperty(LAYER[l], 'visibility') === 'visible');
     if (!figlio) return null;
@@ -212,6 +231,18 @@ export function collegaAnalisiTerritorio(map, { zone, interruttore, pannello }) 
     const chiave = chiaveDaProprieta(figlio, props);
     if (!chiave || !dentroZona(corrente.livello, corrente.chiave, props)) return null;
     return { figlio, chiave, props };
+  }
+
+  // interruttore «Zone cliccabili»: spento, i poligoni non evidenziano né filtrano (resta «Analizza il territorio»)
+  const zoneSwitch = document.getElementById('zone-switch');
+  if (zoneSwitch) {
+    try { if (localStorage.getItem(CHIAVE_ZONE) === '0') zoneSwitch.setAttribute('aria-checked', 'false'); } catch { /* storage non disponibile */ }
+    zoneSwitch.addEventListener('click', () => {
+      const acceso = zoneSwitch.getAttribute('aria-checked') !== 'true';
+      zoneSwitch.setAttribute('aria-checked', String(acceso));
+      try { localStorage.setItem(CHIAVE_ZONE, acceso ? '1' : '0'); } catch { /* storage non disponibile */ }
+      if (!acceso) azzeraEvidenza();
+    });
   }
 
   interruttore.addEventListener('click', () => {
