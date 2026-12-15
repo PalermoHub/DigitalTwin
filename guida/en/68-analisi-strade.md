@@ -6,12 +6,14 @@ Keywords: road analysis, gradient, slope, climbs and descents, elevation profile
 
 Typical questions: How steep is this street? Where is the elevation profile of a street? Which streets in Palermo are wheelchair accessible? Where are the one-way streets? Which are the pedestrian areas?
 
-In the Layers panel, in the **«Territorio»** group, section **«Analisi strade»**, there are four layers:
+In the Layers panel, in the **«Territorio»** group, section **«Analisi strade»**, there are six layers:
 
 - **«Streets and paths by gradient»** (from zoom 10): each street is coloured by average gradient: **green** up to 5%, **yellow** 5–8%, **orange** 8–12%, **dark red** over 12%. Paths are dashed;
 - **«Universal accessibility of streets»**: a 0–100 score per street (gradient and road surface), in four levels: good, fair, poor, critical;
 - **«Driving directions»** (from zoom 12): one-way streets with arrows;
-- **«Pedestrian areas»**.
+- **«Pedestrian areas»**;
+- **«Crashes per street 2015–2023»**: streets coloured by number of crashes (none, 1–9, 10–49, 50–149, 150 or more). The legend has three charts: crashes year by year (2019 is missing in the source), crashes per km by gradient class (with a choice of all streets, main roads and local roads: traffic weighs more than gradient) and the ten most dangerous streets, which you can tap to see on the map;
+- **«Isochrones: minutes from the nearest service»**: the network coloured by travel minutes (within 5, 10, 15 minutes, over) from stops, schools, emergency rooms, council offices or monuments, on foot, by wheelchair, by bike or by e-bike. From the legend you choose service, mode, view (on the flat, with the gradient, only what is lost) and time; a chart shows the neighbourhoods where the gradient pushes the most residents outside the chosen time.
 
 Thresholds follow the Italian decrees DM 236/1989, DM 557/1999 and DM 6792/2001. Elevations come from the 5 m digital terrain model (HR-DTM-5m): they are estimates, not a compliance check. The model is «bare earth»: bridges and underpasses are flattened onto the ground.
 
@@ -21,4 +23,4 @@ Keywords: street card, Road analysis tab, elevation profile, climb, descent, max
 
 Typical questions: How much does this street climb? What is the maximum gradient? How many crashes happened on this street? What does the margin of error mean?
 
-Click a street or path, even with the layer off, and the **«Road analysis»** tab appears in the right-hand card: identification (type, length), gradient (climb and descent, average and maximum gradient over 20 m, elevations), universal accessibility with its margin of error, crashes 2015–2023 and the **elevation profile**. Hover over the chart to read the elevation at each point; the «i» icon explains how to read it.
+Click a street or path, even with the layer off, and the **«Road analysis»** tab appears in the right-hand card: identification (type, length), gradient (climb and descent, average and maximum gradient over 20 m, elevations), universal accessibility with its margin of error, crashes 2015–2023 and the **elevation profile**. Hover over the chart to read the elevation at each point; the «i» icon explains how to read it. At the bottom of the card there is a link to the full «Salite e discese di Palermo» app by PalermoHub (route, viewsheds, 3D view and rankings): https://palermohub.opendatasicilia.it/analisi_strade.html

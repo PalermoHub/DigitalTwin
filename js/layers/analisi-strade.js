@@ -5,6 +5,8 @@ import { tl } from '../core/i18n.js';
 import { voceVia, TIPI } from './scheda-analisi-strade.js';
 import { profiloDom } from './strade/profilo-dom.js';
 import { COLORI_LIVELLO } from './strade/accessibilita.js';
+import { aggiungiSorgentiIsocrone, aggiungiLayerIsocrone, creaLegendaIsocrone, suCambioIsocrone } from './strade-isocrone.js';
+import { coloreIncidenti, COLORI_INCIDENTI, NOMI_INCIDENTI, graficiIncidenti } from './strade-incidenti.js';
 
 // «Salite e discese di Palermo» (PalermoHub/analisi_strade) dentro il Digital Twin: strade e sentieri colorati per pendenza,
 // accessibilità universale, sensi di marcia e aree pedonali. I tracciati si leggono a mappa ferma, qualche secondo dopo l'avvio;
@@ -20,6 +22,7 @@ const SENSI_FRECCE = 'strade-sensi-frecce';
 const PED = 'strade-pedonali';
 const PED_LINEA = 'strade-pedonali-linea';
 const HIT = 'strade-hit';
+const INC = 'strade-incidenti';
 
 export const COLORI_PENDENZA = { agevole: '#2a9d8f', impegnativa: '#e9c46a', difficile: '#e76f51', 'non accessibile': '#9d0208', nd: '#9aa0ad' };
 export const CLASSI_PENDENZA = [['agevole', 'fino al 5%'], ['impegnativa', '5–8%'], ['difficile', '8–12%'], ['non accessibile', 'oltre il 12%']];
@@ -44,8 +47,8 @@ const leggi = rel => fetch(urlDati(`analisi-strade/${rel}`)).then(r => r.json())
 function carica(map) {
   inCaricamento ??= Promise.all([leggi('vie.json'), leggi('accessibilita.json').catch(() => null), leggi('incidenti.json').catch(() => null), leggi('rete.geojson'),
     leggi('sensi.geojson').catch(() => vuoto), leggi('aree_pedonali.geojson').catch(() => vuoto)]).then(([vie, acc, inc, rete, sensi, ped]) => {
-    dati = { vie: new Map(vie.map(v => [v.id, v])), acc: acc?.vie ?? null, inc, };
-    for (const f of rete.features) f.properties.liv = dati.acc?.[f.properties.id]?.l ?? 'nd'; // livello di accessibilità sul tracciato, per colorarlo
+    dati = { vie: new Map(vie.map(v => [v.id, v])), acc: acc?.vie ?? null, inc, geom: new Map(rete.features.map(f => [f.properties.id, f.geometry])) };
+    for (const f of rete.features) { f.properties.liv = dati.acc?.[f.properties.id]?.l ?? 'nd'; f.properties.inc = inc?.vie?.[f.properties.id]?.n ?? 0; } // accessibilità e incidenti sul tracciato, per colorarlo
     map.getSource(SRC)?.setData(rete);
     map.getSource(SRC_SENSI)?.setData(sensi);
     map.getSource(SRC_PED)?.setData(ped);
@@ -85,11 +88,36 @@ function creaLegenda() {
   return legenda;
 }
 
+function vaiA(id) {
+  const g = dati?.geom.get(id);
+  if (!g || !mappa) return;
+  const pts = (g.type === 'LineString' ? [g.coordinates] : g.coordinates).flat();
+  mappa.fitBounds([[Math.min(...pts.map(p => p[0])), Math.min(...pts.map(p => p[1]))], [Math.max(...pts.map(p => p[0])), Math.max(...pts.map(p => p[1]))]], { padding: 80, maxZoom: 17 });
+}
+
+function creaLegendaIncidenti() {
+  const l = el('div', 'legenda lg-sg lg-strade-inc');
+  l.hidden = true;
+  l.append(el('strong', null, 'Incidenti stradali 2015–2023 per via'));
+  NOMI_INCIDENTI.forEach((n, k) => {
+    const r = el('div', 'tb-voce'), i = el('i', 'incendi-campione');
+    i.style.background = COLORI_INCIDENTI[k]; i.style.borderColor = COLORI_INCIDENTI[k]; r.append(i, el('span', null, n)); l.append(r);
+  });
+  l.append(el('p', 'uffici-nota', 'Incidenti rilevati dalla Polizia Municipale, agganciati alla via più vicina: in mappa non compare nessun incidente singolo. Sulle strade principali il traffico è molto maggiore: i confronti vanno fatti dentro lo stesso tipo di strada.'));
+  document.getElementById('legende').append(l);
+  return l;
+}
+function riempiIncidenti() {
+  if (!legendaInc || !dati?.inc || legendaInc.querySelector('.tb-grafici')) return;
+  legendaInc.append(graficiIncidenti(dati.inc, vaiA));
+}
+
 let legenda = null;
 let mappa = null;
 const accesi = new Set();
 // accendere uno strato legge subito i dati (la mappa può restare «in caricamento» e non diventare mai ferma)
-const mostra = (id, on) => { on ? accesi.add(id) : accesi.delete(id); if (legenda) legenda.hidden = !(accesi.has('p') || accesi.has('a')); if (on && mappa) carica(mappa).catch(() => {}); };
+let legendaInc = null;
+const mostra = (id, on) => { on ? accesi.add(id) : accesi.delete(id); if (legenda) legenda.hidden = !(accesi.has('p') || accesi.has('a')); if (legendaInc) { legendaInc.hidden = !accesi.has('i'); if (on && id === 'i') carica(mappa).then(riempiIncidenti).catch(() => {}); } if (on && mappa) carica(mappa).catch(() => {}); };
 
 export default {
   id: 'analisi-strade',
@@ -102,6 +130,7 @@ export default {
     map.addSource(SRC, { type: 'geojson', data: vuoto, promoteId: 'id' });
     map.addSource(SRC_SENSI, { type: 'geojson', data: vuoto });
     map.addSource(SRC_PED, { type: 'geojson', data: vuoto });
+    aggiungiSorgentiIsocrone(map);
   },
   aggiungiLayer(map) {
     mappa = map;
@@ -113,6 +142,8 @@ export default {
     map.addLayer({ id: SENTIERI, type: 'line', source: SRC, minzoom: 10, filter: ['==', ['get', 'categoria'], 'sentiero'], layout: nascosto,
       paint: { 'line-color': colorePendenza, 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 1.2, 14, 2.4, 18, 5], 'line-dasharray': [2, 1.5], 'line-opacity': 0.95 } });
     map.addLayer({ id: ACC, type: 'line', source: SRC, minzoom: 10, layout: nascosto, paint: { 'line-color': coloreAcc, 'line-width': larghezza, 'line-opacity': 0.9 } });
+    map.addLayer({ id: INC, type: 'line', source: SRC, minzoom: 10, filter: ['==', ['get', 'categoria'], 'strada'], layout: nascosto, paint: { 'line-color': coloreIncidenti, 'line-width': larghezza, 'line-opacity': 0.9 } });
+    aggiungiLayerIsocrone(map);
     map.addLayer({ id: SENSI, type: 'line', source: SRC_SENSI, minzoom: 12, layout: { ...nascosto, 'line-cap': 'round', 'line-join': 'round' },
       paint: { 'line-color': COLORE_SENSI, 'line-opacity': 0.9, 'line-width': ['interpolate', ['linear'], ['zoom'], 12, 0.6, 17, 1.8] } });
     map.addLayer({ id: SENSI_FRECCE, type: 'symbol', source: SRC_SENSI, minzoom: 15, layout: { ...nascosto, 'symbol-placement': 'line', 'symbol-spacing': 70, 'icon-image': 'strade-freccia', 'icon-rotation-alignment': 'map',
@@ -141,8 +172,10 @@ export default {
   strati: [
     { id: 'strade-pendenza', etichetta: 'Strade e sentieri per pendenza (da zoom 10)', layers: [PEND, SENTIERI], attivo: false, suCambio: on => mostra('p', on) },
     { id: 'strade-accessibilita', etichetta: 'Accessibilità universale delle vie', layers: [ACC], attivo: false, suCambio: on => mostra('a', on) },
+    { id: 'strade-incidenti', etichetta: 'Incidenti per via 2015–2023 (da zoom 10)', layers: [INC], attivo: false, legendaPannello: '.lg-strade-inc', suCambio: on => mostra('i', on) },
+    { id: 'strade-isocrone', etichetta: 'Isocrone: minuti dal servizio più vicino (da zoom 10)', layers: ['strade-iso-rete', 'strade-iso-perso', 'strade-iso-servizi', 'strade-iso-servizi-et'], attivo: false, legendaPannello: '.lg-strade-iso', suCambio: suCambioIsocrone },
     { id: 'strade-sensi', etichetta: 'Sensi di marcia (da zoom 12)', layers: [SENSI, SENSI_FRECCE], attivo: false, suCambio: on => mostra('s', on) },
     { id: 'strade-pedonali', etichetta: 'Aree pedonali', layers: [PED, PED_LINEA], attivo: false, suCambio: on => mostra('e', on) },
   ],
-  pannello: () => { legenda = creaLegenda(); },
+  pannello: () => { legenda = creaLegenda(); legendaInc = creaLegendaIncidenti(); creaLegendaIsocrone(); },
 };

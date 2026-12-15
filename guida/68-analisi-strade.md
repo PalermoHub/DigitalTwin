@@ -6,12 +6,14 @@ Parole chiave: analisi strade, pendenza, salite e discese, profilo altimetrico, 
 
 Domande tipiche: Quanto è ripida questa via? Dov'è il profilo altimetrico di una strada? Quali strade di Palermo sono accessibili in carrozzina? Dove ci sono sensi unici? Quali sono le aree pedonali?
 
-Nel pannello Layer, nel gruppo **«Territorio»**, sezione **«Analisi strade»**, ci sono quattro strati:
+Nel pannello Layer, nel gruppo **«Territorio»**, sezione **«Analisi strade»**, ci sono sei strati:
 
 - **«Strade e sentieri per pendenza»** (dallo zoom 10): ogni via è colorata per pendenza media: **verde** fino al 5%, **giallo** 5–8%, **arancione** 8–12%, **rosso scuro** oltre il 12%. I sentieri sono tratteggiati;
 - **«Accessibilità universale delle vie»**: punteggio da 0 a 100 per via (pendenza e fondo stradale), in quattro livelli: buono, discreto, scarso, critico;
 - **«Sensi di marcia»** (dallo zoom 12): le strade a senso unico con le frecce;
-- **«Aree pedonali»**.
+- **«Aree pedonali»**;
+- **«Incidenti per via 2015–2023»**: le strade colorate per numero di incidenti (nessuno, 1–9, 10–49, 50–149, 150 o più). In legenda tre grafici: gli incidenti anno per anno (il 2019 manca nella fonte), gli incidenti per km per classe di pendenza (con scelta tra tutte le strade, principali e locali: il traffico pesa più della pendenza) e le dieci vie più pericolose, che si possono toccare per vederle in mappa;
+- **«Isocrone: minuti dal servizio più vicino»**: la rete colorata per minuti di viaggio (entro 5, 10, 15 minuti, oltre) da fermate, scuole, pronto soccorso, uffici comunali o monumenti, a piedi, in carrozzina, in bici o in e-bike. Dalla legenda si sceglie servizio, mezzo, vista (a piano, con la pendenza, solo ciò che si perde) e tempo; un grafico mostra i quartieri in cui la pendenza porta più residenti fuori dal tempo scelto.
 
 Le soglie seguono il DM 236/1989, il DM 557/1999 e il DM 6792/2001. Le quote vengono dal modello digitale del terreno a 5 m (HR-DTM-5m): sono stime, non una verifica di conformità. Il modello è «nudo»: ponti e sottopassi risultano appiattiti sul terreno.
 
@@ -21,4 +23,4 @@ Parole chiave: scheda via, tab Analisi strade, profilo altimetrico, salita, disc
 
 Domande tipiche: Quanto sale questa strada? Qual è la pendenza massima? Quanti incidenti ci sono stati su questa via? Cosa significa il margine d'errore?
 
-Cliccando su una strada o un sentiero, anche con lo strato spento, nella scheda a destra compare il tab **«Analisi strade»**: identificazione (tipo, lunghezza), pendenza (salita e discesa, pendenza media e massima su 20 m, quote), accessibilità universale con il suo margine d'errore, incidenti 2015–2023 e il **profilo altimetrico**. Passando il mouse sul grafico si legge la quota in ogni punto; l'icona «i» spiega come leggerlo.
+Cliccando su una strada o un sentiero, anche con lo strato spento, nella scheda a destra compare il tab **«Analisi strade»**: identificazione (tipo, lunghezza), pendenza (salita e discesa, pendenza media e massima su 20 m, quote), accessibilità universale con il suo margine d'errore, incidenti 2015–2023 e il **profilo altimetrico**. Passando il mouse sul grafico si legge la quota in ogni punto; l'icona «i» spiega come leggerlo. In fondo alla scheda c'è il link all'app completa «Salite e discese di Palermo» di PalermoHub (percorso, isoviste, vista 3D e classifiche): https://palermohub.opendatasicilia.it/analisi_strade.html

@@ -73,6 +73,14 @@
      "etichetta": "Aree pedonali"
     },
     {
+     "id": "strade-incidenti",
+     "etichetta": "Incidenti per via 2015–2023 (da zoom 10)"
+    },
+    {
+     "id": "strade-isocrone",
+     "etichetta": "Isocrone: minuti dal servizio più vicino (da zoom 10)"
+    },
+    {
      "id": "strade-sensi",
      "etichetta": "Sensi di marcia (da zoom 12)"
     },
@@ -2190,8 +2198,16 @@
    "descrizione": "Streets and paths of Palermo with elevation profile, gradient, universal accessibility, driving directions, pedestrian areas and crashes, from the «Salite e discese di Palermo» project.",
    "strati": [
     {
+     "id": "strade-incidenti",
+     "etichetta": "Crashes per street 2015–2023 (from zoom 10)"
+    },
+    {
      "id": "strade-sensi",
      "etichetta": "Driving directions (from zoom 12)"
+    },
+    {
+     "id": "strade-isocrone",
+     "etichetta": "Isochrones: minutes from the nearest service (from zoom 10)"
     },
     {
      "id": "strade-pedonali",

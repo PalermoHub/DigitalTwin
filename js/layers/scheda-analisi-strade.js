@@ -7,6 +7,8 @@ import { incidentiVia } from './strade/incidenti.js';
 import { quotaA } from './strade/profilo.js';
 
 export const FONTE = 'Strade e sentieri © contributori OpenStreetMap (ODbL); quote dal modello digitale del terreno HR-DTM-5m (Panza et al. 2026, CC BY 4.0); incidenti 2015–2023 (open data, CC BY 4.0). Indici e priorità sono stime di supporto alla lettura, non misure ufficiali.';
+export const MAPPA_APP = 'https://palermohub.opendatasicilia.it/analisi_strade.html';
+export const LINK_APP = { testo: 'Salite e discese di Palermo: l’app completa', url: MAPPA_APP, icona: 'esterno', suggerimento: 'L’app di PalermoHub con tutti gli strumenti: percorso, isoviste, vista 3D e classifiche' };
 export const TIPI = { path: 'sentiero', footway: 'marciapiede o percorso pedonale', pedestrian: 'strada pedonale', residential: 'strada residenziale', service: 'strada di servizio', tertiary: 'strada terziaria', secondary: 'strada secondaria', primary: 'strada primaria', trunk: 'strada extraurbana principale', motorway: 'autostrada', unclassified: 'strada locale', living_street: 'zona residenziale', steps: 'scala', track: 'pista', cycleway: 'pista ciclabile', corridor: 'corridoio' };
 
 const num = (v, d = 0) => Number(v).toLocaleString(localeIntl(), { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -32,6 +34,7 @@ export function voceVia(v, { acc, inc, p, dinamico } = {}) {
       ...(i ? [{ titolo: 'Incidenti', righe: righe([['Incidenti 2015–2023', `${num(i.n)}${i.gravi ? ` · ${i.gravi} gravi` : ''}${i.mortali ? ` · ${i.mortali} mortali` : ''}`]]) }] : []),
     ],
     ...(dinamico && { dinamico }),
+    link: [LINK_APP],
     fonte: FONTE,
   };
 }
