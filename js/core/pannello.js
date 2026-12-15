@@ -15,6 +15,7 @@ import { leggiTooltipMappa, salvaTooltipMappa } from './opzioni-selezione.js';
 import { sezioneOverlay, sezioneRaggio, sezioneSelezione } from './pannello-opzioni.js';
 import { creaInterruttorePannello as interruttoreLiveZoom } from './live-zoom.js';
 import { creaInterruttoreMirino } from './mirino-cad.js';
+import { creaInterruttoreZone } from './zone-cliccabili.js';
 
 
 const mostrati = new Set();
@@ -367,6 +368,7 @@ export function costruisciPannello(map, moduli, contenitore, barra) {
       { el: legendeUi?.interruttore, desc: 'opzioni.legende.desc', icona: 'menu' },
       { el: interruttoreLiveZoom(occhio, storage), desc: 'opzioni.livezoom.desc', icona: 'indirizzo' },
       { el: creaInterruttoreMirino(occhio, storage), desc: 'opzioni.mirino.desc', icona: 'mirino' },
+      { el: creaInterruttoreZone(occhio, storage), desc: 'opzioni.zone.desc', icona: 'indirizzo' },
     ]);
     nuovoTab('opzioni', ETICHETTE.opzioni).append(intro, overlay, sezioneRaggio(storage), sezioneSelezione(storage));
     campo.after(disegno.el);

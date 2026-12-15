@@ -2,7 +2,8 @@
 // per gli strati accesi, i dati precalcolati della zona (dati/territorio/zone-statistiche.json).
 // `creaAnalisi` è il controller, con tutto ciò che tocca mappa e DOM iniettato (si prova da node);
 // `collegaAnalisiTerritorio` lo collega alla mappa, ai filtri di zona di zone.js e al pannello.
-import { livelloFigli, livelloBersaglio, dentroZona, percorso, chiaveDaProprieta, chiaviFigli, zoneCliccabili, CHIAVE_ZONE } from './analisi-territorio-stato.js';
+import { livelloFigli, livelloBersaglio, dentroZona, percorso, chiaveDaProprieta, chiaviFigli, zoneCliccabili } from './analisi-territorio-stato.js';
+import { zoneAttive, caricaZone, collegaInterruttoreZone, EVENTO_ZONE } from './zone-cliccabili.js';
 import { schedeAttive, disegnaScheda } from './analisi-territorio-schede.js';
 import { LIVELLI, STRATI_ZONA, EVIDENZIA_ZONA, SCELTA_ZONA } from './zone.js';
 import { t } from './i18n.js';
@@ -211,7 +212,8 @@ export function collegaAnalisiTerritorio(map, { zone, interruttore, pannello }) 
     if (analisi.acceso() || !zoneCliccabili()) return; // in analisi i confini li gestisce mostraConfini
     const figlio = livelloFigli(zona.livello);
     for (const l of [...rivelati]) {
-      if (!figlio || LIVELLI.indexOf(l) > LIVELLI.indexOf(figlio)) { accendiCasella(l, false); rivelati.delete(l); }
+      // restano accese le linee fino al livello figlio (o, alle UPL, fino alla zona scelta); risalendo si spengono le più profonde
+      if (LIVELLI.indexOf(l) > LIVELLI.indexOf(figlio ?? zona.livello)) { accendiCasella(l, false); rivelati.delete(l); }
     }
     if (zona.livello && figlio && map.getLayoutProperty(LAYER[figlio], 'visibility') !== 'visible') { accendiCasella(figlio, true); rivelati.add(figlio); }
   }
@@ -233,17 +235,12 @@ export function collegaAnalisiTerritorio(map, { zone, interruttore, pannello }) 
     return { figlio, chiave, props };
   }
 
-  // interruttore «Zone cliccabili»: spento, i poligoni non evidenziano né filtrano (resta «Analizza il territorio»)
+  // «Selezione automatica del territorio»: spenta, i poligoni non evidenziano né filtrano (resta «Analizza il territorio»)
   const zoneSwitch = document.getElementById('zone-switch');
-  if (zoneSwitch) {
-    try { if (localStorage.getItem(CHIAVE_ZONE) === '0') zoneSwitch.setAttribute('aria-checked', 'false'); } catch { /* storage non disponibile */ }
-    zoneSwitch.addEventListener('click', () => {
-      const acceso = zoneSwitch.getAttribute('aria-checked') !== 'true';
-      zoneSwitch.setAttribute('aria-checked', String(acceso));
-      try { localStorage.setItem(CHIAVE_ZONE, acceso ? '1' : '0'); } catch { /* storage non disponibile */ }
-      if (!acceso) azzeraEvidenza();
-    });
-  }
+  const archivio = (() => { try { return window.localStorage; } catch { return null; } })();
+  if (zoneSwitch) collegaInterruttoreZone(zoneSwitch, archivio);
+  document.addEventListener(EVENTO_ZONE, () => { if (!zoneAttive()) azzeraEvidenza(); });
+  caricaZone(archivio);
 
   interruttore.addEventListener('click', () => {
     const acceso = interruttore.getAttribute('aria-checked') !== 'true';
