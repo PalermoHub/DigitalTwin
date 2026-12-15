@@ -3031,3 +3031,19 @@ html.solo-scheda #scheda .scheda-corpo { overflow-y: auto; }
 :root:not([data-tema="scuro"]) .scheda-grafo-popup-ricentra { color: var(--text); background: var(--surface); border-color: var(--border-ui); }
 :root:not([data-tema="scuro"]) .scheda-grafo-popup-ricentra:hover,
 :root:not([data-tema="scuro"]) .scheda-grafo-popup-ricentra:focus-visible { background: var(--surface-hover); }
+
+/* Rosa degli orientamenti degli edifici (legenda di «Edificato» / «Edifici 3D») */
+.lg-edifici .rosa-edifici, .lg-edifici .rosa-edifici > div { display: block; }
+.lg-edifici .rosa-svg { max-width: 240px; margin: 0 auto; }
+.rosa-svg .rosa-anello { fill: none; stroke: var(--border); stroke-width: .6; }
+
+.lg-edifici .rosa-famiglie { display: flex; justify-content: center; gap: 14px; font-size: 11px; }
+.lg-edifici .rosa-famiglie > div { display: flex; align-items: center; gap: 5px; }
+.lg-edifici .rosa-famiglie i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+.lg-edifici .rosa-interruttore { display: flex; align-items: center; gap: 8px; font-size: 12px; margin-bottom: 6px; cursor: pointer; }
+.lg-edifici .rosa-interruttore input[role="switch"] { appearance: none; width: 30px; height: 17px; border-radius: 9px; background: var(--border); position: relative; flex: none; cursor: pointer; transition: background .15s; }
+.lg-edifici .rosa-interruttore input[role="switch"]::after { content: ''; position: absolute; top: 2px; left: 2px; width: 13px; height: 13px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.lg-edifici .rosa-interruttore input[role="switch"]:checked { background: #c8693a; }
+.lg-edifici .rosa-interruttore input[role="switch"]:checked::after { transform: translateX(13px); }
+.lg-edifici .rosa-interruttore input[role="switch"]:focus-visible { outline: 2px solid var(--accent, #c8693a); outline-offset: 2px; }
+.rosa-svg .rosa-spicchio { stroke: var(--surface, #fff); stroke-width: .3; opacity: .92; }
