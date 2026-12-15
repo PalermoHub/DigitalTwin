@@ -19,7 +19,9 @@ const RICORRENZA = 'terre-bruciate-ricorrenza';
 const HIT = 'terre-bruciate-hit';
 const MINZOOM = 12;
 
-let dati = null; // terre-bruciate.json
+let dati = null; // terre-bruciate.json, letto alla prima richiesta (clic o strato acceso), non all'avvio
+let inCaricamento = null;
+const carica = () => (inCaricamento ??= fetch(urlDati('terre-bruciate/terre-bruciate.json')).then(r => r.json()).then(d => { dati = d; return d; }).catch(e => { inCaricamento = null; throw e; }));
 let rif = oggiIso();
 let legenda = null;
 const accesi = new Set(); // strati accesi: la legenda con i grafici resta visibile finché ce n'è uno
@@ -60,7 +62,7 @@ function mostraLegenda(id, attivo) {
   attivo ? accesi.add(id) : accesi.delete(id);
   if (!legenda) return;
   legenda.hidden = !accesi.size;
-  riempiGrafici();
+  if (attivo) carica().then(riempiGrafici).catch(() => {});
 }
 
 function riempiGrafici() {
@@ -88,6 +90,8 @@ export default {
       paint: { 'fill-color': coloreRicorrenza, 'fill-opacity': 0.6, 'fill-outline-color': '#7f1d0f' } });
     // poligoni trasparenti sempre presenti: la scheda del luogo mostra la particella anche a strato spento
     map.addLayer({ id: HIT, type: 'fill', source: SRC, 'source-layer': SL, minzoom: MINZOOM, paint: { 'fill-opacity': 0 } });
+    // il file (526 KB) si legge a mappa ferma, qualche secondo dopo l'avvio: non pesa sul caricamento iniziale
+    map.once('idle', () => setTimeout(() => carica().then(riempiGrafici).catch(() => {}), 4000));
     let popup = null;
     map.on('click', e => {
       const visibili = [VINCOLO, RICORRENZA].filter(l => map.getLayoutProperty(l, 'visibility') === 'visible');
@@ -104,10 +108,6 @@ export default {
       map.on('mouseenter', l, () => { map.getCanvas().style.cursor = 'pointer'; });
       map.on('mouseleave', l, () => { map.getCanvas().style.cursor = ''; });
     }
-  },
-  async avvia() {
-    dati = await (await fetch(urlDati('terre-bruciate/terre-bruciate.json'))).json();
-    riempiGrafici();
   },
   scheda: {
     layers: [HIT],

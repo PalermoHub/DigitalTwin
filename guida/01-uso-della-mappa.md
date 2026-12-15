@@ -65,7 +65,7 @@ Domande tipiche: Cosa sono i percorsi guidati? Come apro la mappa con gli strati
 
 I percorsi guidati stanno nella pagina iniziale del sito, nella sezione «Cosa puoi accendere», sotto il titolo «Percorsi guidati». Anche da Talia si può attivare un percorso: sotto la risposta ci sono i pulsanti dei percorsi, e un clic accende gli strati del percorso (un secondo clic li spegne). Ogni percorso è una scheda con un titolo, una frase che dice di cosa parla, l'elenco degli strati che comprende e il pulsante «Apri la mappa». Il pulsante apre la mappa con quegli strati già accesi, con le legende già attive sulla mappa e, per i percorsi «Urbanistica», «Mezzi in movimento (2D)» e «Mezzi in movimento (3D)», già centrata sulla zona indicata dal percorso (il 3D la inclina anche, a 60°). Gli altri percorsi lasciano la mappa nella vista di partenza. Una volta aperta la mappa, gli strati si possono spegnere, accendere e cambiare come sempre (vedi `45-barra-strati-legende-e-ordine.md`).
 
-I percorsi disponibili sono quindici:
+I percorsi disponibili sono sedici:
 
 - **Rischi e clima**: Pericolosità geomorfologica, Pericolosità idraulica, Pericolosità erosione costiera, Incendi, Isole di calore
 - **Aree di emergenza**: Pericolosità geomorfologica, Rischio geomorfologico, Pericolosità idraulica, Rischio idraulico, Pericolosità erosione costiera, Rischio erosione costiera, Piano di emergenza (Protezione Civile)
@@ -76,6 +76,7 @@ I percorsi disponibili sono quindici:
 - **Lavori pubblici in programma**: Piano triennale lavori pubblici 2026-2028, Opere pubbliche, Progetti PNRR, Quartieri
 - **Patrimonio e verde**: Monumenti, Alberi monumentali, Fontanelle pubbliche, Ex Noviziato dei Crociferi in 3D
 - **Urbanistica**: PRG 2004: zonizzazione e PPE, PRG 2004: vincoli, Catasto: particelle, Zone OMI 2026, Numeri civici
+- **Terre bruciate**: Divieti sulle particelle bruciate, Incendi, Catasto: particelle (si apre centrata su Capo Gallo e Bellolampo; non è una certificazione)
 - **Sicurezza stradale**: Hotspot degli incidenti, Le 20 strade più pericolose, Incidenti per km sulle strade, Incidenti
 - **Chi si sposta**: Pendolarismo da e verso Palermo 2021, Popolazione per sezione, Linea metro, Fermate
 - **Città accessibile**: Barriere architettoniche, Uffici comunali (sedi), Fermate, Scuole e asili comunali

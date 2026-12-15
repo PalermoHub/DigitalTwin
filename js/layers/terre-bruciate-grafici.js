@@ -7,7 +7,8 @@ import { etichettaStato } from './scheda-terre-bruciate.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const L = 300, H = 120, M = { s: 4, d: 4, t: 14, b: 18 }; // viewBox e margini (in alto l'etichetta del valore, in basso l'anno)
-export const MESI = ['G', 'F', 'M', 'A', 'M', 'G', 'L', 'A', 'S', 'O', 'N', 'D'];
+// iniziali dei mesi nella lingua dell'interfaccia
+export const mesiBrevi = () => { const f = new Intl.DateTimeFormat(localeIntl(), { month: 'narrow', timeZone: 'UTC' }); return Array.from({ length: 12 }, (_, i) => f.format(new Date(Date.UTC(2024, i, 1)))); };
 
 const num = (v, d = 0) => v.toLocaleString(localeIntl(), { minimumFractionDigits: d, maximumFractionDigits: d });
 const s = (tag, a = {}) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); return e; };
@@ -50,7 +51,7 @@ export function graficoColonne(id, voci, { colore = COLORI.edificazione, nota } 
     svg.append(barra);
     const et = s('text', { x: (g.x + g.larghezza / 2).toFixed(1), y: H - 5, 'text-anchor': 'middle', class: 'tb-et' });
     et.textContent = piccole ? `’${String(v.etichetta).slice(-2)}` : v.etichetta; svg.append(et);
-    if (v.valore > 0 && !piccole) {
+    if (v.valore >= 0.5 && !piccole) {
       const val = s('text', { x: (g.x + g.larghezza / 2).toFixed(1), y: (g.y - 3).toFixed(1), 'text-anchor': 'middle', class: 'tb-val' });
       val.textContent = v.breve ?? num(v.valore); svg.append(val);
     }
@@ -89,7 +90,7 @@ export function graficiTerreBruciate(st, oggiIso) {
       { colore: '#c92a2a', nota: t('terre.nota.anni') }),
     graficoColonne('tb-scadenze', st.scadenze.map(a => ({ etichetta: String(a.anno), valore: a.ettari, testo: ha(a.ettari) })), { nota: t('terre.nota.scadenze') }),
     graficoColonne('tb-ricorrenza', st.ricorrenza.map((v, i) => ({ etichetta: i === 3 ? '4+' : String(i + 1), valore: v, colore: COLORI_RICORRENZA[i], testo: ha(v) })), { nota: t('terre.nota.ricorrenza') }),
-    graficoColonne('tb-mesi', st.mesi.map((v, i) => ({ etichetta: MESI[i], valore: v, testo: tn('incendi.n', v), colore: '#e8590c' })), { nota: t('terre.nota.mesi') }),
+    graficoColonne('tb-mesi', st.mesi.map((v, i) => ({ etichetta: mesiBrevi()[i], valore: v, testo: tn('incendi.n', v), colore: '#e8590c' })), { nota: t('terre.nota.mesi') }),
   );
   return radice;
 }

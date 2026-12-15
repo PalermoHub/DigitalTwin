@@ -65,7 +65,7 @@ Typical questions: What are the guided paths? How do I open the map with the rig
 
 The guided paths are on the home page of the site, in the «What you can switch on» section, under the title «Guided paths». A path can also be activated from Talia: below the answer there are the buttons of the paths, and one click switches on the layers of the path (a second click switches them off). Each path is a card with a title, a sentence saying what it is about, the list of the layers it includes and the «Open the map» button. The button opens the map with those layers already switched on, with the legends already active on the map and, for the «Urban planning», «Vehicles on the move (2D)» and «Vehicles on the move (3D)» paths, already centred on the area indicated by the path (the 3D one also tilts it, to 60°). The other paths leave the map in the starting view. Once the map is open, the layers can be switched off, switched on and changed as usual (see `45-barra-strati-legende-e-ordine.md`).
 
-There are fifteen paths:
+There are sixteen paths:
 
 - **Risks and climate**: Geomorphological hazard, Hydraulic hazard, Coastal erosion hazard, Fires, Heat islands
 - **Emergency areas**: Geomorphological hazard, Geomorphological risk, Hydraulic hazard, Hydraulic risk, Coastal erosion hazard, Coastal erosion risk, Emergency plan (Civil Protection)
@@ -76,6 +76,7 @@ There are fifteen paths:
 - **Public works in the pipeline**: Three-year public works plan 2026-2028, Public works, NRRP projects, Neighbourhoods
 - **Heritage and greenery**: Monuments, Monumental trees, Public drinking fountains, Former Noviziato dei Crociferi in 3D
 - **Urban planning**: Zoning plan 2004: zoning and PPE, Zoning plan 2004: constraints, Cadastre: parcels, OMI zones 2026, House numbers
+- **Burnt land**: Bans on burnt parcels, Fires, Cadastre: parcels (opens centred on Capo Gallo and Bellolampo; not a certification)
 - **Road safety**: Accident hotspots, The 20 most dangerous streets, Accidents per km on roads, Accidents
 - **Who commutes**: Commuting to and from Palermo 2021, Population by section, Metro line, Stops
 - **An accessible city**: Architectural barriers, Municipal offices (sites), Stops, Municipal schools and nurseries
