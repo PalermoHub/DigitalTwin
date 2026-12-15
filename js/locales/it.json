@@ -4540,5 +4540,9 @@
   "edifici.rosa.settore": "Asse {da}–{a}°: {n} edifici",
   "edifici.rosa.ovest": "O",
   "edifici.rosa.nota": "{q}% dei {n} edifici in vista sta nelle due famiglie dominanti; {a} quasi quadrati, senza asse.",
-  "edifici.rosa.interruttore": "Colora gli edifici per orientamento"
+  "edifici.rosa.interruttore": "Tematizza la mappa per orientamento",
+  "edifici.rosa.dominanti": "Orientamenti dominanti",
+  "edifici.rosa.asse": "asse {a}",
+  "edifici.rosa.quota": "{q}% degli edifici",
+  "edifici.rosa.specchio": "Conteggi degli assi specchiati a 180°, nord della mappa."
 }

@@ -83,6 +83,10 @@ export function coloriEdifici(assi, fam) {
   return m;
 }
 
+// Punto cardinale a 16 settori (N, NNE, NE, ENE…) per un angolo dal nord; l'ovest prende la sigla della lingua.
+const PUNTI16 = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
+export const punto16 = gradi => PUNTI16[Math.round((((gradi % 360) + 360) % 360) / 22.5) % 16].replace(/W/g, t('edifici.rosa.ovest'));
+
 const NS = 'http://www.w3.org/2000/svg';
 const s = (tag, a = {}) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); return e; };
 const num = (v, d = 0) => v.toLocaleString(localeIntl(), { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -108,12 +112,15 @@ export function rosaOrientamenti(conteggi) {
   const { settori, validi, ambigui } = conteggi, n = settori.length, passo = 180 / n;
   const fam = famiglie(settori);
   const colore = i => coloreSettore(i, fam);
-  const R = 62, max = Math.max(...settori);
-  const svg = s('svg', { viewBox: '-90 -86 180 172', role: 'img', class: 'tb-svg rosa-svg' });
+  const R = 68, max = Math.max(...settori);
+  const svg = s('svg', { viewBox: '-100 -100 200 200', role: 'img', class: 'tb-svg rosa-svg' });
   const quota = fam.reduce((x, f) => x + f.quota, 0) / validi * 100;
   svg.setAttribute('aria-label', t('edifici.rosa.aria', { n: num(validi), q: num(quota, 0) }));
-  for (const f of [0.5, 1]) svg.append(s('circle', { r: (R * f).toFixed(1), class: 'rosa-anello' }));
-  svg.append(s('line', { x1: 0, y1: -R, x2: 0, y2: R, class: 'rosa-anello' }), s('line', { x1: -R, y1: 0, x2: R, y2: 0, class: 'rosa-anello' }));
+  for (let k = 1; k <= 5; k++) svg.append(s('circle', { r: (R * k / 5).toFixed(1), class: k === 5 ? 'rosa-anello rosa-bordo' : 'rosa-anello' }));
+  for (let a = 0; a < 180; a += 45) { // assi N-S, NE-SO, E-O, SE-NO
+    const x = R * Math.sin(a * RAD), y = -R * Math.cos(a * RAD);
+    svg.append(s('line', { x1: x.toFixed(1), y1: y.toFixed(1), x2: (-x).toFixed(1), y2: (-y).toFixed(1), class: 'rosa-anello' }));
+  }
   for (let i = 0; i < n; i++) {
     const r = Math.max(settori[i] / max * R, settori[i] ? 1.5 : 0);
     for (const base of [i * passo, 180 + i * passo]) { // ogni asse si disegna su entrambi i lati
@@ -122,24 +129,34 @@ export function rosaOrientamenti(conteggi) {
       p.append(tit); svg.append(p);
     }
   }
-  [['N', 0, -R - 6], ['E', R + 7, 3], ['S', 0, R + 12], [t('edifici.rosa.ovest'), -R - 7, 3]].forEach(([testo, x, y], i) => {
-    const e = s('text', { x, y, 'text-anchor': i === 1 ? 'start' : i === 3 ? 'end' : 'middle', class: 'tb-et' });
+  // gli otto punti cardinali, fuori dal cerchio; l'ovest ha la sigla della lingua (O / W)
+  const [N, E, S, O] = ['N', 'E', 'S', t('edifici.rosa.ovest')]; // sigle dei punti cardinali, uguali in italiano e inglese tranne l'ovest
+  [[N, 0], [N + E, 45], [E, 90], [S + E, 135], [S, 180], [S + O, 225], [O, 270], [N + O, 315]].forEach(([testo, az]) => {
+    const e = s('text', { x: ((R + 11) * Math.sin(az * RAD)).toFixed(1), y: (-(R + 11) * Math.cos(az * RAD) + 3).toFixed(1), 'text-anchor': 'middle', class: 'rosa-punto' });
     e.textContent = testo; svg.append(e);
   });
   box.append(svg);
   const legenda = document.createElement('div');
   legenda.className = 'rosa-famiglie';
+  const titoloFam = document.createElement('h5');
+  titoloFam.textContent = t('edifici.rosa.dominanti');
+  legenda.append(titoloFam);
+  const riga = document.createElement('div');
+  riga.className = 'rosa-famiglie-riga';
   fam.forEach((f, k) => {
-    const gradi = `${Math.round(f.da * passo)}–${Math.round(f.da * passo + 5 * passo)}°`;
+    const da = f.da * passo, a = da + 5 * passo, centro = da + 2.5 * passo;
     const r = document.createElement('div');
-    const campione = document.createElement('i'); campione.style.background = COLORI[k];
-    const testo = document.createElement('span'); testo.textContent = `${gradi} · ${num(f.quota / validi * 100, 0)}%`;
-    r.append(campione, testo); legenda.append(r);
+    r.style.color = COLORI[k];
+    const g = document.createElement('strong'); g.textContent = `${Math.round(da)}–${Math.round(a)}°`;
+    const asse = document.createElement('span'); asse.textContent = t('edifici.rosa.asse', { a: `${punto16(centro)}–${punto16(centro + 180)}` });
+    const q = document.createElement('small'); q.textContent = t('edifici.rosa.quota', { q: num(f.quota / validi * 100, 0) });
+    r.append(g, asse, q); riga.append(r);
   });
+  legenda.append(riga);
   box.append(legenda);
   const nota = document.createElement('p');
   nota.className = 'col-graf-nota';
-  nota.textContent = t('edifici.rosa.nota', { q: num(quota, 0), n: num(validi), a: num(ambigui) });
+  nota.textContent = t('edifici.rosa.nota', { q: num(quota, 0), n: num(validi), a: num(ambigui) }) + ' ' + t('edifici.rosa.specchio');
   box.append(nota);
   return box;
 }

@@ -4540,5 +4540,9 @@
   "edifici.rosa.settore": "Axis {da}–{a}°: {n} buildings",
   "edifici.rosa.ovest": "W",
   "edifici.rosa.nota": "{q}% of the {n} buildings in view fall in the two dominant families; {a} nearly square, with no axis.",
-  "edifici.rosa.interruttore": "Colour buildings by orientation"
+  "edifici.rosa.interruttore": "Theme the map by orientation",
+  "edifici.rosa.dominanti": "Dominant orientations",
+  "edifici.rosa.asse": "{a} axis",
+  "edifici.rosa.quota": "{q}% of buildings",
+  "edifici.rosa.specchio": "Axial counts mirrored at 180°, map north."
 }
