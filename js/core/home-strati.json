@@ -81,6 +81,10 @@
      "etichetta": "Percorso: il tragitto più rapido tra due punti"
     },
     {
+     "id": "strade-isoviste",
+     "etichetta": "Isoviste: che cosa si vede lungo la via"
+    },
+    {
      "id": "strade-incidenti",
      "etichetta": "Incidenti per via 2015–2023 (da zoom 10)"
     },
@@ -2236,6 +2240,10 @@
     {
      "id": "strade-percorso",
      "etichetta": "Route: the quickest way between two points"
+    },
+    {
+     "id": "strade-isoviste",
+     "etichetta": "Viewsheds: what you can see along the street"
     }
    ],
    "fonte": "Streets and paths © OpenStreetMap contributors (ODbL); elevations HR-DTM-5m (Panza et al. 2026, CC BY 4.0); crashes 2015–2023 and ANNCSU addresses (CC BY 4.0); PalermoHub processing.",

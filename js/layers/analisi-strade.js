@@ -3,10 +3,11 @@ import { registraTooltipStrati } from '../core/tooltip.js';
 import { primo } from '../core/scheda-util.js';
 import { tl } from '../core/i18n.js';
 import { voceVia, TIPI } from './scheda-analisi-strade.js';
-import { profiloDom } from './strade/profilo-dom.js';
+import { profiloDom, leggiProfilo } from './strade/profilo-dom.js';
 import { COLORI_LIVELLO } from './strade/accessibilita.js';
 import { aggiungiSorgentiIsocrone, aggiungiLayerIsocrone, creaLegendaIsocrone, suCambioIsocrone } from './strade-isocrone.js';
 import { aggiungiSorgentiRaggio, aggiungiLayerRaggio, creaLegendaRaggio, suCambioRaggio } from './strade-raggio.js';
+import { aggiungiLayerIsoviste, suCambioIsoviste, creaLegendaIsoviste, vistaDom } from './strade-isoviste.js';
 import { aggiungiSorgentiPercorso, aggiungiLayerPercorso, creaLegendaPercorso, suCambioPercorso } from './strade-percorso.js';
 import { coloreIncidenti, COLORI_INCIDENTI, NOMI_INCIDENTI, graficiIncidenti } from './strade-incidenti.js';
 
@@ -49,7 +50,7 @@ const leggi = rel => fetch(urlDati(`analisi-strade/${rel}`)).then(r => r.json())
 function carica(map) {
   inCaricamento ??= Promise.all([leggi('vie.json'), leggi('accessibilita.json').catch(() => null), leggi('incidenti.json').catch(() => null), leggi('rete.geojson'),
     leggi('sensi.geojson').catch(() => vuoto), leggi('aree_pedonali.geojson').catch(() => vuoto)]).then(([vie, acc, inc, rete, sensi, ped]) => {
-    dati = { vie: new Map(vie.map(v => [v.id, v])), acc: acc?.vie ?? null, inc, geom: new Map(rete.features.map(f => [f.properties.id, f.geometry])) };
+    dati = { vie: new Map(vie.map(v => [v.id, v])), acc: acc?.vie ?? null, inc, geom: new Map(rete.features.map(f => [f.properties.id, f.geometry])), np: new Map(rete.features.map(f => [f.properties.id, f.properties.np])) };
     for (const f of rete.features) { f.properties.liv = dati.acc?.[f.properties.id]?.l ?? 'nd'; f.properties.inc = inc?.vie?.[f.properties.id]?.n ?? 0; } // accessibilità e incidenti sul tracciato, per colorarlo
     map.getSource(SRC)?.setData(rete);
     map.getSource(SRC_SENSI)?.setData(sensi);
@@ -70,10 +71,22 @@ function el(tag, classe, testo) {
   return e;
 }
 
+// Una via per le isoviste: le parti che formano il profilo (le altre sono solo disegnate) e i pezzi di distanza del suo file.
+async function viaIsoviste(id) {
+  const g = dati?.geom.get(id);
+  if (!g) return null;
+  const parti = g.type === 'LineString' ? [g.coordinates] : g.coordinates, v = dati.vie.get(id);
+  const p = await leggiProfilo(id).catch(() => null);
+  return { id, nome: v?.nome || tl('Strada senza nome'), parti: parti.slice(0, dati.np.get(id) ?? parti.length), pezzi: p?.pezzi ?? null, profilo: p };
+}
+// Le vie cliccabili sotto il punto trascinato (riquadro di 24 px), con la geometria intera.
+const vieSotto = (map, { x, y }) => [...new Set(map.queryRenderedFeatures([[x - 12, y - 12], [x + 12, y + 12]], { layers: [HIT] }).map(f => f.properties.id))]
+  .filter(id => dati?.geom.has(id)).map(id => { const g = dati.geom.get(id); return { id, parti: g.type === 'LineString' ? [g.coordinates] : g.coordinates }; });
+
 function voce(id) {
   const v = dati?.vie.get(id);
   if (!v) return null;
-  return voceVia(v, { acc: dati.acc?.[id], inc: dati.inc, dinamico: () => profiloDom(id) });
+  return voceVia(v, { acc: dati.acc?.[id], inc: dati.inc, dinamico: () => { const r = document.createElement('div'); r.append(profiloDom(id), vistaDom()); return r; } });
 }
 
 function creaLegenda() {
@@ -156,6 +169,7 @@ export default {
         'icon-size': ['interpolate', ['linear'], ['zoom'], 15, 0.38, 18, 0.62], 'icon-allow-overlap': true, 'icon-ignore-placement': true } });
     // strato di interrogazione sempre presente: la scheda compare anche a strato spento
     map.addLayer({ id: HIT, type: 'line', source: SRC, minzoom: 12, paint: { 'line-width': 14, 'line-opacity': 0 } });
+    aggiungiLayerIsoviste(map, { hit: HIT, via: viaIsoviste, sotto: punto => vieSotto(map, punto) });
     setTimeout(() => carica(map).catch(() => {}), 5000); // qualche secondo dopo l'avvio: la mappa può restare «in caricamento» e non diventare mai ferma
     map.once('click', () => carica(map).catch(() => {})); // il primo clic: la scheda ha bisogno dei dati
     registraTooltipStrati(map, [{
@@ -182,8 +196,9 @@ export default {
     { id: 'strade-isocrone', etichetta: 'Isocrone: minuti dal servizio più vicino (da zoom 10)', layers: ['strade-iso-rete', 'strade-iso-perso', 'strade-iso-servizi', 'strade-iso-servizi-et'], attivo: false, legendaPannello: '.lg-strade-iso', suCambio: suCambioIsocrone },
     { id: 'strade-raggio', etichetta: 'Dove arrivo: strade raggiungibili entro un tempo', layers: ['strade-rag-bordo', 'strade-rag-linea'], attivo: false, legendaPannello: '.lg-strade-rag', suCambio: suCambioRaggio },
     { id: 'strade-percorso', etichetta: 'Percorso: il tragitto più rapido tra due punti', layers: ['strade-perc-bordo', 'strade-perc-linea', 'strade-perc-sonda'], attivo: false, legendaPannello: '.lg-strade-perc', suCambio: suCambioPercorso },
+    { id: 'strade-isoviste', etichetta: 'Isoviste: che cosa si vede lungo la via', layers: ['isv-linea'], attivo: false, legendaPannello: '.lg-strade-isv', suCambio: suCambioIsoviste },
     { id: 'strade-sensi', etichetta: 'Sensi di marcia (da zoom 12)', layers: [SENSI, SENSI_FRECCE], attivo: false, suCambio: on => mostra('s', on) },
     { id: 'strade-pedonali', etichetta: 'Aree pedonali', layers: [PED, PED_LINEA], attivo: false, suCambio: on => mostra('e', on) },
   ],
-  pannello: () => { legenda = creaLegenda(); legendaInc = creaLegendaIncidenti(); creaLegendaIsocrone(); creaLegendaRaggio(); creaLegendaPercorso(); },
+  pannello: () => { legenda = creaLegenda(); legendaInc = creaLegendaIncidenti(); creaLegendaIsocrone(); creaLegendaRaggio(); creaLegendaPercorso(); creaLegendaIsoviste(); },
 };
