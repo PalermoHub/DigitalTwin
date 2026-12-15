@@ -4,7 +4,7 @@ import { tutti } from '../core/scheda-util.js';
 import { tl } from '../core/i18n.js';
 import { apriPopupScheda } from './popup-traffico.js';
 import { COLORI, COLORI_RICORRENZA, STATI, intero, oggi as oggiIso, statistiche } from './terre-bruciate-regole.js';
-import { FONTE, etichettaStato, modelloPopup, voceTerreBruciate } from './scheda-terre-bruciate.js';
+import { FONTE, MAPPA_DETTAGLIO, etichettaStato, modelloPopup, voceTerreBruciate } from './scheda-terre-bruciate.js';
 import { graficiTerreBruciate } from './terre-bruciate-grafici.js';
 
 // Particelle catastali di Palermo percorse dal fuoco e divieti dell'art. 10 della L. 353/2000 («Catasto delle terre bruciate»).
@@ -55,6 +55,9 @@ function creaLegenda() {
   legenda.append(el('strong', 'tb-sub', 'Anni di incendio sulla stessa particella'));
   ['1 anno', '2 anni', '3 anni', '4 anni o più'].forEach((e, i) => legenda.append(voceLegenda(COLORI_RICORRENZA[i], e)));
   legenda.append(el('p', 'uffici-nota', 'Non è una certificazione: il vincolo va confermato con il catasto incendi approvato dal Comune.'));
+  const a = el('a', 'uffici-nota', 'Mappa di dettaglio: Terre percorse dal fuoco');
+  a.href = MAPPA_DETTAGLIO; a.target = '_blank'; a.rel = 'noopener';
+  legenda.append(a);
   document.getElementById('legende').append(legenda);
 }
 

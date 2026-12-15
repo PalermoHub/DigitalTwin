@@ -2,7 +2,8 @@
  "data": "2026-12-15",
  "cosa": [
   "Divieti sulle particelle bruciate (da zoom 12)",
-  "Aggiunge il layer «Terre bruciate» con scheda e cinque grafici",
-  "Distributori di carburante"
+  "Terre bruciate regole",
+  "Aggiunge il percorso guidato «Terre bruciate» e carica i dati a mappa ferma",
+  "Aggiunge il layer «Terre bruciate» con scheda e cinque grafici"
  ]
 }

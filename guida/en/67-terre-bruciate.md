@@ -34,7 +34,9 @@ Turning on either layer shows five charts in the legend; each has an **"i"** ico
 - **Status of the bans**: hectares by ban in force today (building, land use only, expired);
 - **Hectares by year of fire**: parcel area touched by fire in each year since 2010 (2023 alone accounts for over a third of the total);
 - **When the building ban expires**: hectares leaving the ban in each future year (most in 2033, from the 2023 fires);
+- **When the land-use ban expires**: hectares leaving the ban on changing land use (15 years) in each future year;
 - **Repeated fires**: hectares burnt in 1, 2, 3 or at least 4 different years;
-- **Fires by month**: the fire season, peaking in summer.
+- **Fires by month**: the fire season, peaking in summer;
+- **Few fires, many hectares**: the concentration curve, showing how much of the hectares the largest fires make up.
 
-Hover a column to read its values. Data come from the PalermoHub repository "catasto_terre_bruciate" (Sicilian Region Forestry Corps and Revenue Agency, CC BY 4.0) and are current to the date shown in the notes.
+The parcel card and the legend link to PalermoHub's **detailed map «Terre percorse dal fuoco»** (all Sicily, search by sheet and parcel, municipality cards). Hover a column to read its values. Data come from the PalermoHub repository "catasto_terre_bruciate" (Sicilian Region Forestry Corps and Revenue Agency, CC BY 4.0) and are current to the date shown in the notes.

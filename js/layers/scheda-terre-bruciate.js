@@ -7,6 +7,9 @@ import { dataIt } from './scheda-incendi.js';
 
 export const FONTE = "Fonte: Corpo Forestale della Regione Siciliana (SIF), perimetri degli incendi; Agenzia delle Entrate, particelle catastali (CC BY 4.0); metodo e codice: PalermoHub/catasto_terre_bruciate. Non è una certificazione: il vincolo va confermato con il catasto incendi approvato dal Comune. Nel confronto della fonte con gli elenchi del Comune di Palermo (incendi 2022, 2023 e 2025; verifica del 14/12/2026) questa mappa ritrova il 70,8% delle particelle elencate (soglia di qualità 90%), e il 91,7% di quelle che indica è nell'elenco. Non distingue boschi e pascoli: i divieti di pascolo, caccia e raccolta valgono solo per i boschi.";
 
+export const MAPPA_DETTAGLIO = 'https://palermohub.opendatasicilia.it/terre_percorse_fuoco.html';
+export const LINK_DETTAGLIO = { testo: 'Terre percorse dal fuoco: mappa di dettaglio', url: MAPPA_DETTAGLIO, icona: 'esterno', suggerimento: 'Mappa di PalermoHub con tutta la Sicilia, la ricerca per foglio e particella e le schede dei comuni' };
+
 const STATO = { edificazione: 'Divieto di edificazione', destinazione: 'Solo destinazione d’uso non modificabile', scaduto: 'Vincoli scaduti' };
 export const etichettaStato = s => STATO[s] ?? null;
 
@@ -67,6 +70,7 @@ export function voceTerreBruciate(rif, dati, oggi) {
       icona: 'incendio', suggerimento: 'Seleziona un incendio per vedere i dettagli',
       riassunto: tn('terre.incendiSullaParticella', elementi.length), elementi,
     } }),
+    link: [LINK_DETTAGLIO],
     fonte: FONTE,
   };
 }

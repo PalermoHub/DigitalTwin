@@ -70,7 +70,7 @@ Parti dinamiche e comandi della scheda:
 | `54-talia-assistente.md` | Talia, l'assistente (il Chat bot): chi è, come si apre, cosa può fare |
 | `55-scheda-simulazione-mezzi.md` | Simulazione dei mezzi in movimento: treni, tram e autobus da orario; come attivarla, velocità, 2D e 3D, avvertenze |
 | `65-tab-opzioni.md` | Il tab Opzioni (ingranaggio): overlay informativi, raggio dei dintorni, selezione in mappa, valori iniziali e salvataggio |
-| `67-terre-bruciate.md` | Terre bruciate: particelle percorse dal fuoco e divieti dell'art. 10 della L. 353/2000, scheda della particella e cinque grafici |
+| `67-terre-bruciate.md` | Terre bruciate: particelle percorse dal fuoco e divieti dell'art. 10 della L. 353/2000, scheda della particella e sette grafici |
 
 Per riprendere il lavoro: `RIPRESA.md`.
 

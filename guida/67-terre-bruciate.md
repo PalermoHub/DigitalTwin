@@ -34,7 +34,9 @@ Accendendo uno dei due strati, nella legenda compaiono cinque grafici; ciascuno 
 - **Stato dei divieti**: gli ettari per divieto in vigore oggi (edificazione, solo destinazione, scaduto);
 - **Ettari per anno di incendio**: la superficie di particelle toccata dal fuoco in ogni anno dal 2010 (il 2023 da solo pesa per oltre un terzo del totale);
 - **Quando scade il divieto di edificazione**: gli ettari che escono dal divieto in ciascun anno futuro (la gran parte nel 2033, dagli incendi del 2023);
+- **Quando scade la destinazione d'uso**: gli ettari che escono dal divieto di cambiare destinazione (15 anni) in ciascun anno futuro;
 - **Incendi ripetuti**: gli ettari bruciati in 1, 2, 3 o almeno 4 anni diversi;
-- **Incendi per mese**: la stagione degli incendi, con il picco in estate.
+- **Incendi per mese**: la stagione degli incendi, con il picco in estate;
+- **Pochi incendi, molti ettari**: la curva di concentrazione, che mostra quanta parte degli ettari è fatta dagli incendi più estesi.
 
-Passando sopra una colonna si leggono i valori. I dati vengono dal repository PalermoHub «catasto_terre_bruciate» (Corpo Forestale della Regione Siciliana e Agenzia delle Entrate, CC BY 4.0) e sono aggiornati alla data indicata nelle note.
+Nella scheda della particella e nella legenda c'è il link alla **mappa di dettaglio «Terre percorse dal fuoco»** di PalermoHub (tutta la Sicilia, ricerca per foglio e particella, schede dei comuni). Passando sopra una colonna si leggono i valori. I dati vengono dal repository PalermoHub «catasto_terre_bruciate» (Corpo Forestale della Regione Siciliana e Agenzia delle Entrate, CC BY 4.0) e sono aggiornati alla data indicata nelle note.

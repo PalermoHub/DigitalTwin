@@ -724,6 +724,12 @@ dialog li { margin: 4px 0; }
 .tb-svg .tb-et { font-size: 8.5px; fill: var(--text-muted); }
 .tb-svg .tb-val { font-size: 8px; fill: var(--text); }
 .tb-graf .col-barra { height: 24px; }
+.tb-svg .tb-diag { stroke: var(--text-muted); stroke-width: .8; stroke-dasharray: 3 3; }
+.tb-svg .tb-area { fill: #b02a1f; opacity: .15; }
+.tb-svg .tb-linea { fill: none; stroke: #b02a1f; stroke-width: 1.6; }
+.tb-svg .tb-pt { fill: #b02a1f; cursor: pointer; }
+.tb-svg .tb-pt-chiave { fill: #fff; stroke: #b02a1f; stroke-width: 1.6; }
+.lg-terre-bruciate a.uffici-nota { display: block; margin-top: 6px; }
 .legenda-incendi i.incendi-campione { width: 14px; height: 10px; border: 1.5px solid; border-radius: 2px; }
 .lg-allerte i.incendi-campione, .lg-radar i.incendi-campione { display: inline-block; width: 14px; height: 10px; border: 1.5px solid rgba(0, 0, 0, .35); border-radius: 2px; vertical-align: -1px; }
 .lg-allerte .allerta-riga { margin: 4px 0; font-size: 12px; }

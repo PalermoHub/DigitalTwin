@@ -65,6 +65,24 @@ export function nomeFoglio(chiave) {
 
 const ha = mq => mq / 1e4;
 
+/** Quote di incendi (i più estesi) citate nel testo: sono punti della curva. */
+export const SOGLIE = [1, 5, 10, 20, 50];
+/** Ascisse della curva di concentrazione, % degli incendi dal più esteso: fitte in testa, dove la curva sale ripida. */
+export const PUNTI = [0.1, 0.2, 0.5, 1, 2, 3, 4, 5, 7, 10, 15, 20, 30, 40, 50, 60, 70, 80, 90, 100];
+
+/** aree dei singoli incendi (ettari) → { n, curva, quote }: curva[i] = % dell'area totale fatta dal PUNTI[i]% di incendi più estesi. */
+export function concentrazione(aree) {
+  const v = aree.filter(x => x > 0).sort((a, b) => b - a);
+  const totale = v.reduce((t, x) => t + x, 0);
+  let somma = 0;
+  const cumulata = v.map(x => (somma += x));
+  const curva = PUNTI.map(p => {
+    const k = Math.max(1, Math.ceil((v.length * p) / 100));
+    return totale ? Math.round((cumulata[k - 1] / totale) * 1000) / 10 : 0;
+  });
+  return { n: v.length, curva, quote: SOGLIE.map(p => curva[PUNTI.indexOf(p)]) };
+}
+
 /**
  * Cifre dei grafici a una data rif. `dati` = { particelle, incendi } (terre-bruciate.json).
  * Gli ettari sono la superficie della particella toccata dal fuoco (`bruciati`, m²), non quella dell'incendio.
@@ -73,6 +91,7 @@ export function statistiche(dati, rif) {
   const perStato = Object.fromEntries(STATI.map(s => [s, { particelle: 0, ettari: 0 }]));
   const ricorrenza = [0, 0, 0, 0]; // ettari bruciati in 1, 2, 3, 4+ anni distinti
   const scadenze = {}; // anno di fine del divieto di edificazione → ettari
+  const scadenzeDest = {}; // idem per la destinazione d'uso (15 anni)
   const perAnno = {}; // anno dell'incendio → { ettari, incendi }
   for (const s of Object.values(dati.particelle)) {
     const st = stato(s.incendi, dati.incendi, rif);
@@ -83,6 +102,10 @@ export function statistiche(dati, rif) {
       const fine = Math.max(...s.incendi.filter(([o]) => attivo(dati.incendi[o], DURATA.edificazione, rif)).map(([o]) => Number(scadenza(dati.incendi[o], DURATA.edificazione).slice(0, 4))));
       scadenze[fine] = (scadenze[fine] ?? 0) + ha(s.bruciati);
     }
+    if (st === 'edificazione' || st === 'destinazione') {
+      const fineD = Math.max(...s.incendi.filter(([o]) => attivo(dati.incendi[o], DURATA.destinazione, rif)).map(([o]) => Number(scadenza(dati.incendi[o], DURATA.destinazione).slice(0, 4))));
+      scadenzeDest[fineD] = (scadenzeDest[fineD] ?? 0) + ha(s.bruciati);
+    }
     for (const [oid, mq] of s.incendi) {
       const a = (perAnno[dati.incendi[oid].anno] ??= { ettari: 0, incendi: new Set() });
       a.ettari += ha(mq); a.incendi.add(oid);
@@ -91,8 +114,11 @@ export function statistiche(dati, rif) {
   const mesi = Array(12).fill(0); // incendi per mese (solo quelli con data)
   const visti = new Set(Object.values(dati.particelle).flatMap(s => s.incendi.map(([o]) => o)));
   for (const oid of visti) { const d = dati.incendi[oid].data; if (d) mesi[Number(d.slice(5, 7)) - 1]++; }
+  const toccati = [...visti].map(o => dati.incendi[o].ha).filter(Number.isFinite);
+  const lista = m => Object.entries(m).map(([anno, ettari]) => ({ anno: Number(anno), ettari })).sort((a, b) => a.anno - b.anno);
   return {
-    perStato, ricorrenza, mesi,
+    perStato, ricorrenza, mesi, concentrazione: concentrazione(toccati),
+    scadenzeDestinazione: lista(scadenzeDest),
     scadenze: Object.entries(scadenze).map(([anno, ettari]) => ({ anno: Number(anno), ettari })).sort((a, b) => a.anno - b.anno),
     perAnno: Object.entries(perAnno).map(([anno, a]) => ({ anno: Number(anno), ettari: a.ettari, incendi: a.incendi.size })).sort((a, b) => a.anno - b.anno),
   };

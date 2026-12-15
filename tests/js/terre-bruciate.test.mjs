@@ -1,7 +1,7 @@
 // Terre bruciate: regole dell'art. 10 (L. 353/2000), statistiche per i grafici, scheda e geometria delle colonne.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { anniBruciati, intero, nomeFoglio, scadenza, scomponi, stato, statistiche } from '../../js/layers/terre-bruciate-regole.js';
+import { anniBruciati, concentrazione, intero, nomeFoglio, scadenza, scomponi, stato, statistiche } from '../../js/layers/terre-bruciate-regole.js';
 import { divieti, titoloParticella, voceTerreBruciate } from '../../js/layers/scheda-terre-bruciate.js';
 import { colonne } from '../../js/layers/terre-bruciate-grafici.js';
 
@@ -80,4 +80,20 @@ test('colonne: altezza proporzionale, la più alta occupa tutto lo spazio', () =
   assert.equal(c[1].altezza, 40);
   assert.equal(c[0].altezza, 0);
   assert.equal(colonne([0, 0]).every(x => x.altezza === 0), true); // nessun valore: niente NaN
+});
+
+test('concentrazione: un solo incendio enorme fa quasi tutti gli ettari; incendi uguali seguono la diagonale', () => {
+  const c = concentrazione([900, 50, 50]);
+  assert.equal(c.n, 3);
+  assert.equal(c.quote[0], 90); // l'1% più esteso = 1 incendio su 3 = 90%
+  assert.equal(c.curva.at(-1), 100);
+  const uguali = concentrazione(Array(100).fill(5));
+  assert.equal(uguali.quote[2], 10); // il 10% degli incendi fa il 10% degli ettari
+  assert.deepEqual(concentrazione([]).curva.every(v => v === 0), true);
+});
+
+test('statistiche: scadenza della destinazione d’uso e curva di concentrazione', () => {
+  const st = statistiche(dati, '2026-12-15');
+  assert.deepEqual(st.scadenzeDestinazione.map(s => s.anno), [2027, 2039]); // particella 3 (2012 senza data) e particelle del 2024
+  assert.equal(st.concentrazione.n, 3); // tre incendi toccano particelle
 });
