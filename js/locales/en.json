@@ -3504,9 +3504,6 @@
   "lbl.Mappa dei terremoti in Italia su PalermoHub: archivio dal 1985, sequenze e allerte": "Map of earthquakes in Italy on PalermoHub: archive since 1985, sequences and alerts",
   "lbl.INGV, Istituto Nazionale di Geofisica e Vulcanologia: terremoti in tempo reale (CC BY 4.0)": "INGV, National Institute of Geophysics and Volcanology: live earthquakes (CC BY 4.0)",
   "lbl.I terremoti degli ultimi 30 giorni attorno a Palermo, in Sicilia e nel Tirreno meridionale, dal servizio dell'INGV: magnitudo, profondità, zona e distanza da Palermo, aggiornati ogni 2 minuti.": "Earthquakes of the last 30 days around Palermo, in Sicily and the southern Tyrrhenian Sea, from the INGV service: magnitude, depth, area and distance from Palermo, updated every 2 minutes.",
-  "home.slide.terremoti.titolo": "Live earthquakes",
-  "home.slide.terremoti.testo": "Earthquakes around Palermo, in Sicily and the southern Tyrrhenian Sea over the last 7 days, from the INGV service, with magnitude, depth and distance from Palermo.",
-  "home.slide.terremoti.alt": "The map of north-western Sicily with circles for recent earthquakes, bigger when stronger",
   "lbl.Terremoti in tempo reale (magnitudo, ora, zona e profondità degli eventi): INGV, Istituto Nazionale di Geofisica e Vulcanologia, servizio web FDSN event, eventi degli ultimi 30 giorni attorno a Palermo, in Sicilia e nel Tirreno meridionale, chiesto dal browser ogni 2 minuti": "Live earthquakes (magnitude, time, area and depth of the events): INGV, National Institute of Geophysics and Volcanology, FDSN event web service, events of the last 30 days around Palermo, in Sicily and the southern Tyrrhenian Sea, requested by the browser every 2 minutes",
   "lbl.Terremoti INGV": "INGV earthquakes",
   "lbl.Servizio web FDSN event": "FDSN event web service",
@@ -3575,9 +3572,6 @@
   "lbl.Fonte: Comune di Palermo, Protezione civile — Piano di emergenza (Portale Open Data, dataset 351). Aree di emergenza nel Comune di Palermo.": "Source: Municipality of Palermo, Civil Protection — Emergency plan (Open Data Portal, dataset 351). Emergency areas in the Municipality of Palermo.",
   "lbl.Piano di emergenza: aree di attesa, di ricovero e accoglienza e di ammassamento dei soccorritori, Comune di Palermo, Protezione civile (circoscrizione, quartiere e UPL aggiunti da DigitalTwin Palermo)": "Emergency plan: waiting areas, shelter and reception areas and rescuers’ assembly areas, Municipality of Palermo, Civil Protection (district, neighbourhood and UPL added by DigitalTwin Palermo)",
   "lbl.Piano di emergenza della Protezione civile, Portale Open Data del Comune di Palermo": "Civil Protection emergency plan, Palermo Open Data Portal",
-  "home.slide.protezione-civile.titolo": "Emergency plan",
-  "home.slide.protezione-civile.testo": "Where to go in an emergency: waiting areas (green), shelter and reception areas (red) and rescuers’ assembly areas (yellow) from the Civil Protection plan.",
-  "home.slide.protezione-civile.alt": "The map of Palermo with emergency areas coloured green, red and yellow",
   "lbl.Aree sovrapposte": "Overlapping areas",
   "lbl.Altri incendi": "Other fires",
   "lbl.Altri vincoli": "Other constraints",
@@ -4525,5 +4519,11 @@
   "isv.v.riassunto": "from {min} to {max} m · climb {su} m, descent {giu} m",
   "isv.v.votoAria": "Score {v} out of 100, {q} quality",
   "isv.v.qui": "Here {q} m · {r}",
-  "isv.v.qualita": "{q} quality"
+  "isv.v.qualita": "{q} quality",
+  "home.slide.strade-isoviste.titolo": "Viewsheds: what you can see from the street",
+  "home.slide.strade-isoviste.testo": "Tap a street: for every point you get the visible area between the facades, the exposure compass and a score from 0 to 100. The point can be dragged along the street.",
+  "home.slide.strade-isoviste.alt": "The map of Palermo with the coloured viewshed compass around a point on a street",
+  "home.slide.strade-percorso.titolo": "Route and «Where can I get to»",
+  "home.slide.strade-percorso.testo": "The quickest route between two points on foot, by wheelchair, bike or e-bike, with its elevation profile, and the streets reachable within a chosen time.",
+  "home.slide.strade-percorso.alt": "The map of Palermo with a purple route between points A and B"
 }

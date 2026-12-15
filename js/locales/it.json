@@ -3504,9 +3504,6 @@
   "lbl.Mappa dei terremoti in Italia su PalermoHub: archivio dal 1985, sequenze e allerte": "Mappa dei terremoti in Italia su PalermoHub: archivio dal 1985, sequenze e allerte",
   "lbl.INGV, Istituto Nazionale di Geofisica e Vulcanologia: terremoti in tempo reale (CC BY 4.0)": "INGV, Istituto Nazionale di Geofisica e Vulcanologia: terremoti in tempo reale (CC BY 4.0)",
   "lbl.I terremoti degli ultimi 30 giorni attorno a Palermo, in Sicilia e nel Tirreno meridionale, dal servizio dell'INGV: magnitudo, profondità, zona e distanza da Palermo, aggiornati ogni 2 minuti.": "I terremoti degli ultimi 30 giorni attorno a Palermo, in Sicilia e nel Tirreno meridionale, dal servizio dell'INGV: magnitudo, profondità, zona e distanza da Palermo, aggiornati ogni 2 minuti.",
-  "home.slide.terremoti.titolo": "Terremoti in tempo reale",
-  "home.slide.terremoti.testo": "I terremoti di Palermo e dintorni degli ultimi 7 giorni, dal servizio dell'INGV, con magnitudo, profondità e distanza da Palermo.",
-  "home.slide.terremoti.alt": "La mappa della Sicilia con i cerchi dei terremoti recenti, più grandi se più forti",
   "lbl.Terremoti in tempo reale (magnitudo, ora, zona e profondità degli eventi): INGV, Istituto Nazionale di Geofisica e Vulcanologia, servizio web FDSN event, eventi degli ultimi 30 giorni attorno a Palermo, in Sicilia e nel Tirreno meridionale, chiesto dal browser ogni 2 minuti": "Terremoti in tempo reale (magnitudo, ora, zona e profondità degli eventi): INGV, Istituto Nazionale di Geofisica e Vulcanologia, servizio web FDSN event, eventi degli ultimi 30 giorni attorno a Palermo, in Sicilia e nel Tirreno meridionale, chiesto dal browser ogni 2 minuti",
   "lbl.Terremoti INGV": "Terremoti INGV",
   "lbl.Servizio web FDSN event": "Servizio web FDSN event",
@@ -3575,9 +3572,6 @@
   "lbl.Fonte: Comune di Palermo, Protezione civile — Piano di emergenza (Portale Open Data, dataset 351). Aree di emergenza nel Comune di Palermo.": "Fonte: Comune di Palermo, Protezione civile — Piano di emergenza (Portale Open Data, dataset 351). Aree di emergenza nel Comune di Palermo.",
   "lbl.Piano di emergenza: aree di attesa, di ricovero e accoglienza e di ammassamento dei soccorritori, Comune di Palermo, Protezione civile (circoscrizione, quartiere e UPL aggiunti da DigitalTwin Palermo)": "Piano di emergenza: aree di attesa, di ricovero e accoglienza e di ammassamento dei soccorritori, Comune di Palermo, Protezione civile (circoscrizione, quartiere e UPL aggiunti da DigitalTwin Palermo)",
   "lbl.Piano di emergenza della Protezione civile, Portale Open Data del Comune di Palermo": "Piano di emergenza della Protezione civile, Portale Open Data del Comune di Palermo",
-  "home.slide.protezione-civile.titolo": "Piano di emergenza",
-  "home.slide.protezione-civile.testo": "Dove andare in caso di emergenza: aree di attesa (verdi), di ricovero e accoglienza (rosse) e di ammassamento dei soccorritori (gialle), del Piano della Protezione civile.",
-  "home.slide.protezione-civile.alt": "La mappa di Palermo con le aree di emergenza colorate di verde, rosso e giallo",
   "lbl.Aree sovrapposte": "Aree sovrapposte",
   "lbl.Altri incendi": "Altri incendi",
   "lbl.Altri vincoli": "Altri vincoli",
@@ -4525,5 +4519,11 @@
   "isv.v.riassunto": "da {min} a {max} m · salita {su} m, discesa {giu} m",
   "isv.v.votoAria": "Voto {v} su 100, qualità {q}",
   "isv.v.qui": "Qui {q} m · {r}",
-  "isv.v.qualita": "Qualità {q}"
+  "isv.v.qualita": "Qualità {q}",
+  "home.slide.strade-isoviste.titolo": "Isoviste: che cosa si vede dalla via",
+  "home.slide.strade-isoviste.testo": "Tocca una via: per ogni punto vedi l’area visibile tra le facciate, la bussola dell’esposizione e un voto da 0 a 100. Il punto si trascina lungo la via.",
+  "home.slide.strade-isoviste.alt": "La mappa di Palermo con la bussola colorata dell’isovista attorno a un punto di una via",
+  "home.slide.strade-percorso.titolo": "Percorso e «Dove arrivo»",
+  "home.slide.strade-percorso.testo": "Il tragitto più rapido tra due punti a piedi, in carrozzina, in bici o in e-bike, con il profilo altimetrico, e le strade raggiungibili in un tempo scelto.",
+  "home.slide.strade-percorso.alt": "La mappa di Palermo con un percorso in viola tra i punti A e B"
 }
