@@ -9,11 +9,11 @@ const NOMI_CIRC = {
   V: 'V · Noce', VI: 'VI · Resuttana', VII: 'VII · Mondello', VIII: 'VIII · Libertà',
 };
 const CAMPI = ['Circoscrizione', 'Quartiere', 'UPL'];
-const LIVELLI = ['circ', 'quart', 'upl'];
+export const LIVELLI = ['circ', 'quart', 'upl'];
 const TIPI = { circ: 'Circoscrizione', quart: 'Quartiere', upl: 'UPL' };
 
 const parti = chiave => chiave.split('|');
-const nomeBreve = (livello, chiave) => (livello === 'circ' ? NOMI_CIRC[chiave] ?? chiave : parti(chiave)[LIVELLI.indexOf(livello)]);
+export const nomeBreve = (livello, chiave) => (livello === 'circ' ? NOMI_CIRC[chiave] ?? chiave : parti(chiave)[LIVELLI.indexOf(livello)]);
 const figliDi = (livello, chiave) => Object.keys(GERARCHIA[livello]).filter(k => !chiave || k.startsWith(chiave + '|'));
 
 const ROMANI = Object.keys(NOMI_CIRC);
