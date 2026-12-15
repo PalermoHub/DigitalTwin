@@ -4241,5 +4241,9 @@
   "info.strade-rag-classi.titolo": "Strade raggiunte, per minuti",
   "info.strade-rag-classi.cosa": "I chilometri di strade e sentieri raggiunti dal punto di partenza, divisi in sei fasce di tempo uguali.",
   "info.strade-rag-classi.come": "Si calcola il cammino più rapido su ogni tratto della rete di OpenStreetMap, con la formula di Tobler per la pendenza, le scale e le attese ai semafori; poi si sommano le lunghezze dei tratti per fascia.",
-  "info.strade-rag-classi.leggere": "Colonne alte nelle fasce finali: la zona si apre bene lontano dal punto. Colonne basse: salite, scale o rete rada frenano chi parte da qui."
+  "info.strade-rag-classi.leggere": "Colonne alte nelle fasce finali: la zona si apre bene lontano dal punto. Colonne basse: salite, scale o rete rada frenano chi parte da qui.",
+  "lbl.Trascina l’omino sulla mappa per cambiare il punto di partenza.": "Trascina l’omino sulla mappa per cambiare il punto di partenza.",
+  "lbl.Trascina l’omino sulla mappa per scegliere da dove partire.": "Trascina l’omino sulla mappa per scegliere da dove partire.",
+  "lbl.Omino da trascinare sulla mappa": "Omino da trascinare sulla mappa",
+  "lbl.Trascinami sulla mappa": "Trascinami sulla mappa"
 }

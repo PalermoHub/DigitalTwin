@@ -720,6 +720,11 @@ dialog li { margin: 4px 0; }
 .lg-terre-bruciate .tb-graf .col-legenda span, .lg-sg .tb-graf .col-legenda span { white-space: normal; }
 .tb-grafici { margin-top: 10px; }
 .lg-sg > div { display: block; }
+.lg-sg .sg-omino-box { display: flex; align-items: center; gap: 12px; margin: 6px 0 8px; padding: 10px 12px; border: 1px dashed var(--text-muted); border-radius: 12px; background: var(--surface); }
+.lg-sg .sg-omino { flex: none; width: 26px; height: 40px; cursor: grab; touch-action: none; filter: drop-shadow(0 2px 2px rgba(0,0,0,.35)); }
+.lg-sg .sg-omino:active { cursor: grabbing; }
+.lg-sg .sg-omino svg { display: block; pointer-events: none; }
+.lg-sg .sg-omino-testo { font-size: 12px; line-height: 1.35; color: var(--text); }
 .lg-sg .sg-pulsante { display: block; width: 100%; margin: 4px 0; padding: 6px 8px; font: inherit; font-size: 12px; font-weight: 600; border: 1px solid var(--border-ui); border-radius: 6px; background: var(--surface); color: var(--text); cursor: pointer; }
 .lg-sg .sg-campo { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 4px 0; font-size: 12px; }
 .lg-sg .sg-campo input[type=range] { flex: 1; min-width: 0; }

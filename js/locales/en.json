@@ -4241,5 +4241,9 @@
   "info.strade-rag-classi.titolo": "Roads reached, by minutes",
   "info.strade-rag-classi.cosa": "Kilometres of roads and paths reached from the starting point, split into six equal time bands.",
   "info.strade-rag-classi.come": "The fastest path to every stretch of the OpenStreetMap network is computed, using Tobler’s formula for gradient, stairs and waits at traffic lights; stretch lengths are then summed per band.",
-  "info.strade-rag-classi.leggere": "Tall columns in the last bands: the area opens up well away from the point. Short columns: hills, stairs or a sparse network slow down anyone starting here."
+  "info.strade-rag-classi.leggere": "Tall columns in the last bands: the area opens up well away from the point. Short columns: hills, stairs or a sparse network slow down anyone starting here.",
+  "lbl.Trascina l’omino sulla mappa per cambiare il punto di partenza.": "Drag the little figure onto the map to change the starting point.",
+  "lbl.Trascina l’omino sulla mappa per scegliere da dove partire.": "Drag the little figure onto the map to choose where to start.",
+  "lbl.Omino da trascinare sulla mappa": "Little figure to drag onto the map",
+  "lbl.Trascinami sulla mappa": "Drag me onto the map"
 }

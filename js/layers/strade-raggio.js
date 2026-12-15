@@ -20,6 +20,7 @@ const s = { profilo: 'medio', budget: 15, scale: true, salite: true, semafori: t
 let mappa = null, grafo = null, semafori = null, lettura = null, legenda = null, corpo = null, marcatore = null, popup = null;
 let acceso = false, inAttesa = false, tempiN = null, distN = null, ris = null, trascina = false, richiesta = 0, ultimo = null;
 
+const OMINO_SVG = '<svg viewBox="0 0 26 40" width="26" height="40" aria-hidden="true" style="pointer-events:none;display:block"><g fill="#f4a21c" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"><circle cx="13" cy="6.5" r="4.6"/><path d="M6.5 14.5c0-2 1.7-3.4 3.6-3.4h3.8c1.9 0 3.6 1.4 3.6 3.4V23H6.5z"/><path d="M7.5 23h4.4v13.5a2.2 2.2 0 0 1-4.4 0zM14.100 23h4.400v13.500a2.200 2.200 0 0 1-4.400 0z"/></g></svg>';
 const mezzoDi = () => PROFILI[s.profilo]?.mezzo || null;
 const carica = () => (lettura ??= fetch(urlDati('analisi-strade/router_rete.json')).then(r => r.json())
   .then(d => { semafori = Array.isArray(d.semafori) ? new Set(d.semafori) : null; return (grafo = Object.assign(creaGrafo(d), { nomi: d.nomi, nome_arco: d.nome_arco })); })
@@ -59,6 +60,31 @@ function scegliPunto(ll, aggancia = true) {
   calcola();
 }
 
+// l'omino della legenda si trascina sulla mappa: un fantasma segue il puntatore e, al rilascio sopra la mappa, sceglie il punto di partenza
+function avviaTrascinamento(fig) {
+  fig.addEventListener('pointerdown', ev => {
+    if (!mappa || !grafo || (ev.button !== undefined && ev.button !== 0)) return;
+    ev.preventDefault();
+    popup?.remove(); trascina = true; inAttesa = true;
+    const g = document.createElement('div');
+    g.innerHTML = OMINO_SVG; g.style.cssText = 'position:fixed;z-index:9999;width:26px;height:40px;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45));transform:translate(-13px,-40px)';
+    document.body.append(g);
+    const muovi = e => { g.style.left = e.clientX + 'px'; g.style.top = e.clientY + 'px'; };
+    muovi(ev);
+    const fine = e => {
+      removeEventListener('pointermove', muovi); removeEventListener('pointerup', fine); removeEventListener('pointercancel', fine);
+      g.remove(); trascina = false;
+      const r = mappa.getCanvas().getBoundingClientRect();
+      if (e.type === 'pointerup' && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) {
+        const sopra = document.elementFromPoint(e.clientX, e.clientY);
+        if (sopra && mappa.getContainer().contains(sopra)) scegliPunto(mappa.unproject([e.clientX - r.left, e.clientY - r.top]));
+      }
+      setTimeout(() => { inAttesa = false; disegnaLegenda(); }, 0);  // dopo il gestore della scheda, che deve ancora vedere il rilascio come riservato
+    };
+    addEventListener('pointermove', muovi); addEventListener('pointerup', fine); addEventListener('pointercancel', fine);
+  });
+}
+
 function disegnaLegenda() {
   if (!corpo) return;
   const profilo = el('select', 'sg-scelta'); profilo.setAttribute('aria-label', tl('Chi si muove'));
@@ -70,10 +96,11 @@ function disegnaLegenda() {
   tempo.addEventListener('input', () => { s.budget = +tempo.value; etTempo.textContent = `${s.budget} min`; calcola(); });
   const riga = campo('Tempo', tempo); riga.append(etTempo);
   const spunta = (testo, chiave) => { const c = el('input'); c.type = 'checkbox'; c.checked = s[chiave]; c.addEventListener('change', () => { s[chiave] = c.checked; calcola(); }); return campo(testo, c); };
-  const bottone = el('button', 'sg-pulsante', inAttesa ? 'Tocca la mappa…' : s.origine ? 'Cambia il punto di partenza' : 'Scegli il punto di partenza');
-  bottone.type = 'button';
-  bottone.addEventListener('click', () => { inAttesa = !inAttesa; mappa.getCanvas().style.cursor = inAttesa ? 'crosshair' : ''; disegnaLegenda(); });
-  corpo.replaceChildren(bottone, el('p', 'uffici-nota', 'Trascina anche l’omino per spostare il punto: tutto si ricalcola.'),
+  const box = el('div', 'sg-omino-box'), fig = el('span', 'sg-omino');
+  fig.innerHTML = OMINO_SVG; fig.setAttribute('role', 'img'); fig.setAttribute('aria-label', tl('Omino da trascinare sulla mappa')); fig.title = tl('Trascinami sulla mappa');
+  avviaTrascinamento(fig);
+  box.append(fig, el('span', 'sg-omino-testo', s.origine ? 'Trascina l’omino sulla mappa per cambiare il punto di partenza.' : 'Trascina l’omino sulla mappa per scegliere da dove partire.'));
+  corpo.replaceChildren(box,
     campo('Chi si muove', profilo), riga, spunta('Tiene conto della pendenza', 'salite'), spunta('Scale praticabili', 'scale'), spunta('Attese ai semafori', 'semafori'));
   if (s.avviso) corpo.append(el('p', 'uffici-nota', s.avviso));
   // classi di minuti e chilometri raggiunti
@@ -86,7 +113,6 @@ function disegnaLegenda() {
       graficoColonne('strade-rag-classi', ris.km.map((v, k) => ({ etichetta: `${num((k + 1) * passo, passo < 1 ? 1 : 0)}′`, valore: v, colore: COLORI[k], breve: num(v, v < 10 ? 1 : 0), testo: `${num(v, 1)} km` })),
         { colore: COLORI[2], nota: tl(`In ${s.budget} minuti ${NOME_MEZZO[mezzoDi()] || 'a piedi'} si raggiungono ${num(ris.totale, 1)} km di strade e sentieri. Ogni colonna sono i chilometri raggiunti in quella fascia di tempo.`) }));
   } else if (s.origine) corpo.append(el('p', 'uffici-nota', 'Da questo punto, con queste scelte, non si raggiunge nessuna strada.'));
-  else corpo.append(el('p', 'uffici-nota', 'Scegli un punto sulla mappa per vedere dove si arriva.'));
 }
 
 // tooltip sull'arco toccato: strada, minuti e chilometri dal punto di partenza
@@ -117,7 +143,7 @@ export function aggiungiLayerRaggio(map) {
   const e = document.createElement('div');
   e.setAttribute('role', 'img'); e.setAttribute('aria-label', tl('Punto di partenza: trascinalo per spostarlo')); e.title = tl('Trascinami');
   e.style.cssText = 'width:26px;height:40px;cursor:grab;touch-action:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))';
-  e.innerHTML = '<svg viewBox="0 0 26 40" width="26" height="40" aria-hidden="true" style="pointer-events:none;display:block"><g fill="#f4a21c" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"><circle cx="13" cy="6.5" r="4.6"/><path d="M6.5 14.5c0-2 1.7-3.4 3.6-3.4h3.8c1.9 0 3.6 1.4 3.6 3.4V23H6.5z"/><path d="M7.5 23h4.4v13.5a2.2 2.2 0 0 1-4.4 0zM14.100 23h4.400v13.500a2.200 2.200 0 0 1-4.400 0z"/></g></svg>';
+  e.innerHTML = OMINO_SVG;
   marcatore = new maplibregl.Marker({ element: e, draggable: true, anchor: 'bottom' });
   marcatore.on('dragstart', () => { trascina = true; popup?.remove(); });
   marcatore.on('drag', () => { ultimo = marcatore.getLngLat(); if (!richiesta) richiesta = requestAnimationFrame(() => { richiesta = 0; scegliPunto(ultimo, false); }); });
