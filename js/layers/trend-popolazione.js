@@ -6,6 +6,7 @@ import { LIVELLI, RAMPA, modelloTooltipTrend, voceScheda } from './scheda-trend.
 import { contenutoTrend, graficoConValori } from './scheda-trend-dom.js';
 import { costruisciGrafici } from './trend-geometria.js';
 import { iconaEtichetta, idEtichetta } from './trend-icone.js';
+import { EVENTO, combina, zonaAttuale } from '../core/filtro-zona-punti.js';
 
 // Trend della popolazione 2011 → 2021 → 2023 per UPL, quartiere o circoscrizione (ISTAT). Colore = variazione % 2011-2021
 // (viola calo, verde crescita); simbolo a scelta: etichetta ▲/▼ con la variazione % oppure Trend Charts (linea 2011-2035). La
@@ -43,14 +44,25 @@ const el = (tag, classe, testo) => {
 const delLivello = tipo => ['all', ['==', ['get', 'tipo'], tipo], ['==', ['get', 'livello'], livello]];
 const delGrafico = tipo => ['all', ['==', ['get', 'tipo'], tipo], ['==', ['get', 'livello'], livello]];
 
+// Il filtro di zona sceglie il livello e il nome dell'area (circoscrizione, quartiere o UPL).
+function filtroZona() {
+  const z = zonaAttuale();
+  if (!z.livello || !z.chiave) return null;
+  const livello = { circ: 'circoscrizione', quart: 'quartiere', upl: 'upl' }[z.livello];
+  const nome = z.chiave.split('|').at(-1);
+  return ['all', ['==', ['get', 'livello'], livello], ['==', ['get', 'nome'], nome]];
+}
+
 // Livello e simbolo si applicano ai filtri: i layer dell'altro simbolo non selezionano nulla (restano tutti nello strato,
-// così visibilità, opacità e ordine seguono lo strato).
+// così visibilità, opacità e ordine seguono lo strato). Con una zona attiva mostrano solo quell'area.
 function applicaFiltri() {
   if (!mappa?.getLayer(FILL)) return;
-  for (const id of [FILL, LINEA]) mappa.setFilter(id, delLivello('area'));
+  const zona = filtroZona();
+  for (const id of [FILL, LINEA]) mappa.setFilter(id, zona ?? delLivello('area'));
   const grafico = simbolo === 'grafico';
-  mappa.setFilter(FRECCE, grafico ? NESSUNO : delLivello('punto'));
-  for (const { tipo, id } of GRAFICO) mappa.setFilter(id, grafico ? delGrafico(tipo) : NESSUNO);
+  mappa.setFilter(FRECCE, grafico ? NESSUNO : (zona ?? delLivello('punto')));
+  for (const { tipo, id } of GRAFICO) mappa.setFilter(id, grafico ? combina(delGrafico(tipo), zona) : NESSUNO);
+  if (mappa.getLayer(HIT)) mappa.setFilter(HIT, combina(['==', ['get', 'tipo'], 'area'], zona));
 }
 
 // dati del trend, caricati una volta: servono per i Trend Charts (geometrie) e per le etichette della variazione (icone)
@@ -146,6 +158,7 @@ export default {
     // trasparente e sempre presente: la scheda del luogo mostra il trend anche a strato spento
     // copre tutti i livelli: un clic restituisce UPL, quartiere e circoscrizione del punto
     map.addLayer({ id: HIT, type: 'fill', source: SRC, filter: ['==', ['get', 'tipo'], 'area'], paint: { 'fill-opacity': 0 } });
+    document.addEventListener(EVENTO, applicaFiltri);
     registraTooltipStrati(map, [{ layers: [FILL], icona: 'popolazione', sezione: 'Trend della popolazione 2011-2023', colore: () => '#495057', modello: p => ({ ...modelloTooltipTrend(p), dom: graficoConValori(p) }) }]);
   },
   legendaPannello: '.lg-trend-popolazione', // legenda sotto lo strato nel pannello (core/legenda-pannello.js)

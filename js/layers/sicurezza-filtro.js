@@ -1,5 +1,6 @@
 import { GRAVITA } from './scheda-sicurezza.js';
 import { t, tl } from '../core/i18n.js';
+import { EVENTO, combina, condizione } from '../core/filtro-zona-punti.js';
 
 // Filtro «Incidenti» del pannello Filtri: anno, gravità e via (quest'ultima scelta dalla ricerca), in AND. La logica dei filtri
 // MapLibre è pura (testabile); `collegaFiltroIncidenti` la lega ai menu e ai chip, come il filtro Linea del trasporto.
@@ -32,6 +33,10 @@ export function etichetteChip({ anno, gravita, via }) {
   ].filter(Boolean);
 }
 
+// Chiave di un incidente nei dati del filtro di zona: anno, arco e luogo, come le proprietà dei tile.
+const chiaveIncidente = ['concat', ['to-string', ['get', 'arco_id']], '|', ['to-string', ['get', 'anno']], '|', ['to-string', ['coalesce', ['get', 'Luogo'], '']]];
+const zonaIncidenti = () => condizione('sicurezza-incidenti', undefined, chiaveIncidente);
+
 // `layers`: gli strati dei punti (visibile e «hit»); `strato`: id dello strato da accendere quando un filtro si attiva.
 export function collegaFiltroIncidenti(map, { annoSelect, gravitaSelect, chips, layers, strato }) {
   annoSelect.replaceChildren(new Option(t('sicurezza.tuttiAnni'), ''), ...ANNI.map(a => new Option(String(a), String(a))));
@@ -55,9 +60,10 @@ export function collegaFiltroIncidenti(map, { annoSelect, gravitaSelect, chips, 
     Object.assign(stato, parziale);
     const filtro = filtroIncidenti(stato);
     const filtroPannello = filtroIncidenti({ ...stato, tipologie: null }); // la legenda non cambia lo zoom minimo né accende lo strato
+    const filtroConZona = combina(filtro, zonaIncidenti());
     for (const id of layers) {
       if (!map.getLayer(id)) continue;
-      map.setFilter(id, filtro);
+      map.setFilter(id, filtroConZona);
       map.setLayerZoomRange(id, zoomMinimo(filtroPannello), 24);
     }
     annoSelect.value = stato.anno ? String(stato.anno) : '';
@@ -73,5 +79,7 @@ export function collegaFiltroIncidenti(map, { annoSelect, gravitaSelect, chips, 
 
   annoSelect.addEventListener('change', () => imposta({ anno: annoSelect.value }));
   gravitaSelect.addEventListener('change', () => imposta({ gravita: gravitaSelect.value }));
+  document.addEventListener(EVENTO, () => imposta({}));
+  imposta({});
   return { imposta };
 }

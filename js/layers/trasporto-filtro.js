@@ -1,6 +1,7 @@
 import { ordineLinea } from './trasporto-orari.js';
 import { stratoLinea } from './trasporto-strati.js';
 import { t } from '../core/i18n.js';
+import { EVENTO, combina, condizione } from '../core/filtro-zona-punti.js';
 
 // Filtro «Linea» del pannello Filtri: restringe tracciati e fermate a una sola linea. La logica dei filtri MapLibre è pura
 // (testabile); `collegaFiltroLinea` la lega al menu e al chip. I filtri di base sono quelli messi da trasporto.js.
@@ -59,10 +60,25 @@ export function collegaFiltroLinea(map, { select, chips, linee, limiti }) {
   };
   select.replaceChildren(new Option(t('filtro.tutte'), ''), ...['bus', 'tram', 'ferrovia'].map(gruppo).filter(g => g.children.length));
 
+  // Il filtro di zona si somma al filtro Linea (o ai filtri di base) di ogni strato.
+  const zonaDi = {
+    'trasporto-bus': 'trasporto-linee', 'trasporto-tram': 'trasporto-linee', 'trasporto-hit-linee': 'trasporto-linee',
+    'trasporto-fermate': 'trasporto-fermate', 'trasporto-hit-fermate': 'trasporto-fermate',
+    'trasporto-metro': 'trasporto-ferrovia-linee', 'trasporto-metro-tratti': 'trasporto-ferrovia-linee', 'trasporto-hit-metro': 'trasporto-ferrovia-linee',
+    'trasporto-stazioni': 'trasporto-stazioni', 'trasporto-stazioni-punti': 'trasporto-stazioni', 'trasporto-hit-stazioni': 'trasporto-stazioni',
+  };
+  let lineaCorrente = null;
+  function applica(linea) {
+    lineaCorrente = linea;
+    for (const [id, filtro] of Object.entries(filtriPerLinea(linea))) {
+      if (map.getLayer(id)) map.setFilter(id, combina(filtro, zonaDi[id] ? condizione(zonaDi[id]) : null));
+    }
+  }
+
   function scegli(routeId, zoom = true) {
     const linea = opzioni.find(o => o.route_id === routeId) ?? null;
     select.value = linea ? routeId : '';
-    for (const [id, filtro] of Object.entries(filtriPerLinea(linea))) if (map.getLayer(id)) map.setFilter(id, filtro);
+    applica(linea);
     if (linea) {
       for (const id of stratiDaAccendere(linea)) { // gli strati spenti si accendono, come dalla ricerca
         const casella = document.getElementById(`strato-${id}`);
@@ -88,5 +104,7 @@ export function collegaFiltroLinea(map, { select, chips, linee, limiti }) {
   }
 
   select.addEventListener('change', () => scegli(select.value));
+  document.addEventListener(EVENTO, () => applica(lineaCorrente));
+  applica(null);
   return { scegli };
 }

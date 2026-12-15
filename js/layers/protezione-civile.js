@@ -7,6 +7,7 @@ import { tl } from '../core/i18n.js';
 import { apriPopupScheda } from './popup-traffico.js';
 import { creaMiniMappaAree } from './scheda-pc-mappa.js';
 import { inModoEmergenza } from '../core/modo-emergenza.js';
+import { EVENTO, combina, condizione } from '../core/filtro-zona-punti.js';
 
 // Piano di emergenza della Protezione civile (Comune di Palermo, Portale Open Data dataset 351): 478 aree in un solo PMTiles (zoom 11–17).
 // Simbologia dell'Allegato B del Dipartimento della Protezione Civile: tratteggio verde = area di attesa, rosso = ricovero e accoglienza,
@@ -62,10 +63,12 @@ function apriPopup(map, lista, e, precedente) {
 }
 
 function applicaFiltro(map) {
-  const f = accesi ? filtroInsieme(['get', 'classe'], accesi, CLASSI.length) : null;
+  const zona = condizione('protezione-civile', undefined, ['to-string', ['get', 'id']]);
+  const f = combina(accesi ? filtroInsieme(['get', 'classe'], accesi, CLASSI.length) : null, zona);
   map.setFilter(FILL, f);
   map.setFilter(BORDO, f);
   map.setFilter(ICONE, f);
+  if (map.getLayer(HIT)) map.setFilter(HIT, zona);
 }
 
 // Campione di legenda: tratteggio col contorno grigio e, dove l'Allegato B lo prevede, il simbolo blu della classe.
@@ -148,6 +151,8 @@ export default {
     registraTooltipStrati(map, [{ layers: [FILL], icona: 'protezione-civile', sezione: 'Piano di emergenza', colore: () => COLORE_POPUP, campione: p => campioneTooltip('legenda-pc', simbolo(classe(p.classe) ?? { colore: '#868e96' })), modello: modelloPopup }]);
     map.on('mouseenter', FILL, () => { map.getCanvas().style.cursor = 'pointer'; });
     map.on('mouseleave', FILL, () => { map.getCanvas().style.cursor = ''; });
+    document.addEventListener(EVENTO, () => applicaFiltro(map));
+    applicaFiltro(map);
   },
   async avvia(map) {
     try {

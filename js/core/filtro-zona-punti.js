@@ -45,19 +45,32 @@ export function idAmmessiDa(mappa, strato, zona) {
   return ids;
 }
 
-export function condizioneDa(mappa, strato, zona) {
+// Espressione sulla proprietà `campo` (nome del campo o espressione MapLibre già pronta, es. ['to-string', ['get','id']]).
+export function condizioneDa(mappa, strato, zona, campo = 'id') {
   const ids = idAmmessiDa(mappa, strato, zona);
-  return ids ? ['in', ['get', 'id'], ['literal', [...ids]]] : null;
+  if (!ids) return null;
+  return ['in', typeof campo === 'string' ? ['get', campo] : campo, ['literal', [...ids]]];
+}
+
+// Per gli strati a tile che portano già nelle proprietà circoscrizione, quartiere e UPL (es. popolazione, sicurezza).
+export function condizioneProprieta(zona, campi = { circ: 'Circoscrizione', quart: 'Quartiere', upl: 'UPL' }) {
+  if (!zona?.livello || !zona?.chiave) return null;
+  const [circ, quart, upl] = zona.chiave.split('|');
+  if (zona.livello === 'circ') return ['==', ['get', campi.circ], circ];
+  if (zona.livello === 'quart') return ['==', ['get', campi.quart], quart];
+  if (zona.livello === 'upl') return ['==', ['get', campi.upl], upl];
+  return null;
 }
 
 export const zonaAttuale = () => ({ ...zonaCorrente });
+export const condizioneZona = (campi) => condizioneProprieta(zonaCorrente, campi);
 
 export function idAmmessi(strato, zona = zonaCorrente) {
   return idAmmessiDa(dati, strato, zona);
 }
 
-export function condizione(strato, zona = zonaCorrente) {
-  return condizioneDa(dati, strato, zona);
+export function condizione(strato, zona = zonaCorrente, campo = 'id') {
+  return condizioneDa(dati, strato, zona, campo);
 }
 
 // Per i test: dati già caricati senza rete.

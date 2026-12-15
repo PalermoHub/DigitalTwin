@@ -6,6 +6,7 @@ import { coloraEdifici3d, volumi3dAcceso } from '../core/colori-3d.js';
 import { tl } from '../core/i18n.js';
 import { voceFiltro } from '../core/legenda.js';
 import { registraGlifo, layerGlifo, stileGlifo, simboloGlifo } from '../core/icone-mappa.js';
+import { EVENTO, combina, condizione } from '../core/filtro-zona-punti.js';
 
 // Beni immobili del Comune di Palermo dichiarati al censimento del MEF (dati/mef-immobili/, workflow «Aggiorna MEF»).
 // Gli edifici con almeno un bene sono poligoni (un colore se i beni sono più d'uno); terreni e beni georiferiti solo dalla strada o
@@ -58,13 +59,15 @@ function applicaFiltri() {
   if (!mappa) return;
   const edifici = [accese.has('uno') && ['<=', ['get', 'n_beni'], 1], accese.has('piu') && ['>', ['get', 'n_beni'], 1]].filter(Boolean);
   const filtroEdifici = edifici.length === 2 ? EDIFICIO : edifici.length ? ['all', EDIFICIO, edifici[0]] : NESSUNO;
-  const imposta = (ids, filtro) => { for (const id of ids) if (mappa.getLayer(id)) mappa.setFilter(id, filtro); };
+  const zona = condizione('mef-immobili', undefined, ['coalesce', ['get', 'id_poligono'], ['get', 'id_bene']]);
+  const imposta = (ids, filtro) => { const f = combina(filtro, zona); for (const id of ids) if (mappa.getLayer(id)) mappa.setFilter(id, f); };
   // con i volumi 3D accesi l'edificio si colora nel volume (stesso fid del tile edificato): il poligono piatto sparisce
   const nelVolume = volumi3dAcceso(mappa) && Object.keys(fidPerPoligono).length > 0;
   imposta([FILL, LINEA], nelVolume ? NESSUNO : filtroEdifici);
   coloraEdifici3d(mappa, 'mef-immobili', stratoAcceso ? coloriMef(fidPerPoligono, accese, { uno: COLORE_UNO, piu: COLORE_PIU }) : null);
   imposta([FILL_TERRENO, LINEA_TERRENO], accese.has('terreno') ? TERRENO : NESSUNO);
   imposta([PUNTI], accese.has('punto') ? PUNTO : NESSUNO);
+  for (const id of [HIT, HIT_PUNTI]) if (mappa.getLayer(id)) mappa.setFilter(id, zona);
 }
 
 function creaLegenda() {
@@ -124,6 +127,7 @@ export default {
       map.on('mouseenter', id, () => { map.getCanvas().style.cursor = 'pointer'; });
       map.on('mouseleave', id, () => { map.getCanvas().style.cursor = ''; });
     }
+    document.addEventListener(EVENTO, applicaFiltri);
   },
   legendaPannello: '.lg-mef-immobili', // legenda sotto lo strato nel pannello (core/legenda-pannello.js)
   strati: [{

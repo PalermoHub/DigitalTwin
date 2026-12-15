@@ -39,14 +39,14 @@ let tipiAccesi = new Set(TIPI_SCUOLA.map(([nome]) => nome));
 function aggiorna3d(map, s) {
   const i = ids(s.chiave);
   const tipo = s.chiave === 'scuole';
-  const filtro = combina(tipo ? filtroInsieme(['get', 'tipo'], tipiAccesi, TIPI_SCUOLA.length) : null, tipo ? condizione('scuole') : null);
+  const filtro = combina(tipo ? filtroInsieme(['get', 'tipo'], tipiAccesi, TIPI_SCUOLA.length) : null, condizione(s.chiave));
   const volume = volumi3dAcceso(map);
   for (const id of [i.poli, i.contorni]) map.setFilter(id, volume ? senzaVolume(filtro) : filtro);
   for (const id of [i.punti, i.hitPoli, i.hitPunti]) map.setFilter(id, filtro);
-  const idsZona = tipo ? idAmmessi('scuole') : null;
-  const fid = tipo && idsZona
-    ? Object.fromEntries(Object.entries(fidPerBene.scuole).filter(([id]) => idsZona.has(String(id))))
-    : fidPerBene[tipo ? 'scuole' : 'seggi'];
+  const idsZona = idAmmessi(s.chiave);
+  const fid = idsZona
+    ? Object.fromEntries(Object.entries(fidPerBene[s.chiave]).filter(([id]) => idsZona.has(String(id))))
+    : fidPerBene[s.chiave];
   const colori = tipo
     ? coloriPerFid(fid, id => dettagli.get(id)?.tipo, Object.fromEntries(TIPI_SCUOLA), [...tipiAccesi])
     : coloriPerFid(fid, () => 'seggi', { seggi: SEGGI_COLORE }, ['seggi']);

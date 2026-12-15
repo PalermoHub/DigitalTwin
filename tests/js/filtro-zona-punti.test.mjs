@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { combina, idAmmessiDa, condizioneDa, impostaDati, idAmmessi, condizione, suCambio, impostaZona } from '../../js/core/filtro-zona-punti.js';
+import { combina, idAmmessiDa, condizioneDa, condizioneProprieta, impostaDati, idAmmessi, condizione, suCambio, impostaZona } from '../../js/core/filtro-zona-punti.js';
 
 const DATI = {
   versione: 1,
@@ -43,6 +43,19 @@ test('UPL: solo quella scelta', () => {
 test('condizione: espressione MapLibre con gli id letterali', () => {
   assert.deepEqual(condizioneDa(DATI, 'monumenti', zona('circ', 'II')), ['in', ['get', 'id'], ['literal', ['b', 'd']]]);
   assert.equal(condizioneDa(DATI, 'monumenti', null), null);
+});
+
+test('condizione: campo diverso da id o espressione MapLibre già pronta', () => {
+  assert.deepEqual(condizioneDa(DATI, 'monumenti', zona('circ', 'II'), 'cup'), ['in', ['get', 'cup'], ['literal', ['b', 'd']]]);
+  assert.deepEqual(condizioneDa(DATI, 'monumenti', zona('circ', 'I'), ['to-string', ['get', 'id']]), ['in', ['to-string', ['get', 'id']], ['literal', ['a', 'a2']]]);
+});
+
+test('condizioneProprieta: circoscrizione, quartiere e UPL dalle proprietà dei tile', () => {
+  assert.equal(condizioneProprieta(null), null);
+  const campi = { circ: 'Circoscrizione', quart: 'Quartiere', upl: 'UPL' };
+  assert.deepEqual(condizioneProprieta(zona('circ', 'I'), campi), ['==', ['get', 'Circoscrizione'], 'I']);
+  assert.deepEqual(condizioneProprieta(zona('quart', 'III|Oreto- Stazione'), campi), ['==', ['get', 'Quartiere'], 'Oreto- Stazione']);
+  assert.deepEqual(condizioneProprieta(zona('upl', 'II|Oreto- Stazione|Corso dei Mille - S.Erasmo'), campi), ['==', ['get', 'UPL'], 'Corso dei Mille - S.Erasmo']);
 });
 
 test('combina: il filtro di zona si somma (AND) a quello del layer', () => {

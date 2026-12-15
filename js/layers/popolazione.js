@@ -8,6 +8,7 @@ import { primo, righe } from '../core/scheda-util.js';
 import { SRC_SEZIONI } from './confini.js';
 import { classificaDinamica } from './popolazione-classifica.js';
 import { t, localeIntl, tl } from '../core/i18n.js';
+import { EVENTO, condizioneZona } from '../core/filtro-zona-punti.js';
 
 const FILE = { 2021: 'popolazione/sezioni_indicatori.compatto.json', 2023: 'popolazione/sezioni_indicatori_2023.compatto.json' };
 const fmt = v => v.toLocaleString(localeIntl(), { maximumFractionDigits: 1 });
@@ -125,6 +126,13 @@ export default {
       id: 'pop-hit', type: 'fill', source: SRC_SEZIONI, 'source-layer': 'sezioni',
       paint: { 'fill-opacity': 0 },
     });
+    const zona = () => {
+      const f = condizioneZona({ circ: 'Circoscrizione', quart: 'Quartiere', upl: 'UPL' });
+      map.setFilter('pop-fill', f);
+      map.setFilter('pop-hit', f);
+    };
+    document.addEventListener(EVENTO, zona);
+    zona();
   },
   strati: [{
     id: 'coropletico', etichetta: 'Popolazione per sezione', layers: ['pop-fill'], attivo: false,

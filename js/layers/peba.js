@@ -8,6 +8,7 @@ import { clicSu } from '../core/scheda-navigazione.js';
 import { GRUPPI, LIVELLI, modelloTooltipPeba, voceScheda, puntoInterno } from './scheda-peba.js';
 import { contenutoDinamico, barraSchede, EVENTO_FILTRI_PEBA } from './scheda-peba-dom.js';
 import { registraGlifo, layerGlifo, espressioneGlifo, simboloGlifo } from '../core/icone-mappa.js';
+import { EVENTO, combina, condizione, idAmmessi } from '../core/filtro-zona-punti.js';
 
 // PEBA (Piano di Eliminazione delle Barriere Architettoniche, Comune di Palermo): edifici e aree verdi sono poligoni, vie, percorsi
 // e piazze punti. La legenda fa da filtro (livello di accessibilità e gruppo) e sceglie il colore della mappa; i layer «hit»
@@ -57,9 +58,10 @@ function colore() {
 function colora3d() {
   if (!mappa) return;
   const [propr, palette] = modo === 'gruppo' ? ['gruppo', GRUPPI] : ['livello', LIVELLI];
+  const ids = idAmmessi('peba');
   const fuori = Object.keys(fidPerCodice).filter(c => {
     const p = schede.get(c);
-    return !p || !livelliAccesi.has(p.livello) || !gruppiAccesi.has(p.gruppo);
+    return (ids && !ids.has(String(c))) || !p || !livelliAccesi.has(p.livello) || !gruppiAccesi.has(p.gruppo);
   });
   coloraEdifici3d(mappa, 'peba', stratoAcceso
     ? coloriPerFid(fidPerCodice, c => schede.get(c)?.[propr], Object.fromEntries(palette), palette.map(([n]) => n), fuori) : null);
@@ -68,11 +70,16 @@ function colora3d() {
 function applicaFiltri() {
   if (!mappa) return;
   const filtri = [filtroInsieme(['get', 'livello'], livelliAccesi, LIVELLI.length), filtroInsieme(['get', 'gruppo'], gruppiAccesi, GRUPPI.length)].filter(Boolean);
-  const con = forma => (filtri.length ? ['all', forma, ...filtri] : forma);
+  const zona = condizione('peba', undefined, 'codice');
+  const con = forma => {
+    const f = [forma, ...filtri, ...(zona ? [zona] : [])];
+    return f.length > 1 ? ['all', ...f] : f[0];
+  };
   const nelVolume = volumi3dAcceso(mappa) && Object.keys(fidPerCodice).length > 0;
   const poligoni = nelVolume ? ['==', ['get', 'forma'], 'area_verde'] : POLIGONO;
   for (const id of [FILL, LINEA]) if (mappa.getLayer(id)) mappa.setFilter(id, con(poligoni));
   if (mappa.getLayer(PUNTI)) mappa.setFilter(PUNTI, con(PUNTO));
+  for (const id of [HIT, HIT_PUNTI]) if (mappa.getLayer(id)) mappa.setFilter(id, zona);
   colora3d();
   document.dispatchEvent(new CustomEvent(EVENTO_FILTRI_PEBA)); // le frecce della scheda contano solo le schede rimaste in mappa
 }
@@ -159,6 +166,7 @@ export default {
       map.on('mouseenter', id, () => { map.getCanvas().style.cursor = 'pointer'; });
       map.on('mouseleave', id, () => { map.getCanvas().style.cursor = ''; });
     }
+    document.addEventListener(EVENTO, applicaFiltri);
   },
   legendaPannello: '.lg-peba', // legenda sotto lo strato nel pannello (core/legenda-pannello.js)
   strati: [{

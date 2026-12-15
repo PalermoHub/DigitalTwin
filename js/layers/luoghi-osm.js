@@ -8,6 +8,7 @@ import { registraGlifo, layerGlifo, stileGlifo, simboloGlifo } from '../core/ico
 import { tl, t } from '../core/i18n.js';
 import { apriPopupScheda } from './popup-traffico.js';
 import { BISOGNI, bisogno, filtroBisogno, featureDaLuoghi, voceLuogoOsm, modelloPopupLuogoOsm } from './scheda-luoghi-osm.js';
+import { EVENTO, combina, condizione } from '../core/filtro-zona-punti.js';
 
 const SRC = 'luoghi-osm';
 const punti = b => `luoghi-osm-${b.id}`;
@@ -46,6 +47,15 @@ function collegaPopup(map) {
   }
 }
 
+function applicaFiltri(map) {
+  const zona = condizione('luoghi-osm');
+  for (const b of BISOGNI) {
+    const id = punti(b);
+    if (map.getLayer(id)) map.setFilter(id, combina(filtroBisogno(b), zona));
+  }
+  if (map.getLayer(HIT)) map.setFilter(HIT, zona);
+}
+
 function creaLegenda() {
   legenda = el('div', 'legenda legenda-monumenti legenda-luoghi-osm lg-luoghi-osm');
   legenda.hidden = true;
@@ -71,6 +81,8 @@ export default {
       map.setFilter(punti(b), filtroBisogno(b));
     }
     map.addLayer({ id: HIT, type: 'circle', source: SRC, paint: { 'circle-radius': 9, 'circle-opacity': 0 } });
+    applicaFiltri(map);
+    document.addEventListener(EVENTO, () => applicaFiltri(map));
     collegaPopup(map);
   },
   async avvia(map) {

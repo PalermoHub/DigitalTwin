@@ -10,6 +10,7 @@ import { MISSIONI, coloreMissione, nomeSoggetto, voceScheda, voceSintesi, voceTe
 import { contenutoDinamico, contenutoTendina, testoCopertura } from './scheda-pnrr-dom.js';
 import { conteggiAttuatori, elencoLuogo, firma, modelloTooltipLuogo, nomeProgetto, progettiDa, raggruppa } from './pnrr-luoghi.js';
 import { PR, iconaFette } from './marker-fette.js';
+import { EVENTO, combina, condizione, idAmmessi } from '../core/filtro-zona-punti.js';
 
 // Progetti del PNRR localizzati nella sola città di Palermo (open data di Italia Domani, dati/pnrr/, generati da scripts/pnrr.py).
 // Un punto per progetto con un indirizzo trovato nei civici (civico esatto o solo la via), o sulla sede dell'attuatore per le scuole e il
@@ -85,11 +86,13 @@ function filtroHit() {
 // Ridisegna i marker secondo i filtri. Le icone (una per combinazione di fette) servono solo a strato acceso.
 function aggiorna() {
   if (!mappa?.getLayer(HIT)) return;
-  mappa.setFilter(HIT, filtroHit());
+  mappa.setFilter(HIT, combina(filtroHit(), condizione('pnrr', undefined, 'cup')));
   if (!stratoAcceso || !progetti.length) return;
   luoghi = new Map();
   const features = [];
-  for (const l of raggruppa(progetti, filtri())) {
+  const idsZona = idAmmessi('pnrr');
+  const elenco = idsZona ? progetti.filter(p => idsZona.has(String(p.cup))) : progetti;
+  for (const l of raggruppa(elenco, filtri())) {
     luoghi.set(l.id, l);
     const icona = `pnrr-${firma(l.fette)}`;
     if (!immagini.has(icona)) { mappa.addImage(icona, iconaFette(l.fette), { pixelRatio: PR }); immagini.add(icona); }
@@ -258,6 +261,7 @@ export default {
     registraTooltipStrati(map, [{ layers: [PUNTI], icona: 'euro', sezione: 'PNRR', colore: p => coloreMissione(elencoLuogo(luogoDi(p))[0]?.missione) ?? '#495057', modello: p => modelloTooltipLuogo(luogoDi(p)), campione: campioneLuogo }]);
     map.on('mouseenter', PUNTI, () => { map.getCanvas().style.cursor = 'pointer'; });
     map.on('mouseleave', PUNTI, () => { map.getCanvas().style.cursor = ''; });
+    document.addEventListener(EVENTO, aggiorna);
     let popup = null;
     map.on('click', e => {
       if (map.getLayoutProperty(PUNTI, 'visibility') !== 'visible') return;

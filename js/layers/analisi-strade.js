@@ -10,6 +10,7 @@ import { aggiungiSorgentiRaggio, aggiungiLayerRaggio, creaLegendaRaggio, suCambi
 import { aggiungiLayerIsoviste, suCambioIsoviste, creaLegendaIsoviste, vistaDom } from './strade-isoviste.js';
 import { aggiungiSorgentiPercorso, aggiungiLayerPercorso, creaLegendaPercorso, suCambioPercorso } from './strade-percorso.js';
 import { coloreIncidenti, COLORI_INCIDENTI, NOMI_INCIDENTI, graficiIncidenti } from './strade-incidenti.js';
+import { EVENTO, combina, condizione } from '../core/filtro-zona-punti.js';
 
 // «Salite e discese di Palermo» (PalermoHub/analisi_strade) dentro il Digital Twin: strade e sentieri colorati per pendenza,
 // accessibilità universale, sensi di marcia e aree pedonali. I tracciati si leggono a mappa ferma, qualche secondo dopo l'avvio;
@@ -54,6 +55,7 @@ function carica(map) {
     leggi('sensi.geojson').catch(() => vuoto), leggi('aree_pedonali.geojson').catch(() => vuoto)]).then(([vie, acc, inc, rete, sensi, ped]) => {
     dati = { vie: new Map(vie.map(v => [v.id, v])), acc: acc?.vie ?? null, inc, geom: new Map(rete.features.map(f => [f.properties.id, f.geometry])), np: new Map(rete.features.map(f => [f.properties.id, f.properties.np])) };
     for (const f of rete.features) { f.properties.liv = dati.acc?.[f.properties.id]?.l ?? 'nd'; f.properties.inc = inc?.vie?.[f.properties.id]?.n ?? 0; } // accessibilità e incidenti sul tracciato, per colorarlo
+    sensi.features.forEach((f, i) => { f.properties = { ...(f.properties ?? {}), id: `s${i}` }; });
     map.getSource(SRC)?.setData(rete);
     map.getSource(SRC_SENSI)?.setData(sensi);
     map.getSource(SRC_PED)?.setData(ped);
@@ -89,6 +91,20 @@ function voce(id) {
   const v = dati?.vie.get(id);
   if (!v) return null;
   return voceVia(v, { acc: dati.acc?.[id], inc: dati.inc, dinamico: () => { const r = document.createElement('div'); r.append(profiloDom(id), vistaDom()); return r; } });
+}
+
+// Il filtro di zona si somma ai filtri propri di ogni strato (categoria dei tracciati, sensi, aree pedonali).
+function applicaFiltri(map) {
+  const rete = condizione('strade-rete');
+  const sensi = condizione('strade-sensi');
+  const ped = condizione('strade-pedonali');
+  if (map.getLayer(PEND)) map.setFilter(PEND, combina(['==', ['get', 'categoria'], 'strada'], rete));
+  if (map.getLayer(SENTIERI)) map.setFilter(SENTIERI, combina(['==', ['get', 'categoria'], 'sentiero'], rete));
+  if (map.getLayer(ACC)) map.setFilter(ACC, rete);
+  if (map.getLayer(INC)) map.setFilter(INC, combina(['==', ['get', 'categoria'], 'strada'], rete));
+  if (map.getLayer(HIT)) map.setFilter(HIT, rete);
+  for (const id of [SENSI, SENSI_FRECCE]) if (map.getLayer(id)) map.setFilter(id, sensi);
+  for (const id of [PED, PED_LINEA]) if (map.getLayer(id)) map.setFilter(id, ped);
 }
 
 function creaLegenda() {
@@ -171,6 +187,8 @@ export default {
         'icon-size': ['interpolate', ['linear'], ['zoom'], 15, 0.38, 18, 0.62], 'icon-allow-overlap': true, 'icon-ignore-placement': true } });
     // strato di interrogazione sempre presente: la scheda compare anche a strato spento
     map.addLayer({ id: HIT, type: 'line', source: SRC, minzoom: 12, paint: { 'line-width': 14, 'line-opacity': 0 } });
+    applicaFiltri(map);
+    document.addEventListener(EVENTO, () => applicaFiltri(map));
     aggiungiLayerIsoviste(map, { hit: HIT, via: viaIsoviste, sotto: punto => vieSotto(map, punto) });
     setTimeout(() => carica(map).catch(() => {}), 5000); // qualche secondo dopo l'avvio: la mappa può restare «in caricamento» e non diventare mai ferma
     map.once('click', () => carica(map).catch(() => {})); // il primo clic: la scheda ha bisogno dei dati

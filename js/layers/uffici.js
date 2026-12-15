@@ -9,6 +9,7 @@ import { coloraEdifici3d } from '../core/colori-3d.js';
 import { PR, iconaFette } from './marker-fette.js';
 import { tl } from '../core/i18n.js';
 import { apriPopupScheda } from './popup-traffico.js';
+import { EVENTO, combina, condizione, idAmmessi } from '../core/filtro-zona-punti.js';
 
 // Sedi degli uffici comunali (dati/uffici/sedi.geojson), tematizzate per area. Ogni sede è un'icona disegnata su canvas:
 // cerchio pieno se ospita una sola area, anello a fette colorate (una per area) se ne ospita più d'una; al centro l'icona dell'edificio (la dimensione cresce con il numero degli uffici).
@@ -50,7 +51,16 @@ function corpoPopup(m) {
 // In 3D l'edificio della sede si colora nel volume di edifici-3d, con il colore della sua area più numerosa tra quelle accese.
 const chiaveSede = id => { const [lon, lat] = geometrie.get(id).coordinates; return `${lon.toFixed(7)},${lat.toFixed(7)}`; };
 function colora3d() {
-  if (mappa) coloraEdifici3d(mappa, 'uffici', stratoAcceso ? coloriSedi(fidPerSede, dettagli, chiaveSede, accese) : null);
+  if (!mappa) return;
+  const ids = idAmmessi('uffici');
+  const dettagliZona = ids ? new Map([...dettagli].filter(([id]) => ids.has(String(id)))) : dettagli;
+  coloraEdifici3d(mappa, 'uffici', stratoAcceso ? coloriSedi(fidPerSede, dettagliZona, chiaveSede, accese) : null);
+}
+
+function applicaFiltri() {
+  const filtro = condizione('uffici');
+  for (const id of [PUNTI, HIT]) if (mappa?.getLayer(id)) mappa.setFilter(id, filtro);
+  colora3d();
 }
 
 // Ridisegna le sedi in base alle aree accese in legenda (le sedi senza aree accese spariscono).
@@ -154,6 +164,8 @@ export default {
     registraTooltipStrati(map, [{ layers: [PUNTI], icona: 'uffici', sezione: 'Uffici comunali', colore: p => aree.find(x => x.area === modelloPopupSede(completo(p)).aree[0]?.area)?.colore ?? '#495057', campione: p => { const a = modelloPopupSede(completo(p)).aree; const col = a.length === 1 ? aree.find(x => x.area === a[0].area)?.colore : null; return col ? campioneTooltip('legenda-monumenti', ['monumenti-pallino', { background: col }]) : null; }, modello: p => modelloPopupSede(completo(p)) }]);
     map.on('mouseenter', PUNTI, () => { map.getCanvas().style.cursor = 'pointer'; });
     map.on('mouseleave', PUNTI, () => { map.getCanvas().style.cursor = ''; });
+    applicaFiltri();
+    document.addEventListener(EVENTO, applicaFiltri);
   },
   async avvia() {
     const dati = await (await fetch(urlDati('uffici/sedi.geojson'))).json();

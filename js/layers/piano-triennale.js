@@ -6,6 +6,7 @@ import { t, tl } from '../core/i18n.js';
 import { apriPopupScheda } from './popup-traffico.js';
 import { ANNUALITA, COLORE_APPROSSIMATO, SETTORI, accorcia, codici, coloreClasse, coloreSettore, euroCompatto, frase, indicePerCodice, modelloTooltip, nomeSettore, voceScheda, voceSintesi, voceTendina } from './scheda-piano-triennale.js';
 import { contenutoDinamico, contenutoTendina } from './scheda-piano-triennale-dom.js';
+import { EVENTO, condizione } from '../core/filtro-zona-punti.js';
 
 // Programma triennale dei lavori pubblici 2026-2028 del Comune di Palermo (DCC 553/2026), dati in dati/piano-triennale/ (scripts/piano_triennale.py):
 // 548 interventi per 4,37 miliardi di euro, di cui 454 con almeno una geometria (punti, linee, poligoni) ricavata dalle tavole del Programma.
@@ -45,7 +46,7 @@ const eTipo = tipo => ['==', ['get', 'tipo'], tipo];
 
 // Filtri della legenda (annualità e settore), uguali per lo strato disegnato e per quello «hit».
 function filtro(tipo) {
-  const f = [eTipo(tipo), filtroInsieme(classeDi, annualita, 4), filtroInsieme(['get', 'settore'], settori, SETTORI.length)].filter(Boolean);
+  const f = [eTipo(tipo), filtroInsieme(classeDi, annualita, 4), filtroInsieme(['get', 'settore'], settori, SETTORI.length), condizione('piano-triennale', undefined, 'cod')].filter(Boolean);
   return f.length > 1 ? ['all', ...f] : f[0];
 }
 
@@ -159,6 +160,7 @@ export default {
       map.on('mouseenter', id, () => { map.getCanvas().style.cursor = 'pointer'; });
       map.on('mouseleave', id, () => { map.getCanvas().style.cursor = ''; });
     }
+    document.addEventListener(EVENTO, applicaFiltri);
   },
   async avvia() {
     const leggi = nome => fetch(urlDati(`piano-triennale/${nome}`)).then(r => r.json());

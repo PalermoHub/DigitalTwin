@@ -5,6 +5,7 @@ import { filtroInsieme, voceFiltro } from '../core/legenda.js';
 import { modelloPopup, vociIncendi } from './scheda-incendi.js';
 import { tl } from '../core/i18n.js';
 import { apriPopupScheda } from './popup-traffico.js';
+import { EVENTO, combina, condizione } from '../core/filtro-zona-punti.js';
 
 // Incendi nel Comune di Palermo dal Censimento Incendi della Regione Siciliana (un layer per anno sul server, un solo PMTiles qui, zoom 12–18).
 // Colori e trasparenza di ogni anno sono quelli della simbologia del server e viaggiano dentro ogni feature (`colore`, `bordo`, `opacita`):
@@ -17,6 +18,7 @@ const HIT = 'incendi-hit';
 const MAX_NELLA_SCHEDA = 6;
 
 let legenda = null;
+let mappa = null;
 let anni = [];
 let accesi = null; // anni accesi in legenda (null = tutti)
 
@@ -44,10 +46,14 @@ function apriPopup(map, lista, e, precedente) {
   return apriPopupScheda(map, { precedente, sezione: 'Incendi', icona: 'incendio', colore: p.colore, modello, punto: e.point, lngLat: e.lngLat });
 }
 
+const chiaveIncendio = ['concat', ['to-string', ['get', 'anno']], '-', ['to-string', ['get', 'id']]];
+
 function applicaFiltro(map) {
-  const f = accesi ? filtroInsieme(['get', 'anno'], accesi, anni.length) : null;
+  const zona = condizione('incendi', undefined, chiaveIncendio);
+  const f = combina(accesi ? filtroInsieme(['get', 'anno'], accesi, anni.length) : null, zona);
   map.setFilter(FILL, f);
   map.setFilter(BORDO, f);
+  if (map.getLayer(HIT)) map.setFilter(HIT, zona);
 }
 
 function simbolo(a) {
@@ -90,6 +96,7 @@ export default {
     map.addSource(SRC, { type: 'vector', url: pmt('incedi/incendi.pmtiles') });
   },
   aggiungiLayer(map) {
+    mappa = map;
     const nascosto = { visibility: 'none' };
     map.addLayer({
       id: FILL, type: 'fill', source: SRC, 'source-layer': 'incendi', minzoom: 12, layout: nascosto,
@@ -111,6 +118,8 @@ export default {
     registraTooltipStrati(map, [{ layers: [FILL], icona: 'incendio', sezione: 'Incendi', colore: p => p.colore, campione: p => campioneTooltip('legenda-incendi', simbolo({ colore: p.colore, bordo: p.bordo, opacita: p.opacita })), modello: modelloPopup }]);
     map.on('mouseenter', FILL, () => { map.getCanvas().style.cursor = 'pointer'; });
     map.on('mouseleave', FILL, () => { map.getCanvas().style.cursor = ''; });
+    document.addEventListener(EVENTO, () => applicaFiltro(mappa));
+    applicaFiltro(map);
   },
   async avvia(map) {
     const dati = await (await fetch(urlDati('incedi/anni.json'))).json();

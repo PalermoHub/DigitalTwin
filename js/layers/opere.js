@@ -10,6 +10,7 @@ import { SETTORI, coloreSettore, nomeSettore, nomeSoggetto, titoloOpera, voceSch
 import { contenutoDinamico, contenutoTendina, testoCopertura } from './scheda-opere-dom.js';
 import { conteggiTitolari, elencoLuogo, firma, modelloTooltipLuogo, opereDa, raggruppa } from './opere-luoghi.js';
 import { PR, iconaFette } from './marker-fette.js';
+import { EVENTO, combina, condizione, idAmmessi } from '../core/filtro-zona-punti.js';
 
 // Opere pubbliche localizzate nella sola città di Palermo (open data BDAP-MOP della Ragioneria generale dello Stato, dati/opere/, generati da
 // scripts/opere.py): Comune, Città Metropolitana, ANAS, IACP, aziende sanitarie, Università…
@@ -84,11 +85,13 @@ function filtroHit() {
 // Ridisegna i marker secondo i filtri. Le icone (una per combinazione di fette) servono solo a strato acceso.
 function aggiorna() {
   if (!mappa?.getLayer(HIT)) return;
-  mappa.setFilter(HIT, filtroHit());
+  mappa.setFilter(HIT, combina(filtroHit(), condizione('opere', undefined, 'cup')));
   if (!stratoAcceso || !opere.length) return;
   luoghi = new Map();
   const features = [];
-  for (const l of raggruppa(opere, filtri())) {
+  const idsZona = idAmmessi('opere');
+  const elenco = idsZona ? opere.filter(p => idsZona.has(String(p.cup))) : opere;
+  for (const l of raggruppa(elenco, filtri())) {
     luoghi.set(l.id, l);
     const icona = `opere-${firma(l.fette)}`;
     if (!immagini.has(icona)) { mappa.addImage(icona, iconaFette(l.fette), { pixelRatio: PR }); immagini.add(icona); }
@@ -258,6 +261,7 @@ export default {
     registraTooltipStrati(map, [{ layers: [PUNTI], icona: 'cantiere', sezione: 'Opere pubbliche', colore: p => coloreSettore(elencoLuogo(luogoDi(p))[0]?.settore) ?? '#495057', modello: p => modelloTooltipLuogo(luogoDi(p)), campione: campioneLuogo }]);
     map.on('mouseenter', PUNTI, () => { map.getCanvas().style.cursor = 'pointer'; });
     map.on('mouseleave', PUNTI, () => { map.getCanvas().style.cursor = ''; });
+    document.addEventListener(EVENTO, aggiorna);
     let popup = null;
     map.on('click', e => {
       if (map.getLayoutProperty(PUNTI, 'visibility') !== 'visible') return;

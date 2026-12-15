@@ -5,6 +5,7 @@ import { ZOOM_BASE } from './sicurezza-filtro.js';
 import { registraTooltip, disegnaVoceTooltip } from '../core/tooltip.js';
 import { filtroInsieme, voceFiltro, voceStrato } from '../core/legenda.js';
 import { t as tr, tl } from '../core/i18n.js';
+import { EVENTO, combina, condizione } from '../core/filtro-zona-punti.js';
 
 // Sicurezza stradale (studio «Rete stradale», fase 2): tasso di incidenti per km sugli archi, hotspot Gi* a griglia da 250 m
 // e incidenti puntuali 2015–2023 (il 2019 non è nel dataset pulito). Strati spenti di default; i layer «hit» sono sempre
@@ -34,6 +35,9 @@ function el(tag, classe, testo) {
 // Il filtro degli incidenti passa da quello del pannello (sicurezza-filtro.js), collegato da app.js.
 export const legendaSicurezza = { suTipologie: () => {} };
 const sezioni = {};
+const riapplicatori = [];
+const zonaArchi = () => condizione('sicurezza-archi', undefined, ['to-string', ['get', 'arco_id']]);
+const zonaHotspot = () => condizione('sicurezza-hotspot', undefined, ['to-string', ['get', 'cell_id']]);
 function creaLegenda(_gruppo, map) {
   const box = el('div', 'legenda legenda-sicurezza lg-sicurezza');
   const tratto = (colore, extra = '') => { const i = el('i', `sicurezza-tratto ${extra}`.trim()); i.style.background = colore; return i; };
@@ -46,8 +50,9 @@ function creaLegenda(_gruppo, map) {
     box.append(s);
   };
   // un insieme di voci con una casella ciascuna; `applica` riceve l'insieme dei valori accesi
-  const gruppoFiltri = (voci, applica) => {
+  const gruppoFiltri = (voci, applica, conZona = true) => {
     const accesi = new Set(voci.map(([valore]) => valore));
+    if (conZona) riapplicatori.push(() => applica(accesi, voci.length));
     return voci.map(([valore, simbolo, testo]) => voceFiltro(simbolo, testo, acceso => {
       acceso ? accesi.add(valore) : accesi.delete(valore);
       applica(accesi, voci.length);
@@ -57,19 +62,22 @@ function creaLegenda(_gruppo, map) {
     COLORI_TASSO.map((c, i) => [i, tratto(c), tr('sicurezza.tasso', { livello: tl(ETICHETTE_TASSO[i]) })]),
     (accesi, n) => {
       const sel = filtroInsieme(['get', 'classe'], accesi, n);
-      map.setFilter(L.archi, sel ? ['all', ['has', 'classe'], sel] : ['has', 'classe']);
+      map.setFilter(L.archi, combina(sel ? ['all', ['has', 'classe'], sel] : ['has', 'classe'], zonaArchi()));
     }));
   sezione(L.pericolose, 'Vie più pericolose', [voceStrato(tratto(COLORE_PERICOLOSE, 'sicurezza-tratto--spesso'), 'Le 20 vie con più gravità per km', 'sicurezza-pericolose')]);
   sezione(L.hotspot, 'Hotspot (confidenza)', gruppoFiltri(
     COLORI_HOTSPOT.map(([c, t]) => [Number.parseInt(t, 10), tratto(c), t]),
-    (accesi, n) => { for (const id of [L.hotspot, L.hitHotspot]) map.setFilter(id, filtroInsieme(['get', 'livello_gravita'], accesi, n)); }));
+    (accesi, n) => {
+      const f = filtroInsieme(['get', 'livello_gravita'], accesi, n);
+      for (const id of [L.hotspot, L.hitHotspot]) map.setFilter(id, combina(f, zonaHotspot()));
+    }));
   sezione(L.incidenti, 'Incidenti (da zoom 14)', gruppoFiltri(
     Object.entries(GRAVITA).map(([k, g]) => {
       const p = el('i', 'sicurezza-pallino');
       p.style.background = g.colore;
       return [k, p, g.nome];
     }),
-    (accesi, n) => legendaSicurezza.suTipologie(accesi.size >= n ? null : [...accesi])));
+    (accesi, n) => legendaSicurezza.suTipologie(accesi.size >= n ? null : [...accesi]), false));
   box.hidden = true;
   document.getElementById('legende').append(box);
   legenda = box;
@@ -144,6 +152,12 @@ export default {
     map.addLayer({ id: L.hitArchi, type: 'line', source: 'sicurezza-archi', 'source-layer': 'archi', minzoom: 13, paint: { 'line-width': 12, 'line-opacity': 0 } });
     map.addLayer({ id: L.hitHotspot, type: 'fill', source: 'sicurezza-hotspot', 'source-layer': 'hotspot', minzoom: 10, paint: { 'fill-opacity': 0 } });
     map.addLayer({ id: L.hitIncidenti, type: 'circle', source: 'sicurezza-incidenti', 'source-layer': 'incidenti', minzoom: ZOOM_MIN_PUNTI, paint: { 'circle-radius': 9, 'circle-opacity': 0 } });
+    const applicaZona = (m) => {
+      m.setFilter(L.pericolose, combina(['has', 'via_rango'], zonaArchi()));
+      for (const f of riapplicatori) f();
+    };
+    document.addEventListener(EVENTO, () => applicaZona(map));
+    applicaZona(map);
     collegaTooltip(map);
   },
   legendaPerStrato: true, // ogni sezione della legenda sta sotto il proprio strato (core/legenda-pannello.js)

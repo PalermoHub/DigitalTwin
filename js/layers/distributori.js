@@ -7,6 +7,7 @@ import { modelloPopupDistributore, vociDistributori, distributoriVicini, CARBURA
 import { tl } from '../core/i18n.js';
 import { raggioVicini } from '../core/raggio-vicini.js';
 import { registraBadge, layerBadge, espressioneBadge, stileBadge, simboloBadge } from '../core/icone-mappa.js';
+import { EVENTO, combina, condizione } from '../core/filtro-zona-punti.js';
 
 // Distributori di carburante di Palermo (dati/distributori/distributori.geojson, rigenerato ogni giorno da un workflow dai CSV del MIMIT:
 // anagrafica degli impianti e prezzi comunicati dai gestori). Un punto per impianto, colorato per bandiera (marchio).
@@ -40,7 +41,7 @@ function applicaFiltri() {
   const carburanti = accesi.carburante.size >= CARBURANTI.length ? null
     : ['any', ...[...accesi.carburante].map(c => ['in', c, ['get', 'carburanti']])];
   const filtri = [filtroInsieme(['get', 'marchio'], accesi.marchio, MARCHI.length), carburanti].filter(Boolean);
-  const filtro = filtri.length ? ['all', ...filtri] : null;
+  const filtro = combina(filtri.length ? ['all', ...filtri] : null, condizione('distributori'));
   for (const id of [PUNTI, HIT]) mappa?.getLayer(id) && mappa.setFilter(id, filtro);
 }
 
@@ -130,6 +131,7 @@ export default {
     }]);
     map.on('mouseenter', PUNTI, () => { map.getCanvas().style.cursor = 'pointer'; });
     map.on('mouseleave', PUNTI, () => { map.getCanvas().style.cursor = ''; });
+    document.addEventListener(EVENTO, applicaFiltri);
   },
   async avvia() {
     const fc = await (await fetch(urlDati('distributori/distributori.geojson'))).json(); // già in cache: è il file della sorgente

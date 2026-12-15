@@ -1,13 +1,15 @@
 """Statistiche precalcolate per circoscrizione, quartiere e UPL (modalita' «Analizza il territorio»).
 
 Ogni strato si aggrega a livello UPL e poi si somma verso l'alto: quartieri e circoscrizioni tornano
-con le UPL per costruzione. Uscita: dati/territorio/zone-statistiche.json e dati/territorio/zone-punti.json (id dei punti per UPL).
+con le UPL per costruzione. Uscita: dati/territorio/zone-statistiche.json e dati/territorio/zone-punti.json (id di punti, linee e poligoni per UPL).
 Uso: python3 scripts/zone_statistiche.py [--confini percorso.pmtiles] [--out percorso.json] [--out-punti percorso.json]
 """
+import json
 from pathlib import Path
 
 import geopandas as gpd
 import pandas as pd
+from shapely.geometry import Point
 
 ROOT = Path(__file__).resolve().parents[1]
 DATI = ROOT / "dati"
@@ -32,27 +34,137 @@ def assegna_punti(punti: gpd.GeoDataFrame, zone: gpd.GeoDataFrame) -> pd.Series:
     return unite["chiave"].reindex(punti.index)
 
 
-def punti_per_upl(punti: gpd.GeoDataFrame, zone: gpd.GeoDataFrame, campo_id: str = "id") -> dict[str, list[str]]:
-    """Id dei punti per UPL (indice della UPL in `zone`, come stringa); i punti fuori da tutte le UPL non compaiono."""
-    chiavi = assegna_punti(punti, zone)
+def _testo_id(valore, campo):
+    if pd.isna(valore):
+        raise ValueError(f"Elemento senza {campo!r}")
+    if isinstance(valore, float) and valore.is_integer():
+        return str(int(valore))
+    return str(valore)
+
+
+def _id_riga(elementi: gpd.GeoDataFrame, indice, cfg: dict) -> str:
+    campi = cfg.get("campi_id") or [cfg.get("campo_id", "id")]
+    for campo in campi:
+        valore = elementi.at[indice, campo]
+        if not pd.isna(valore):
+            return _testo_id(valore, campo)
+    raise ValueError(f"Elemento senza id {campi!r} nella riga {indice}")
+
+
+def _assegna_elementi(elementi: gpd.GeoDataFrame, zone: gpd.GeoDataFrame, modo: str) -> pd.DataFrame:
+    if elementi.crs != zone.crs:
+        elementi = elementi.to_crs(zone.crs)
+    if modo == "within":
+        unite = gpd.sjoin(elementi[["geometry"]], zone[["chiave", "geometry"]], how="left", predicate="within")
+        return unite[~unite.index.duplicated(keep="first")]
+    return gpd.sjoin(elementi[["geometry"]], zone[["chiave", "geometry"]], how="inner", predicate="intersects")
+
+
+def elementi_per_upl(elementi: gpd.GeoDataFrame, zone: gpd.GeoDataFrame, cfg: dict) -> dict[str, list[str]]:
+    """Id degli elementi per UPL (indice della UPL in `zone`, come stringa), senza duplicati dentro la stessa UPL.
+
+    I punti usano `within` (un punto sta in una sola UPL); linee e poligoni usano `intersects` (compaiono in ogni UPL toccata)."""
+    modo = cfg.get("modo", "within")
+    if cfg.get("prefisso_id"):
+        elementi = elementi.reset_index(drop=True)
+        valori = [f"{cfg['prefisso_id']}{i}" for i in range(len(elementi))]
+        chiavi = assegna_punti(elementi, zone) if modo == "within" else None
+        if modo != "within":
+            unite = _assegna_elementi(elementi, zone, modo)
+            indici = {chiave: str(i) for i, chiave in enumerate(zone["chiave"])}
+            uscita: dict[str, list[str]] = {}
+            visti: dict[str, set[str]] = {}
+            for indice, chiave in unite.set_index(unite.index)["chiave"].items():
+                if pd.isna(chiave):
+                    continue
+                ident = valori[indice]
+                gruppo = visti.setdefault(indici[chiave], set())
+                if ident not in gruppo:
+                    gruppo.add(ident)
+                    uscita.setdefault(indici[chiave], []).append(ident)
+            return uscita
+        valori_serie = pd.Series(valori, index=elementi.index)
+        uscita = {}
+        indici = {chiave: str(i) for i, chiave in enumerate(zone["chiave"])}
+        for indice, chiave in chiavi.items():
+            if pd.isna(chiave):
+                continue
+            uscita.setdefault(indici[chiave], []).append(valori_serie.at[indice])
+        return uscita
+    unite = _assegna_elementi(elementi, zone, modo)
     indici = {chiave: str(i) for i, chiave in enumerate(zone["chiave"])}
-    uscita: dict[str, list[str]] = {}
-    for indice, chiave in chiavi.items():
+    uscita = {}
+    visti = {}
+    for indice, chiave in unite["chiave"].items():
         if pd.isna(chiave):
             continue
-        valore = punti.at[indice, campo_id]
-        if pd.isna(valore):
-            raise ValueError(f"Punto senza {campo_id!r} nella riga {indice}")
-        uscita.setdefault(indici[chiave], []).append(str(valore))
+        ident = _id_riga(elementi, indice, cfg)
+        gruppo = visti.setdefault(indici[chiave], set())
+        if ident not in gruppo:
+            gruppo.add(ident)
+            uscita.setdefault(indici[chiave], []).append(ident)
     return uscita
 
 
+def punti_per_upl(punti: gpd.GeoDataFrame, zone: gpd.GeoDataFrame, campo_id: str = "id") -> dict[str, list[str]]:
+    """Id dei punti per UPL (indice della UPL in `zone`, come stringa); i punti fuori da tutte le UPL non compaiono."""
+    return elementi_per_upl(punti, zone, {"campo_id": campo_id, "modo": "within"})
+
+
+def _leggi_elementi(cfg: dict, dati: Path) -> gpd.GeoDataFrame:
+    if cfg.get("formato") == "luoghi_osm":
+        grezzo = json.loads((dati / cfg["file"]).read_text(encoding="utf-8"))
+        righe = []
+        for k, punti in (grezzo.get("bisogni") or {}).items():
+            for i, punto in enumerate(punti):
+                righe.append({"id": f"osm-{k}-{i}", "geometry": Point(punto[0], punto[1])})
+        return gpd.GeoDataFrame(righe, geometry="geometry", crs="EPSG:4326")
+    if cfg.get("glob"):
+        pezzi = [gpd.read_file(p) for p in sorted(dati.glob(cfg["glob"]))]
+        elementi = gpd.GeoDataFrame(pd.concat(pezzi, ignore_index=True), geometry="geometry", crs=pezzi[0].crs)
+    else:
+        elementi = gpd.read_file(dati / cfg["file"])
+    if cfg.get("campi_composti") and cfg.get("separatore"):
+        colonne = [elementi[c].astype("string").fillna("") for c in cfg["campi_composti"]]
+        elementi["_zona_id"] = colonne[0].str.cat(colonne[1:], sep=cfg["separatore"])
+    return elementi
+
+
+# Strati con id precalcolati per il filtro di zona (zone-punti.json): punti (`within`) e, per esteso,
+# linee e poligoni di strati locali (`intersects`). Gli id sono quelli delle proprietà della sorgente
+# (campo_id) oppure sintetici (prefisso_id), come li legge js/core/filtro-zona-punti.js.
+STRATI_FILTRO = {
+    **{k: {"file": v["file"], "campo_id": "id", "modo": "within"} for k, v in STRATI_PUNTUALI.items()},
+    "seggi": {"file": "scuole/seggi.geojson", "campo_id": "id", "modo": "within"},
+    "distributori": {"file": "distributori/distributori.geojson", "campo_id": "id", "modo": "within"},
+    "uffici": {"file": "uffici/sedi.geojson", "campo_id": "id", "modo": "within"},
+    "opere": {"file": "opere/opere.geojson", "campo_id": "cup", "modo": "within"},
+    "pnrr": {"file": "pnrr/pnrr.geojson", "campo_id": "cup", "modo": "within"},
+    "luoghi-osm": {"file": "camminabilita/luoghi_osm.json", "formato": "luoghi_osm", "modo": "within"},
+    "protezione-civile": {"file": "protezione-civile/aree.geojson", "campo_id": "id", "modo": "intersects"},
+    "trasporto-fermate": {"file": "trasporto/fermate.geojson", "campo_id": "id", "modo": "within"},
+    "trasporto-stazioni": {"file": "trasporto/ferrovia-fermate.geojson", "campo_id": "id", "modo": "within"},
+    "trasporto-linee": {"file": "trasporto/linee.geojson", "campo_id": "id", "modo": "intersects"},
+    "trasporto-ferrovia-linee": {"file": "trasporto/ferrovia-linee.geojson", "campo_id": "id", "modo": "intersects"},
+    "peba": {"file": "peba/peba.geojson", "campo_id": "codice", "modo": "intersects"},
+    "piano-triennale": {"file": "piano-triennale/interventi.geojson", "campo_id": "cod", "modo": "intersects"},
+    "mef-immobili": {"file": "mef-immobili/mef_immobili.geojson", "campi_id": ["id_poligono", "id_bene"], "modo": "intersects"},
+    "strade-rete": {"file": "analisi-strade/rete.geojson", "campo_id": "id", "modo": "intersects"},
+    "strade-sensi": {"file": "analisi-strade/sensi.geojson", "prefisso_id": "s", "modo": "intersects"},
+    "strade-pedonali": {"file": "analisi-strade/aree_pedonali.geojson", "campo_id": "id", "modo": "intersects"},
+    "incendi": {"glob": "incedi/incendi_*.geojson", "campi_composti": ["anno", "id"], "separatore": "-", "campo_id": "_zona_id", "modo": "intersects"},
+    "sicurezza-archi": {"file": "mobilita/sicurezza/archi.geojson", "campo_id": "arco_id", "modo": "intersects"},
+    "sicurezza-hotspot": {"file": "mobilita/sicurezza/hotspot.geojson", "campo_id": "cell_id", "modo": "intersects"},
+    "sicurezza-incidenti": {"file": "mobilita/sicurezza/incidenti.geojson", "campi_composti": ["arco_id", "anno", "Luogo"], "separatore": "|", "campo_id": "_zona_id", "modo": "within"},
+}
+
+
 def costruisci_punti(zone: gpd.GeoDataFrame, dati: Path = DATI) -> dict:
-    """Id dei punti di ogni strato puntuale per UPL: {'versione':1, 'upl':[chiave…], 'strati':{strato:{indice: [id…]}}}."""
+    """Id degli elementi di ogni strato per UPL: {'versione':1, 'upl':[chiave…], 'strati':{strato:{indice: [id…]}}}."""
     strati = {}
-    for id_strato, cfg in STRATI_PUNTUALI.items():
-        punti = gpd.read_file(dati / cfg["file"])
-        strati[id_strato] = punti_per_upl(punti, zone)
+    for id_strato, cfg in STRATI_FILTRO.items():
+        elementi = _leggi_elementi(cfg, dati)
+        strati[id_strato] = elementi_per_upl(elementi, zone, cfg)
     return {"versione": 1, "upl": list(zone["chiave"]), "strati": strati}
 
 
