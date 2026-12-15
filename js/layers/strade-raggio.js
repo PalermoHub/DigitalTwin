@@ -1,6 +1,5 @@
 import { urlDati } from '../core/config.js';
 import { localeIntl, tl } from '../core/i18n.js';
-import { titoloConInfo } from '../core/info-grafico.js';
 import { creaGrafo, nodoVicino } from './strade/percorso.js';
 import { raggio, PROFILI } from './strade/raggio.js';
 import { geoRaggio, SCALE_RAGGIO, espressioneColore, classeMinuti } from './strade/raggio-mappa.js';
@@ -83,7 +82,7 @@ function disegnaLegenda() {
   COLORI.forEach((c, k) => { const r = el('div', 'tb-voce'), i = el('i', 'incendi-campione'); i.style.background = c; i.style.borderColor = c; r.append(i, el('span', null, `${num(k * passo, passo < 1 ? 1 : 0)}–${num((k + 1) * passo, passo < 1 ? 1 : 0)} min`)); chiavi.append(r); });
   corpo.append(chiavi);
   if (ris && !ris.vuoto) {
-    corpo.append(titoloConInfo('h4', 'col-graf-titolo', tl('Strade raggiunte, per minuti'), 'strade-rag-classi'),
+    corpo.append(
       graficoColonne('strade-rag-classi', ris.km.map((v, k) => ({ etichetta: `${num((k + 1) * passo, passo < 1 ? 1 : 0)}′`, valore: v, colore: COLORI[k], breve: num(v, v < 10 ? 1 : 0), testo: `${num(v, 1)} km` })),
         { colore: COLORI[2], nota: tl(`In ${s.budget} minuti ${NOME_MEZZO[mezzoDi()] || 'a piedi'} si raggiungono ${num(ris.totale, 1)} km di strade e sentieri. Ogni colonna sono i chilometri raggiunti in quella fascia di tempo.`) }));
   } else if (s.origine) corpo.append(el('p', 'uffici-nota', 'Da questo punto, con queste scelte, non si raggiunge nessuna strada.'));

@@ -1,9 +1,9 @@
 {
  "data": "2026-12-15",
  "cosa": [
-  "Analisi strade",
   "Dove arrivo: strade raggiungibili entro un tempo",
-  "Percorso",
-  "Raggio mappa"
+  "Aggiunge «Dove arrivo» a «Analisi strade»: strade raggiungibili entro un tempo",
+  "Aggiunge incidenti e isocrone a «Analisi strade», con grafici e link all'app",
+  "Aggiunge le immagini delle card di «Analisi strade» e corregge il caricamento dei tracciati"
  ]
 }
