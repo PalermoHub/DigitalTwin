@@ -1,0 +1,67 @@
+"""Statistiche precalcolate per circoscrizione, quartiere e UPL (modalita' «Analizza il territorio»).
+
+Ogni strato si aggrega a livello UPL e poi si somma verso l'alto: quartieri e circoscrizioni tornano
+con le UPL per costruzione. Uscita: dati/territorio/zone-statistiche.json.
+Uso: python3 scripts/zone_statistiche.py [--confini percorso.pmtiles] [--out percorso.json]
+"""
+from pathlib import Path
+
+import geopandas as gpd
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+DATI = ROOT / "dati"
+
+# Strati a punti: id dello strato (come in js/layers/*.js) -> file e, se serve, il campo che li distingue.
+STRATI_PUNTUALI = {
+    "scuole": {"file": "scuole/scuole.geojson", "campo_tipo": "tipo"},
+    "monumenti": {"file": "monumenti/monumenti.geojson"},
+    "fontanelle": {"file": "fontanelle/fontanelle.geojson"},
+    "colonnine": {"file": "colonnine/colonnine.geojson"},
+    "alberi": {"file": "alberi_monumentali/alberi.geojson"},
+    "pronto-soccorso": {"file": "salute/pronto-soccorso.geojson"},
+}
+
+
+def assegna_punti(punti: gpd.GeoDataFrame, zone: gpd.GeoDataFrame) -> pd.Series:
+    """Chiave UPL di ogni punto (stesso indice di `punti`); NaN se cade fuori da tutte le zone."""
+    if punti.crs != zone.crs:
+        punti = punti.to_crs(zone.crs)
+    unite = gpd.sjoin(punti[["geometry"]], zone[["chiave", "geometry"]], how="left", predicate="within")
+    unite = unite[~unite.index.duplicated(keep="first")]  # un punto sul bordo va a una zona sola
+    return unite["chiave"].reindex(punti.index)
+
+
+def statistiche_punti(punti: gpd.GeoDataFrame, zone: gpd.GeoDataFrame, campo_tipo: str | None = None) -> dict[str, dict]:
+    """Per ogni UPL (anche quelle vuote): {n} oppure {n, tipi:{tipo:n}} se c'e' `campo_tipo`."""
+    chiavi = assegna_punti(punti, zone)
+    risultato = {k: ({"n": 0, "tipi": {}} if campo_tipo else {"n": 0}) for k in zone["chiave"]}
+    for indice, chiave in chiavi.items():
+        if pd.isna(chiave):
+            continue
+        voce = risultato[chiave]
+        voce["n"] += 1
+        if campo_tipo:
+            tipo = punti.at[indice, campo_tipo]
+            tipo = "n.d." if pd.isna(tipo) else str(tipo)
+            voce["tipi"][tipo] = voce["tipi"].get(tipo, 0) + 1
+    return risultato
+
+
+def _somma(a, b):
+    """Somma ricorsiva di numeri e dizionari; una chiave assente vale zero."""
+    if isinstance(a, dict) or isinstance(b, dict):
+        a, b = a if isinstance(a, dict) else {}, b if isinstance(b, dict) else {}
+        return {k: _somma(a.get(k, 0), b.get(k, 0)) for k in sorted(set(a) | set(b))}
+    return a + b
+
+
+def somma_su(upl: dict[str, dict]) -> dict[str, dict]:
+    """Da {chiave UPL: misure} a {'circ':…, 'quart':…, 'upl':…} sommando numeri e sotto-dizionari."""
+    uscita = {"circ": {}, "quart": {}, "upl": dict(upl)}
+    for chiave, misure in upl.items():
+        parti = chiave.split("|")
+        for livello, k in (("circ", parti[0]), ("quart", "|".join(parti[:2]))):
+            gia = uscita[livello].get(k)
+            uscita[livello][k] = misure if gia is None else _somma(gia, misure)
+    return uscita
