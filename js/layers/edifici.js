@@ -29,7 +29,7 @@ function aggiornaRosa() {
   if (!interruttore) { corpo.replaceChildren(); colora(null); return; }
   const f = edificiInVista(mappa);
   const c = f.length ? contaOrientamenti(f) : null;
-  corpo.replaceChildren(rosaOrientamenti(c));
+  corpo.replaceChildren(rosaOrientamenti(c, accesi.has('edifici3d') || accesi.has('edifici-foto') ? EDIFICI_3D_CHIARO : EDIFICATO_NEUTRAL));
   orientaVista(corpo, mappa.getBearing());
   colora(c?.validi ? coloriEdifici(c.assi, famiglie(c.settori)) : null);
 }

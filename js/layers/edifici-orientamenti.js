@@ -1,61 +1,51 @@
 // Rosa degli orientamenti degli edifici in vista (legenda di «Edificato», «Edifici 3D» e «Edifici fotorealistici»).
 // L'asse di ogni edificio è la direzione del suo lato più lungo, in gradi dal nord della mappa, da 0 a 180 (l'asse non ha verso).
-// Gli edifici quasi quadrati non hanno un asse maggiore: si contano a parte come «ambigui». Calcolo dagli edifici caricati in mappa.
+// Vale per tutti gli edifici, anche quasi quadrati (lì il lato più lungo può essere uno o l'altro dei due perpendicolari). Calcolo dagli edifici caricati in mappa.
 import { localeIntl, t } from '../core/i18n.js';
-import { titoloConInfo } from '../core/info-grafico.js';
+import { apriGrande, titoloConInfo } from '../core/info-grafico.js';
 
 export const ID_INFO = 'edifici-orientamenti';
 export const SETTORI = 36;          // da 5° ciascuno sui 180° dell'asse, poi specchiati: la rosa è simmetrica
-const ALLUNGAMENTO_MIN = 1.15;      // sotto questo rapporto lato lungo / lato corto l'asse è ambiguo
 const RAD = Math.PI / 180;
 export const COLORI = ['#c8693a', '#3f7f96']; // prima e seconda famiglia dominante
-export const COLORE_ALTRI = '#2f3e5c';      // asse valido fuori dalle due famiglie
-export const COLORE_AMBIGUO = '#b9b5a8';    // quasi quadrato: senza asse
+// Fuori dalle due famiglie: un colore per ciascuna delle 8 coppie di punti cardinali (N–S, NNE–SSO, NE–SO … NNO–SSE)
+export const COLORI_ALTRI = ['#6a4c93', '#5b8c3e', '#d4a72c', '#b8577a', '#2f3e5c', '#7a5c43', '#9aa83a', '#a23b3b'];
+/** Coppia di punti cardinali (0–7) del settore i, dal centro del settore. */
+export const coppia = i => Math.round((i + 0.5) * (180 / SETTORI) / 22.5) % 8;
 
-/** Asse (0–180°) e allungamento dell'anello esterno [[lng, lat], …]; null se degenere. */
+/** Asse (0–180°) dell'anello esterno [[lng, lat], …]: direzione del lato più lungo; null se degenere. */
 export function asseEdificio(anello) {
   if (!anello || anello.length < 4) return null;
   const k = Math.cos(anello[0][1] * RAD); // i gradi di longitudine accorciano con la latitudine
-  const p = anello.map(([x, y]) => [x * k, y]);
   let lungo = 0, az = 0;
-  for (let i = 1; i < p.length; i++) {
-    const dx = p[i][0] - p[i - 1][0], dy = p[i][1] - p[i - 1][1], l = Math.hypot(dx, dy);
+  for (let i = 1; i < anello.length; i++) {
+    const dx = (anello[i][0] - anello[i - 1][0]) * k, dy = anello[i][1] - anello[i - 1][1], l = Math.hypot(dx, dy);
     if (l > lungo) { lungo = l; az = Math.atan2(dx, dy); }
   }
-  if (!lungo) return null;
-  const c = Math.cos(az), s = Math.sin(az);
-  let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity;
-  for (const [x, y] of p) {
-    const u = x * s + y * c, v = x * c - y * s; // u lungo l'asse, v di traverso
-    if (u < a0) a0 = u; if (u > a1) a1 = u; if (v < b0) b0 = v; if (v > b1) b1 = v;
-  }
-  const lunghezza = a1 - a0, larghezza = b1 - b0;
-  if (!(lunghezza > 0) || !(larghezza > 0)) return null;
-  return { gradi: (((az / RAD) % 180) + 180) % 180, allungamento: Math.max(lunghezza, larghezza) / Math.min(lunghezza, larghezza) };
+  return lungo ? { gradi: (((az / RAD) % 180) + 180) % 180 } : null;
 }
 
 const anelli = g => (g?.type === 'Polygon' ? [g.coordinates[0]] : g?.type === 'MultiPolygon' ? g.coordinates.map(c => c[0]) : []);
 
-/** Conta gli assi dei poligoni: { settori: [n × SETTORI], validi, ambigui }. `features` GeoJSON; i doppioni (stesso id tra due tile) si contano una volta. */
+/** Conta gli assi dei poligoni: { settori: [n × SETTORI], validi, assi }. `features` GeoJSON; i doppioni (stesso id tra due tile) si contano una volta. */
 export function contaOrientamenti(features) {
   const settori = new Array(SETTORI).fill(0);
   const visti = new Set();
-  const assi = new Map(); // id edificio -> settore (0–35) oppure -1 se ambiguo: serve a colorare le impronte
-  let validi = 0, ambigui = 0;
+  const assi = new Map(); // id edificio -> settore (0–35): serve a colorare le impronte
+  let validi = 0;
   for (const f of features) {
     const id = f.id ?? f.properties?.fid;
     if (id != null) { if (visti.has(id)) continue; visti.add(id); }
     for (const anello of anelli(f.geometry)) {
       const a = asseEdificio(anello);
       if (!a) continue;
-      if (a.allungamento < ALLUNGAMENTO_MIN) { ambigui++; if (id != null) assi.set(id, -1); continue; }
       const k = Math.floor(a.gradi / (180 / SETTORI)) % SETTORI;
       settori[k]++;
       validi++;
       if (id != null && !assi.has(id)) assi.set(id, k); // un edificio con più parti prende l'asse della prima
     }
   }
-  return { settori, validi, ambigui, assi };
+  return { settori, validi, assi };
 }
 
 /** Le due famiglie dominanti: il picco più alto e il più alto tra i settori lontani almeno 45° (in asse). Ognuna copre ±10° del picco. */
@@ -70,17 +60,31 @@ export function famiglie(settori) {
   return [a, ...(b >= 0 && somma(b) ? [b] : [])].map(i => ({ centro: i, da: (i - 2 + n) % n, quota: somma(i) }));
 }
 
-/** Colore del settore: arancio e azzurro per le due famiglie, blu scuro per gli altri assi. */
+/** Colore del settore: arancio e azzurro per le due famiglie, per gli altri quello della coppia di punti cardinali. */
 export function coloreSettore(i, fam) {
   const n = SETTORI, k = fam.findIndex(f => ((i - f.da + n) % n) < 5);
-  return k < 0 ? COLORE_ALTRI : COLORI[k];
+  return k < 0 ? COLORI_ALTRI[coppia(i)] : COLORI[k];
 }
 
 /** {id edificio → colore}, per tematizzare le impronte (stessa mappa dei colori dei volumi 3D). */
 export function coloriEdifici(assi, fam) {
   const m = new Map();
-  for (const [id, k] of assi) m.set(id, k < 0 ? COLORE_AMBIGUO : coloreSettore(k, fam));
+  for (const [id, k] of assi) m.set(id, coloreSettore(k, fam));
   return m;
+}
+
+/** Voci della legenda dei colori in mappa: { colore, testo, n }. Le classi senza edifici si saltano.
+ *  `neutro` è il colore di fondo degli edifici non calcolati: voce senza conteggio. */
+export function vociColori({ settori }, fam, neutro) {
+  const passo = 180 / SETTORI;
+  const voci = fam.map((f, k) => ({ colore: COLORI[k], testo: t('edifici.rosa.chiave.famiglia', { da: Math.round(f.da * passo), a: Math.round((f.da + 5) * passo), c: `${punto16((f.da + 2.5) * passo)}–${punto16((f.da + 2.5) * passo + 180)}` }), n: f.quota }));
+  COLORI_ALTRI.forEach((colore, k) => {
+    const n = settori.reduce((x, v, i) => (coloreSettore(i, fam) === colore ? x + v : x), 0);
+    voci.push({ colore, testo: t('edifici.rosa.chiave.altri', { c: `${punto16(k * 22.5)}–${punto16(k * 22.5 + 180)}` }), n });
+  });
+  const piene = voci.filter(v => v.n > 0);
+  if (neutro) piene.push({ colore: neutro, testo: t('edifici.rosa.chiave.neutro'), n: null });
+  return piene;
 }
 
 // Punto cardinale a 16 settori (N, NNE, NE, ENE…) per un angolo dal nord; l'ovest prende la sigla della lingua.
@@ -97,11 +101,20 @@ function spicchio(r, a0, a1) {
   return `M0 0 L${pt(r, a0)} A${r.toFixed(1)} ${r.toFixed(1)} 0 0 1 ${pt(r, a1)} Z`;
 }
 
-/** Riquadro con la rosa. conteggi = { settori, validi, ambigui }; null = nessun edificio in vista. */
-export function rosaOrientamenti(conteggi) {
+/** Riquadro con la rosa. conteggi = { settori, validi }; null = nessun edificio in vista. */
+export function rosaOrientamenti(conteggi, neutro, grande = false) {
   const box = document.createElement('div');
   box.className = 'col-graf tb-graf rosa-edifici';
-  box.append(titoloConInfo('h4', 'col-graf-titolo', t(`info.${ID_INFO}.titolo`), ID_INFO));
+  const titolo = t(`info.${ID_INFO}.titolo`);
+  const ingrandisci = () => apriGrande(titolo, () => {
+    const copia = document.createElement('div');
+    copia.className = 'lg-edifici'; // stessi stili della legenda nel pannello
+    copia.append(rosaOrientamenti(conteggi, neutro, true));
+    const vista = box.querySelector('.rosa-vista')?.getAttribute('transform');
+    if (vista) copia.querySelector('.rosa-vista')?.setAttribute('transform', vista);
+    return copia;
+  });
+  box.append(titoloConInfo('h4', 'col-graf-titolo', titolo, ID_INFO, !grande && conteggi?.validi ? ingrandisci : undefined));
   if (!conteggi || !conteggi.validi) {
     const p = document.createElement('p');
     p.className = 'col-graf-nota';
@@ -109,7 +122,7 @@ export function rosaOrientamenti(conteggi) {
     box.append(p);
     return box;
   }
-  const { settori, validi, ambigui } = conteggi, n = settori.length, passo = 180 / n;
+  const { settori, validi } = conteggi, n = settori.length, passo = 180 / n;
   const fam = famiglie(settori);
   const colore = i => coloreSettore(i, fam);
   const R = 68, max = Math.max(...settori);
@@ -159,9 +172,23 @@ export function rosaOrientamenti(conteggi) {
   });
   legenda.append(riga);
   box.append(legenda);
+  const chiave = document.createElement('div');
+  chiave.className = 'rosa-chiave';
+  const titoloChiave = document.createElement('h5');
+  titoloChiave.textContent = t('edifici.rosa.chiave.titolo');
+  const elenco = document.createElement('ul');
+  for (const v of vociColori(conteggi, fam, neutro)) {
+    const li = document.createElement('li');
+    const campione = document.createElement('i');
+    campione.style.background = v.colore;
+    li.append(campione, v.n == null ? v.testo : `${v.testo}: ${num(v.n)}`);
+    elenco.append(li);
+  }
+  chiave.append(titoloChiave, elenco);
+  box.append(chiave);
   const nota = document.createElement('p');
   nota.className = 'col-graf-nota';
-  nota.textContent = t('edifici.rosa.nota', { q: num(quota, 0), n: num(validi), a: num(ambigui) }) + ' ' + t('edifici.rosa.specchio');
+  nota.textContent = t('edifici.rosa.nota', { q: num(quota, 0), n: num(validi) }) + ' ' + t('edifici.rosa.specchio');
   box.append(nota);
   return box;
 }

@@ -3056,6 +3056,11 @@ html.solo-scheda #scheda .scheda-corpo { overflow-y: auto; }
 .lg-edifici .rosa-switch[aria-checked="true"] { background: #c8693a; }
 .lg-edifici .rosa-switch[aria-checked="true"]::after { transform: translateX(13px); }
 .lg-edifici .rosa-switch:focus-visible { outline: 2px solid var(--accent, #c8693a); outline-offset: 2px; }
+.lg-edifici .rosa-edifici > div.rosa-chiave h5 { margin: 8px 0 4px; font-size: 10px; letter-spacing: .04em; text-transform: uppercase; color: var(--text); }
+.lg-edifici .rosa-chiave ul { list-style: none; margin: 0; padding: 0; }
+.lg-edifici .rosa-chiave li { display: flex; align-items: center; gap: 7px; font-size: 11px; line-height: 1.6; }
+.lg-edifici .rosa-chiave i { width: 12px; height: 12px; border-radius: 3px; border: 1px solid var(--border); flex: none; }
+.grafico-grande-popup .lg-edifici .rosa-svg { max-width: min(62vh, 100%); }
 .rosa-svg .rosa-vista-freccia { fill: #e8590c; stroke: var(--surface, #fff); stroke-width: .6; }
 /* Analizza il territorio: interruttore nei filtri di zona, percorso e schede dei dati della zona */
 .analisi-switch { display: flex; align-items: center; gap: 10px; width: 100%; margin: 10px 0 4px; padding: 6px 0; border: 0; background: none; color: var(--text); font-size: var(--fs-sm); font-weight: 700; cursor: pointer; }

@@ -1,7 +1,9 @@
 {
  "data": "2026-12-16",
  "cosa": [
-  "Confini",
+  "Edifici orientamenti",
+  "Edifici",
+  "Accende il confine del livello figlio e aggiunge l'interruttore «Zone cliccabili»",
   "Fa funzionare i poligoni delle zone come filtri anche senza «Analizza il territorio»"
  ]
 }
