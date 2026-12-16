@@ -212,6 +212,28 @@ export const PASSI = [
     scena: { strati: [], centro: CENTRO, zoom: 13, rail: 'btn-gruppo-filtri', ricerca: { testo: 'Maqueda' } },
   },
   {
+    id: 'zona-clic',
+    gruppo: 'funzioni',
+    titolo: 'Scegliere una zona con un clic',
+    statico: true,
+    paragrafi: [
+      'Con il tab «Filtri» aperto, l\'interruttore «Selezione automatica del territorio» (acceso all\'inizio; c\'è anche nel tab «Opzioni») fa sì che le circoscrizioni, i quartieri e le UPL reagiscano al mouse: passandoci sopra il cursore diventa un mirino e il poligono si evidenzia; un clic sceglie quella zona come filtro e accende da solo il confine del livello successivo, così il clic dopo scende di un livello (circoscrizione, quartiere, UPL). Si può scegliere la zona anche dai tre menu «Circoscrizione», «Quartiere» e «UPL», e le due strade danno lo stesso risultato. Spento l\'interruttore, i poligoni non reagiscono e la zona si sceglie solo dai menu.',
+      'A cosa serve: con una zona scelta gli strati accesi mostrano e contano soltanto gli elementi di quella porzione di territorio, e la mappa e il pannello coincidono. Non serve cercare gli elementi uno a uno né scorrere tutta la città: basta accendere gli strati che interessano e scegliere la zona con un clic. Una zona scelta compare come etichetta sulla mappa, con la «x» per toglierla; togliendola gli elementi tornano tutti.',
+    ],
+    immagine: { file: 'img/guida/passi/zona-clic.webp', alt: 'Il tab Filtri con una circoscrizione e un quartiere scelti: sulla mappa restano evidenziati e gli strati accesi mostrano solo gli elementi della zona.', didascalia: 'Zona scelta (circoscrizione e quartiere): la mappa mostra solo i suoi elementi.' },
+  },
+  {
+    id: 'analisi-territorio',
+    gruppo: 'funzioni',
+    titolo: 'Analizzare il territorio',
+    statico: true,
+    paragrafi: [
+      'Sotto i tre menu, l\'interruttore «Analizza il territorio» fa scendere a clic da circoscrizione a quartiere a UPL e, per ogni strato acceso, mostra una scheda con i numeri della zona scelta e un grafico. In alto il percorso (Palermo › circoscrizione › quartiere › UPL) permette di risalire con un clic.',
+      'Per esempio, con lo strato «Scuole e asili» acceso e la circoscrizione IV scelta, la scheda riporta il totale delle scuole e le barre per tipo (plesso scolastico, sede dell\'istituto, asilo nido). Accendendo o spegnendo uno strato la sua scheda compare o sparisce; spegnendo l\'interruttore la zona viene azzerata e i confini tornano come prima.',
+    ],
+    immagine: { file: 'img/guida/passi/analisi-territorio.webp', alt: 'Il tab Filtri con «Analizza il territorio» acceso: il percorso Palermo › IV · Mezzomonreale e la scheda «Scuole» con il totale e le barre per tipo; sulla mappa la circoscrizione evidenziata con i suoi quartieri.', didascalia: '«Analizza il territorio»: i numeri della zona per lo strato Scuole e asili.' },
+  },
+  {
     id: 'chat-bot',
     gruppo: 'funzioni',
     titolo: 'Talia e i pulsanti dei filtri',

@@ -81,6 +81,22 @@ Turning the switch off clears the area and the boundaries go back as they were; 
 
 ---
 
+## Choosing the area with a click: what it is for
+
+Keywords: automatic territory selection, area, click on the polygon, area filter, only my area, load the data of a neighbourhood, district, neighbourhood, UPL, crosshair, switch.
+
+Typical questions: What is automatic territory selection for? How do I see only the data of one neighbourhood? How do I limit the map to one area? How do I pick a district with a click?
+
+It lets you **work on one portion of territory only** without scrolling the whole city. You switch on the layers you care about, then pick the area, and the layers show and count **only the elements of that area**; the map and the panel say the same things. For example, with «Council schools and nurseries» on and a district picked, only the schools of that district stay on the map.
+
+Two ways to pick the area, with the same result:
+1. **With a click on the map.** In the **Filters** tab (or in the **Options** tab, Overlay group) the **«Automatic territory selection»** switch is on at first. With a boundary level switched on, when you move the mouse over a district, a neighbourhood or a UPL the cursor becomes a crosshair and the polygon is highlighted; a click picks the area and switches on the next level's boundary by itself, so the next click goes down one level (district, neighbourhood, UPL).
+2. **From the three menus** «District», «Neighbourhood» and «UPL» in the Filters tab.
+
+The picked area appears as a label on the map, with an «x» to remove it; once removed, all the elements come back. With the switch off the polygons do not react and the area is picked only from the menus; the switch choice is remembered. For the figures of the area, with a chart, there is «Analyse the territory» (previous section). The app guide (entries «Choosing an area with a click» and «Analysing the territory») has screenshots.
+
+---
+
 ## Live Zoom: the map follows the filters
 
 Keywords: live zoom, real-time zoom, fit the map, frame the results, follow the filters, switch, overlay.

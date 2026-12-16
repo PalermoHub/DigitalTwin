@@ -81,6 +81,22 @@ Spegnendo l'interruttore la zona viene azzerata e i confini tornano come prima; 
 
 ---
 
+## Scegliere la zona con un clic: a cosa serve
+
+Parole chiave: selezione automatica del territorio, zona, clic sul poligono, filtro di zona, solo la mia zona, caricare i dati di un quartiere, circoscrizione, quartiere, UPL, mirino, interruttore.
+
+Domande tipiche: A cosa serve la selezione automatica del territorio? Come vedo solo i dati di un quartiere? Come limito la mappa a una zona? Come scelgo una circoscrizione con un clic?
+
+Serve a **lavorare su una sola porzione di territorio** senza scorrere tutta la città. Si accendono gli strati che interessano, poi si sceglie la zona e gli strati mostrano e contano **solo gli elementi di quella zona**; la mappa e il pannello dicono le stesse cose. Per esempio, accesa «Scuole e asili comunali» e scelta una circoscrizione, restano in mappa solo le scuole di quella circoscrizione.
+
+Due modi per scegliere la zona, con lo stesso risultato:
+1. **Con un clic sulla mappa.** Nel tab **Filtri** (o nel tab **Opzioni**, gruppo Overlay) l'interruttore **«Selezione automatica del territorio»** è acceso all'inizio. Con un livello di confini acceso, passando il mouse su una circoscrizione, un quartiere o una UPL il cursore diventa un mirino e il poligono si evidenzia; un clic sceglie la zona e accende da solo il confine del livello successivo, così il clic dopo scende di un livello (circoscrizione, quartiere, UPL).
+2. **Dai tre menu** «Circoscrizione», «Quartiere» e «UPL» del tab Filtri.
+
+La zona scelta compare come etichetta sulla mappa, con la «x» per toglierla; togliendola, gli elementi tornano tutti. Spento l'interruttore i poligoni non reagiscono e la zona si sceglie solo dai menu; la scelta dell'interruttore si ricorda. Per i numeri della zona, con grafico, c'è «Analizza il territorio» (sezione precedente). Nella guida dell'app (voci «Scegliere una zona con un clic» e «Analizzare il territorio») ci sono gli screenshot.
+
+---
+
 ## Live Zoom: la mappa segue i filtri
 
 Parole chiave: live zoom, zoom in tempo reale, adatta la mappa, inquadrare i risultati, seguire i filtri, interruttore, overlay.
