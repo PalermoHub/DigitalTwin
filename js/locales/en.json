@@ -4574,7 +4574,7 @@
   "analisi.errore": "Could not load the area data. Please try again shortly.",
   "analisi.nessuno": "Turn on a layer (population, schools, buildings…) to see its data for this area.",
   "spaccato.titolo": "3D cutaway",
-  "spaccato.aiuto": "Click on the aerial photo to pick a spot (you can then drag it) and set the radius.",
+  "spaccato.aiuto": "The crosshair marks the centre: drag the circle to move it (or click on the photo), then set the radius.",
   "spaccato.raggio": "Radius",
   "spaccato.strati": "Layers",
   "spaccato.apri": "Open the cutaway",

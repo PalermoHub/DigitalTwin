@@ -32,3 +32,8 @@ body.spaccato :is(.scheda-talia, .scheda-stampa, .scheda-strato) { display: none
 @media (max-width: 720px) {
   .sp-pannello { width: auto; right: 12px; max-height: 42%; }
 }
+/* crocetta al centro del cerchio: tratto bianco bordato di scuro, si legge su qualsiasi foto */
+.sp-crocetta { width: 34px; height: 34px; pointer-events: none; }
+.sp-crocetta::before, .sp-crocetta::after { content: ''; position: absolute; background: #e6007e; box-shadow: 0 0 0 1.5px #fff; }
+.sp-crocetta::before { left: 16px; top: 0; width: 2px; height: 34px; }
+.sp-crocetta::after { top: 16px; left: 0; height: 2px; width: 34px; }

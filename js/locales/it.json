@@ -4574,7 +4574,7 @@
   "analisi.errore": "Non riesco a caricare i dati delle zone. Riprova tra poco.",
   "analisi.nessuno": "Accendi uno strato (popolazione, scuole, edifici…) per vederne i dati in questa zona.",
   "spaccato.titolo": "Spaccato 3D",
-  "spaccato.aiuto": "Clicca sulla foto aerea per scegliere il punto (poi puoi trascinarlo) e regola il raggio.",
+  "spaccato.aiuto": "La crocetta segna il centro: trascina il cerchio per spostarlo (o clicca sulla foto) e regola il raggio.",
   "spaccato.raggio": "Raggio",
   "spaccato.strati": "Strati",
   "spaccato.apri": "Apri lo spaccato",

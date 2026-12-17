@@ -4,7 +4,7 @@ import { t } from './core/i18n.js';
 import { CENTRO, LIMITI, STILE_AVVIO } from './core/config.js';
 import { mostraCerchio } from './core/cerchio-raggio.js';
 import { collegaScheda } from './core/scheda.js';
-import { RAGGIO, limitaRaggio, riquadro, elementi, STRATI } from './spaccato/modello.js';
+import { RAGGIO, limitaRaggio, inMetri, riquadro, elementi, STRATI } from './spaccato/modello.js';
 import { creaSonda, ripiegoFoto, FOTO } from './spaccato/sonda.js';
 import { creaScena } from './spaccato/scena.js';
 
@@ -44,21 +44,36 @@ map.on('load', () => {
   map.addSource('base-foto', FOTO);
   map.addLayer({ id: 'base-foto', type: 'raster', source: 'base-foto' });
   ripiegoFoto(map, 'base-foto');
-  disegnaCerchio();
+  scegliPunto(map.getCenter()); // si parte subito con il cerchio al centro della vista
 });
-// il punto si sceglie con un clic e si sposta trascinando il segnaposto (o cliccando altrove)
-const segnaposto = new maplibregl.Marker({ draggable: true, color: '#e6007e' });
+// Il punto è la crocetta al centro del cerchio: si sposta afferrando il cerchio in un punto qualsiasi (fuori si sposta
+// la mappa) oppure con un clic. La crocetta si vede soltanto: non intercetta il puntatore.
+const crocetta = Object.assign(document.createElement('div'), { className: 'sp-crocetta' });
+const segno = new maplibregl.Marker({ element: crocetta });
 function scegliPunto({ lng, lat }) {
   centro = { lng, lat };
   apri.disabled = false;
+  segno.setLngLat(centro).addTo(map);
   disegnaCerchio();
 }
-// `addTo` solo al clic: rifarlo mentre si trascina stacca il segnaposto e ferma il gesto
-map.on('click', e => {
-  segnaposto.setLngLat(e.lngLat).addTo(map);
-  scegliPunto(e.lngLat);
-});
-segnaposto.on('drag', () => scegliPunto(segnaposto.getLngLat()));
+const nelCerchio = p => centro && Math.hypot(...inMetri([p.lng, p.lat], centro)) <= raggio;
+let presa = null; // scarto tra il dito e il centro, mentre si trascina
+const afferra = e => {
+  if ((e.points?.length ?? 1) > 1 || !nelCerchio(e.lngLat)) return; // due dita: zoom della mappa
+  e.preventDefault(); // la mappa resta ferma, si muove il cerchio
+  presa = { lng: centro.lng - e.lngLat.lng, lat: centro.lat - e.lngLat.lat };
+};
+const trascina = e => {
+  if (presa) scegliPunto({ lng: e.lngLat.lng + presa.lng, lat: e.lngLat.lat + presa.lat });
+  else map.getCanvas().style.cursor = nelCerchio(e.lngLat) ? 'move' : '';
+};
+const lascia = () => { presa = null; };
+map.on('mousedown', afferra);
+map.on('touchstart', afferra);
+map.on('mousemove', trascina);
+map.on('touchmove', trascina);
+for (const evento of ['mouseup', 'touchend', 'touchcancel']) window.addEventListener(evento, lascia);
+map.on('click', e => scegliPunto(e.lngLat));
 cursore.addEventListener('input', () => {
   raggio = limitaRaggio(cursore.value);
   disegnaCerchio();
