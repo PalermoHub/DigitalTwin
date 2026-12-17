@@ -4576,19 +4576,14 @@
   "spaccato.titolo": "3D cutaway",
   "spaccato.aiuto": "The crosshair marks the centre: drag the circle to move it (or click on the photo), then set the radius.",
   "spaccato.raggio": "Radius",
-  "spaccato.strati": "Layers",
   "spaccato.apri": "Open the cutaway",
   "spaccato.chiudi": "← Move the spot",
   "spaccato.esplodi": "Spacing",
   "spaccato.mappa": "Back to the map",
   "spaccato.preparo": "Preparing: {nome}…",
   "spaccato.foto": "Aerial photo",
-  "spaccato.vuoto": "{nome}: no data here",
   "spaccato.errore": "The cutaway could not be opened.",
-  "spaccato.strato.prg": "PRG: zoning",
-  "spaccato.strato.vincoli": "PRG: constraints",
-  "spaccato.strato.catasto": "Cadastre: parcels",
-  "spaccato.strato.edificato": "Buildings",
-  "spaccato.strato.omi": "OMI zones",
-  "spaccato.strato.immobili": "City-owned property"
+  "spaccato.nessuno": "Turn on at least one layer from the «Layers» panel.",
+  "spaccato.immagine": "{nome}: image only",
+  "spaccato.vuoto": "{nome}: nothing here"
 }

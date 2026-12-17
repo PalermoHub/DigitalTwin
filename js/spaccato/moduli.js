@@ -1,0 +1,45 @@
+// I layer dell'app, nello stesso ordine di js/app.js (il primo sta sotto). La mappa principale non si tocca, quindi
+// l'elenco è ripetuto qui: tests/js/spaccato.test.mjs controlla che i due restino uguali.
+import base from '../layers/base.js';
+import terreno from '../layers/terreno.js';
+import popolazione from '../layers/popolazione.js';
+import territorio from '../layers/territorio.js';
+import mefImmobili from '../layers/mef-immobili.js';
+import peba from '../layers/peba.js';
+import pnrr from '../layers/pnrr.js';
+import opere from '../layers/opere.js';
+import pianoTriennale from '../layers/piano-triennale.js';
+import pendolarismo from '../layers/pendolarismo.js';
+import trendPopolazione from '../layers/trend-popolazione.js';
+import edifici from '../layers/edifici.js';
+import crociferi from '../layers/crociferi.js';
+import pai from '../layers/pai.js';
+import monumenti from '../layers/monumenti.js';
+import alberi from '../layers/alberi.js';
+import fontanelle from '../layers/fontanelle.js';
+import trasporto from '../layers/trasporto.js';
+import voli from '../layers/voli.js';
+import navi from '../layers/navi.js';
+import traffico from '../layers/traffico.js';
+import eventi from '../layers/eventi.js';
+import terremoti from '../layers/terremoti.js';
+import satelliti from '../layers/satelliti.js';
+import radarAllerte from '../layers/radar-allerte.js';
+import salute from '../layers/salute.js';
+import prontoSoccorso from '../layers/pronto-soccorso.js';
+import sicurezza from '../layers/sicurezza.js';
+import colonnine from '../layers/colonnine.js';
+import distributori from '../layers/distributori.js';
+import uffici from '../layers/uffici.js';
+import scuole from '../layers/scuole.js';
+import incendi from '../layers/incendi.js';
+import terreBruciate from '../layers/terre-bruciate.js';
+import protezioneCivile from '../layers/protezione-civile.js';
+import isoleCalore from '../layers/isole-calore.js';
+import camminabilita from '../layers/camminabilita.js';
+import analisiStrade from '../layers/analisi-strade.js';
+import luoghiOsm from '../layers/luoghi-osm.js';
+import confini from '../layers/confini.js';
+
+export const MODULI = [base, terreno, popolazione, territorio, mefImmobili, peba, pnrr, opere, pianoTriennale, pendolarismo, trendPopolazione, edifici, crociferi, pai, monumenti, alberi, fontanelle, trasporto, voli, navi, traffico, eventi, terremoti, satelliti, radarAllerte, salute, prontoSoccorso, sicurezza, colonnine, distributori, uffici, scuole, incendi, terreBruciate, protezioneCivile, isoleCalore, camminabilita, analisiStrade, luoghiOsm, confini];
+export const DIFFERITI = new Set(['monumenti', 'alberi', 'fontanelle', 'scuole', 'uffici', 'colonnine', 'distributori', 'mef-immobili', 'pnrr', 'opere', 'piano-triennale', 'pendolarismo', 'trend-popolazione', 'voli', 'navi', 'satelliti', 'luoghi-osm']);

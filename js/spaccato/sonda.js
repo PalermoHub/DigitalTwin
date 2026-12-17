@@ -1,13 +1,10 @@
-// Mappa-sonda dello Spaccato 3D: sta fuori schermo, carica i moduli della mappa così come sono e da lì si ricavano
-// l'immagine di ogni strato, le geometrie dei suoi elementi e la scheda del punto. La mappa principale non c'entra.
-import { STILE_AVVIO, CENTRO, impostaCatalogo } from '../core/config.js';
-import { caricaCatalogo } from '../core/catalogo.js';
+// Usa la mappa della pagina (con i layer accesi dal pannello) come sorgente dello Spaccato: la porta sul cerchio in un
+// riquadro di misura fissa, fotografa ogni strato, legge le geometrie dei suoi elementi e poi la rimette com'era.
+import { layerDaInterrogare } from '../core/strati-3d-modello.js';
 import { ORTOFOTO, ATTRIBUZIONE_ORTOFOTO, urlOrtofoto } from '../aggiungi/ortofoto.js';
-import territorio from '../layers/territorio.js';
-import edifici from '../layers/edifici.js';
 import { zoomPer } from './modello.js';
 
-export const LATO = 1200; // px: lato del riquadro fotografato (vedi css/spaccato.css)
+export const LATO = 1200; // px: lato del riquadro fotografato (vedi .sp-riquadro in css/spaccato.css)
 const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
 export const FOTO = { type: 'raster', tiles: [urlOrtofoto(ORTOFOTO[0])], tileSize: 256, maxzoom: ORTOFOTO[0].max, attribution: ATTRIBUZIONE_ORTOFOTO };
 
@@ -37,56 +34,71 @@ const attendi = (map, rotte, ms) => new Promise(ok => {
   }, 120);
 });
 
-export async function creaSonda(contenitore) {
-  const catalogo = await caricaCatalogo().catch(() => null);
-  if (catalogo) impostaCatalogo(catalogo);
-  const map = new maplibregl.Map({
-    container: contenitore, style: STILE_AVVIO, center: CENTRO, zoom: 15, interactive: false, fadeDuration: 0,
-    pixelRatio: 1, attributionControl: false,
-  });
-  await new Promise(ok => map.once('load', ok));
+export function creaSonda(map) {
+  const contenitore = map.getContainer();
   // solo le vettoriali: un tile raster mancante (fuori copertura) non deve far saltare l'attesa
   const rotte = new Set();
   map.on('error', e => { if (e.sourceId && map.getSource(e.sourceId)?.type === 'vector') rotte.add(e.sourceId); });
-  map.addSource('base-foto', FOTO);
-  map.addLayer({ id: 'base-foto', type: 'raster', source: 'base-foto', layout: { visibility: 'none' } });
-  ripiegoFoto(map, 'base-foto');
-  const moduli = [territorio, edifici];
-  for (const m of moduli) m.aggiungiSorgenti(map);
-  for (const m of moduli) m.aggiungiLayer(map);
+  let prima = null; // vista e rilievo da rimettere alla chiusura
 
   return {
-    map, moduli, rotte,
     async prepara(centro, raggio) {
+      prima ??= { camera: { center: map.getCenter(), zoom: map.getZoom(), bearing: map.getBearing(), pitch: map.getPitch() }, terreno: map.getTerrain?.() };
+      contenitore.classList.add('sp-riquadro');
+      map.resize();
+      if (prima.terreno) map.setTerrain(null);
       map.jumpTo({ center: [centro.lng, centro.lat], zoom: zoomPer(centro.lat, raggio, LATO), bearing: 0, pitch: 0 });
       await attendi(map, rotte, 20000);
     },
+    ripristina() {
+      if (!prima) return;
+      contenitore.classList.remove('sp-riquadro');
+      map.resize();
+      if (prima.terreno) map.setTerrain(prima.terreno);
+      map.jumpTo(prima.camera);
+      prima = null;
+    },
     // solo i layer indicati, copiati dal canvas WebGL (si legge solo subito dopo un render); poi tutto torna com'era
     async cattura(livelli) {
-      const prima = map.getStyle().layers.map(l => [l.id, map.getLayoutProperty(l.id, 'visibility') ?? 'visible']);
+      const stati = map.getStyle().layers.map(l => [l.id, map.getLayoutProperty(l.id, 'visibility') ?? 'visible']);
       // i layer `*-hit` sono trasparenti e restano accesi: senza, MapLibre scarta i tile dei dati e non c'è più nulla da leggere
-      for (const [id] of prima) map.setLayoutProperty(id, 'visibility', livelli.includes(id) || id.endsWith('-hit') ? 'visible' : 'none');
+      for (const [id] of stati) map.setLayoutProperty(id, 'visibility', livelli.includes(id) || id.endsWith('-hit') ? 'visible' : 'none');
       try {
         await attendi(map, rotte, 15000);
         return await new Promise(ok => {
           map.once('render', () => {
             const sorgente = map.getCanvas();
             const c = document.createElement('canvas');
-            c.width = sorgente.width; c.height = sorgente.height;
-            c.getContext('2d').drawImage(sorgente, 0, 0);
+            // il disco è quadrato: LATO per lato, anche sugli schermi ad alta densità
+            const k = Math.min(1, 1800 / sorgente.width);
+            c.width = Math.round(sorgente.width * k); c.height = Math.round(sorgente.height * k);
+            c.getContext('2d').drawImage(sorgente, 0, 0, c.width, c.height);
             ok(c);
           });
           map.triggerRepaint();
         });
       } finally {
-        for (const [id, v] of prima) map.setLayoutProperty(id, 'visibility', v);
+        for (const [id, v] of stati) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', v);
       }
     },
-    features(strato) {
-      return strato.livelliDati.flatMap(sourceLayer => map.querySourceFeatures(strato.sorgente, { sourceLayer })
-        .map(f => ({ id: f.id, properties: f.properties, geometry: f.geometry, sourceLayer })));
+    // le geometrie di un piano: dai layer vettoriali o GeoJSON suoi (e da quelli invisibili che usa la scheda)
+    features(piano) {
+      let livelli = layerDaInterrogare(piano).map(id => map.getLayer(id))
+        .filter(l => l && ['vector', 'geojson'].includes(map.getSource(l.source)?.type));
+      // le etichette ripetono i punti dei poligoni: contano solo se lo strato è fatto di soli simboli
+      if (livelli.some(l => l.type !== 'symbol')) livelli = livelli.filter(l => l.type !== 'symbol');
+      if (!livelli.length) return null; // strato fatto di sole immagini
+      const lette = new Set();
+      return livelli.flatMap(l => {
+        const sourceLayer = l.sourceLayer ?? l['source-layer'], filter = map.getFilter(l.id);
+        const chiave = `${l.source}/${sourceLayer}/${JSON.stringify(filter ?? null)}`;
+        if (lette.has(chiave)) return [];
+        lette.add(chiave);
+        return map.querySourceFeatures(l.source, { sourceLayer, ...(filter ? { filter } : {}) })
+          .map(f => ({ id: f.id, properties: f.properties, geometry: f.geometry, sourceLayer: `${l.source}/${sourceLayer ?? ''}` }));
+      });
     },
-    // porta la sonda sul punto, abbastanza vicina da avere tutti i dati, e vi fa il clic che apre la scheda
+    // porta la mappa sul punto, abbastanza vicina da avere tutti i dati, e vi fa il clic che apre la scheda
     async clic(lngLat, idStrato, ancoraValido) {
       map.jumpTo({ center: lngLat, zoom: 18 });
       await attendi(map, rotte, 6000);

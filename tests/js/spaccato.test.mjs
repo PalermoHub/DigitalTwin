@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { RAGGIO, limitaRaggio, inMetri, daMetri, zoomPer, riquadro, elementi, suTaglio, nastro, STRATI } from '../../js/spaccato/modello.js';
+import { readFileSync } from 'node:fs';
+import { RAGGIO, limitaRaggio, inMetri, daMetri, zoomPer, riquadro, elementi, suTaglio, nastro, chiaveElemento, CON_DATI } from '../../js/spaccato/modello.js';
 
 const centro = { lng: 13.36, lat: 38.115 };
 const vicino = (a, b, tol = 0.01) => assert.ok(Math.abs(a - b) <= tol, `${a} ≠ ${b}`);
@@ -74,10 +75,11 @@ test('elementi: multipoligoni, linee e punti; i grandi prima', () => {
   assert.equal(r.find(e => e.chiave === 'zto:4').parti[0].tipo, 'punto');
 });
 
-test('strati: id unici e catasto per foglio e particella', () => {
-  assert.equal(new Set(STRATI.map(s => s.id)).size, STRATI.length);
-  const catasto = STRATI.find(s => s.id === 'catasto');
-  assert.equal(catasto.chiave({ properties: { Foglio: 3, Paricella: 12 } }), '3/12');
+test('chiave: foglio e particella, poi fid, poi id', () => {
+  assert.equal(chiaveElemento({ properties: { Foglio: 3, Paricella: 12, fid: 9 } }), '3/12');
+  assert.equal(chiaveElemento({ properties: { fid: 9 }, id: 2 }), 9);
+  assert.equal(chiaveElemento({ properties: {}, id: 2 }), 2);
+  assert.equal(chiaveElemento({ properties: {} }), undefined);
 });
 
 test('tagli dei tile: i tratti lungo un meridiano o un parallelo non si disegnano', () => {
@@ -94,6 +96,12 @@ test('nastro: un segmento diventa due triangoli larghi quanto richiesto', () => 
   assert.deepEqual(nastro([[[1, 1], [1, 1]]], 2), []);
 });
 
-test('strati: PRG e vincoli mostrano immagine e dati insieme', () => {
-  assert.deepEqual(STRATI.filter(s => s.mostraDati).map(s => s.id), ['prg', 'vincoli']);
+test('PRG e vincoli mostrano immagine e dati insieme', () => {
+  assert.deepEqual(Object.keys(CON_DATI), ['prg', 'vincoli']);
+});
+
+test('i moduli sono quelli della mappa principale', () => {
+  const leggi = f => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
+  const app = leggi('js/app.js'), qui = leggi('js/spaccato/moduli.js');
+  for (const re of [/^(?:export )?const MODULI = (.*);$/m, /^(?:export )?const DIFFERITI = (.*);$/m]) assert.equal(qui.match(re)[1], app.match(re)[1]);
 });

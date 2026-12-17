@@ -27,8 +27,6 @@ body.spaccato :is(.scheda-talia, .scheda-stampa, .scheda-strato) { display: none
 @media (min-width: 721px) {
   body.spaccato #corpo:has(#scheda:not([hidden])) #sp-tela { right: 484px; }
 }
-/* la sonda ha dimensioni fisse (LATO in js/spaccato/sonda.js) e sta fuori dallo schermo */
-#sp-sonda { position: fixed; left: -20000px; top: 0; width: 1200px; height: 1200px; }
 @media (max-width: 720px) {
   .sp-pannello { width: auto; right: 12px; max-height: 42%; }
 }
@@ -37,3 +35,17 @@ body.spaccato :is(.scheda-talia, .scheda-stampa, .scheda-strato) { display: none
 .sp-crocetta::before, .sp-crocetta::after { content: ''; position: absolute; background: #e6007e; box-shadow: 0 0 0 1.5px #fff; }
 .sp-crocetta::before { left: 16px; top: 0; width: 2px; height: 34px; }
 .sp-crocetta::after { top: 16px; left: 0; height: 2px; width: 34px; }
+/* il riquadro di partenza sta a destra: a sinistra c'è il pannello «Layer» dell'app */
+.sp-scelta { left: auto; right: 12px; }
+body.spaccato.sp-aperta :is(#barra-strati, #pannello, #legende-box, #apri-strati) { display: none; }
+/* durante la cattura la mappa ha misura fissa (LATO in js/spaccato/sonda.js), sotto il velo */
+body.spaccato #mappa.sp-riquadro { inset: 0 auto auto 0; width: 1200px; height: 1200px; }
+#sp-velo { position: absolute; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; background: #10131a; color: #f1f3f7; font-size: 15px; }
+body.spaccato.sp-aperta #mappa { visibility: hidden; }
+/* telefono: qui non c'è la barra a tab della mappa, quindi il pulsante «Strati» torna visibile e il riquadro di partenza sta in basso */
+@media (max-width: 720px) {
+  body.spaccato #apri-strati { display: flex; }
+  body.spaccato.sp-aperta #apri-strati { display: none; }
+  body.spaccato .sp-scelta { top: auto; bottom: 8px; left: 8px; right: 8px; }
+  body.spaccato.strati-aperti .sp-scelta { display: none; }
+}

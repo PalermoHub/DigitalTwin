@@ -4576,19 +4576,14 @@
   "spaccato.titolo": "Spaccato 3D",
   "spaccato.aiuto": "La crocetta segna il centro: trascina il cerchio per spostarlo (o clicca sulla foto) e regola il raggio.",
   "spaccato.raggio": "Raggio",
-  "spaccato.strati": "Strati",
   "spaccato.apri": "Apri lo spaccato",
   "spaccato.chiudi": "← Sposta il punto",
   "spaccato.esplodi": "Separazione",
   "spaccato.mappa": "Torna alla mappa",
   "spaccato.preparo": "Preparo: {nome}…",
   "spaccato.foto": "Foto aerea",
-  "spaccato.vuoto": "{nome}: nessun dato qui",
   "spaccato.errore": "Non è stato possibile aprire lo spaccato.",
-  "spaccato.strato.prg": "PRG: zonizzazione",
-  "spaccato.strato.vincoli": "PRG: vincoli",
-  "spaccato.strato.catasto": "Catasto: particelle",
-  "spaccato.strato.edificato": "Edifici",
-  "spaccato.strato.omi": "Zone OMI",
-  "spaccato.strato.immobili": "Immobili comunali"
+  "spaccato.nessuno": "Accendi almeno un layer dal pannello «Layer».",
+  "spaccato.immagine": "{nome}: solo immagine",
+  "spaccato.vuoto": "{nome}: nessun elemento qui"
 }

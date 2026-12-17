@@ -11,7 +11,8 @@ export async function creaScena(contenitore, { centro, raggio, piani, suClic }) 
   contenitore.append(renderer.domElement);
   const scena = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(35, 1, raggio / 100, raggio * 100);
-  const passo = raggio * 0.45;
+  // con tanti dischi il passo si stringe, così la pila resta nello schermo
+  const passo = raggio * Math.min(0.45, 2 / Math.max(1, piani.length - 1));
 
   // scarta tutto ciò che esce dal cerchio: niente ritaglio geometrico delle feature
   const ritaglia = m => {

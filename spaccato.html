@@ -14,12 +14,21 @@
 <body class="spaccato">
 <main id="corpo">
   <div id="mappa"></div>
-  <section class="sp-pannello" id="sp-scelta">
+  <!-- il pannello «Layer» dell'app: stessi contenitori di mappa.html -->
+  <div id="pannello" data-i18n-aria="html.strati.nav" aria-label="Strati della mappa"></div>
+  <div id="legende-box"><button id="legende-riduci" type="button" aria-expanded="true" data-i18n="html.legende.riduci">▾ Riduci</button><div id="legende"></div></div>
+  <nav id="barra-strati" data-i18n-aria="html.strati.nav" aria-label="Strati della mappa">
+    <h2 class="barra-titolo" data-i18n="html.strati.titolo">Strati</h2>
+    <div id="barra-gruppi" role="group" data-i18n-aria="html.strati.nav" aria-label="Strati della mappa"></div>
+    <button id="chiudi-strati" type="button" data-i18n="html.strati.fatto">Fatto</button>
+  </nav>
+  <button id="apri-strati" type="button" aria-controls="barra-strati" data-i18n="html.strati.titolo">Strati</button>
+  <div id="sp-velo" role="status" hidden></div>
+  <section class="sp-pannello sp-scelta" id="sp-scelta">
     <h1 data-i18n="spaccato.titolo">Spaccato 3D</h1>
     <p data-i18n="spaccato.aiuto">La crocetta segna il centro: trascina il cerchio per spostarlo (o clicca sulla foto) e regola il raggio.</p>
     <label><span data-i18n="spaccato.raggio">Raggio</span> <output id="sp-metri"></output>
       <input type="range" id="sp-raggio" min="50" max="1000" step="10"></label>
-    <fieldset id="sp-strati"><legend data-i18n="spaccato.strati">Strati</legend></fieldset>
     <button type="button" id="sp-apri" disabled data-i18n="spaccato.apri">Apri lo spaccato</button>
     <p id="sp-stato" role="status"></p>
     <a href="mappa.html" data-i18n="spaccato.mappa">Torna alla mappa</a>
@@ -37,7 +46,6 @@
   <div id="avvisi" role="status"></div>
   <aside id="scheda" hidden data-i18n-aria="html.scheda.aria" aria-label="Scheda del luogo"></aside>
 </main>
-<div id="sp-sonda" aria-hidden="true" inert></div>
 <script defer src="js/vendor/maplibre-gl.js"></script>
 <script defer src="js/vendor/pmtiles.js"></script>
 <script type="module" src="js/spaccato-avvio.js"></script>

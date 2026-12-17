@@ -24,18 +24,15 @@ export function riquadro(centro, raggio) {
   return [[so.lng, so.lat], [ne.lng, ne.lat]];
 }
 
-const perFid = f => f.properties?.fid ?? f.id;
-// `livelli`: layer della mappa fotografati per il disco; `livelliDati`: source-layer da cui vengono gli elementi.
-// L'id è quello dello strato nel pannello della mappa: la scheda lo usa per scegliere il tab.
-export const STRATI = [
-  { id: 'prg', mostraDati: true, nome: 'spaccato.strato.prg', livelli: ['prg-zto', 'prg-ppe'], sorgente: 'prg', livelliDati: ['zto', 'ns', 'cs'], chiave: perFid },
-  { id: 'vincoli', mostraDati: true, colore: 0x6741d9, nome: 'spaccato.strato.vincoli', livelli: ['prg-va', 'prg-vl'], sorgente: 'prg', livelliDati: ['va', 'vl'], chiave: perFid },
-  { id: 'catasto', nome: 'spaccato.strato.catasto', livelli: ['catasto', 'catasto-etichette'], sorgente: 'catasto', livelliDati: ['particelle'],
-    chiave: f => (f.properties?.Foglio != null && f.properties?.Paricella != null ? `${f.properties.Foglio}/${f.properties.Paricella}` : perFid(f)) },
-  { id: 'edificato', nome: 'spaccato.strato.edificato', livelli: ['edifici-2d'], sorgente: 'edificato', livelliDati: ['edificato'], chiave: perFid },
-  { id: 'omi', nome: 'spaccato.strato.omi', livelli: ['omi', 'omi-line'], sorgente: 'omi', livelliDati: ['Zone_OMI_2025_II'], chiave: perFid },
-  { id: 'immobili', nome: 'spaccato.strato.immobili', livelli: ['immobili'], sorgente: 'immobili', livelliDati: ['immobili_comunali_2024'], chiave: perFid },
-];
+// Chiave che riunisce i frammenti di uno stesso elemento: il catasto per foglio e particella, altrimenti il fid.
+// Senza né l'uno né l'altro resta la geometria (vedi `elementi`).
+export function chiaveElemento(f) {
+  const p = f.properties ?? {};
+  return p.Foglio != null && p.Paricella != null ? `${p.Foglio}/${p.Paricella}` : p.fid ?? f.id;
+}
+
+// Strati disegnati come immagini, con i dati nei PMTiles: nello spaccato si vedono insieme. I vincoli sono linee: colore proprio.
+export const CON_DATI = { prg: {}, vincoli: { colore: 0x6741d9 } };
 
 // I tile tagliano le feature lungo un meridiano o un parallelo: quei tratti non sono confini veri.
 export const suTaglio = ([ax, ay], [bx, by]) => Math.abs(ax - bx) < 1e-3 || Math.abs(ay - by) < 1e-3;

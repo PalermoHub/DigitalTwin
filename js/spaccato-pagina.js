@@ -1,25 +1,23 @@
 // Pagina «Spaccato 3D»: si sceglie un punto sulla foto aerea, poi gli strati dentro il cerchio si aprono in una pila
 // 3D con gli elementi cliccabili. La mappa principale (mappa.html) non è coinvolta.
 import { t } from './core/i18n.js';
-import { CENTRO, LIMITI, STILE_AVVIO } from './core/config.js';
+import { CENTRO, LIMITI, STILE_AVVIO, impostaCatalogo } from './core/config.js';
+import { caricaCatalogo } from './core/catalogo.js';
+import { costruisciPannello } from './core/pannello.js';
+import { creaDifferiti } from './core/differiti.js';
+import { traduciModuli } from './core/traduci-moduli.js';
+import { gruppiStrati, unisciTerreno } from './core/strati-3d-modello.js';
+import { eBase, sopraLeBasi } from './layers/base.js';
 import { mostraCerchio } from './core/cerchio-raggio.js';
 import { collegaScheda } from './core/scheda.js';
-import { RAGGIO, limitaRaggio, inMetri, riquadro, elementi, STRATI } from './spaccato/modello.js';
+import { RAGGIO, limitaRaggio, inMetri, riquadro, elementi, chiaveElemento, CON_DATI } from './spaccato/modello.js';
+import { MODULI, DIFFERITI } from './spaccato/moduli.js';
 import { creaSonda, ripiegoFoto, FOTO } from './spaccato/sonda.js';
 import { creaScena } from './spaccato/scena.js';
 
 const $ = id => document.getElementById(id);
 const scelta = $('sp-scelta'), pila = $('sp-pila'), elenco = $('sp-elenco'), apri = $('sp-apri'), stato = $('sp-stato');
-const cursore = $('sp-raggio'), metri = $('sp-metri'), scheda = $('scheda');
-const PREDEFINITI = new Set(['prg', 'vincoli', 'catasto', 'edificato']);
-
-for (const s of STRATI) {
-  const etichetta = document.createElement('label');
-  const casella = Object.assign(document.createElement('input'), { type: 'checkbox', value: s.id, checked: PREDEFINITI.has(s.id) });
-  etichetta.append(casella, ` ${t(s.nome)}`);
-  $('sp-strati').append(etichetta);
-}
-
+const cursore = $('sp-raggio'), metri = $('sp-metri'), scheda = $('scheda'), velo = $('sp-velo');
 // un punto lasciato nell'indirizzo da una scheda precedente riaprirebbe la scheda da sola
 const url = new URL(location.href);
 if (url.searchParams.has('scheda')) {
@@ -30,9 +28,17 @@ if (url.searchParams.has('scheda')) {
 
 maplibregl.addProtocol('pmtiles', new pmtiles.Protocol().tile);
 const map = new maplibregl.Map({
-  container: 'mappa', style: STILE_AVVIO, center: CENTRO, zoom: 15, maxZoom: 19, maxBounds: LIMITI, hash: true,
-  dragRotate: false, pitchWithRotate: false,
+  container: 'mappa', style: STILE_AVVIO, center: CENTRO, zoom: 15, maxZoom: 22, maxBounds: LIMITI, hash: true,
 });
+const sonda = creaSonda(map);
+traduciModuli(MODULI);
+const differiti = creaDifferiti(map, {});
+window.dt = {
+  map, moduli: Object.fromEntries(MODULI.map(m => [m.id, m])), differitiPronti: false,
+  differiti: () => window.dt.differitiPronti ? Promise.resolve() : differiti.tutti().then(() => { window.dt.differitiPronti = true; }),
+  // scegliendo il punto, il clic sulla mappa non apre la scheda
+  clicRiservato: () => pila.hidden,
+};
 let centro = null;
 let raggio = limitaRaggio(RAGGIO.iniziale);
 cursore.value = String(raggio);
@@ -40,12 +46,24 @@ const disegnaCerchio = () => {
   metri.textContent = `${raggio} m`;
   if (centro && map.getLayer('base-foto')) mostraCerchio(map, centro, raggio);
 };
-map.on('load', () => {
+// la mappa si riempie come quella principale: stessi moduli, stesso catalogo, stesso pannello «Layer»
+const pronta = new Promise(ok => map.once('load', ok)).then(async () => {
+  const catalogo = await caricaCatalogo().catch(() => null);
+  if (catalogo) impostaCatalogo(catalogo);
+  for (const m of MODULI) { if (DIFFERITI.has(m.id)) differiti.aggiungi(m); else m.aggiungiSorgenti(map); }
+  for (const m of MODULI) m.aggiungiLayer(map);
+  costruisciPannello(map, MODULI, $('pannello'), $('barra-gruppi'));
+  // la foto aerea sta sopra le basi e sotto tutti i dati; scegliendo un'altra base nel pannello si toglie
   map.addSource('base-foto', FOTO);
-  map.addLayer({ id: 'base-foto', type: 'raster', source: 'base-foto' });
+  map.addLayer({ id: 'base-foto', type: 'raster', source: 'base-foto' }, sopraLeBasi(map));
   ripiegoFoto(map, 'base-foto');
+  collegaScheda(map, MODULI, scheda);
   scegliPunto(map.getCenter()); // si parte subito con il cerchio al centro della vista
 });
+document.addEventListener('change', e => {
+  if (e.target.matches?.('input[name="base"]')) map.setLayoutProperty('base-foto', 'visibility', 'none');
+});
+
 // Il punto è la crocetta al centro del cerchio: si sposta afferrando il cerchio in un punto qualsiasi (fuori si sposta
 // la mappa) oppure con un clic. La crocetta si vede soltanto: non intercetta il puntatore.
 const crocetta = Object.assign(document.createElement('div'), { className: 'sp-crocetta' });
@@ -54,12 +72,13 @@ function scegliPunto({ lng, lat }) {
   centro = { lng, lat };
   apri.disabled = false;
   segno.setLngLat(centro).addTo(map);
+  map.off('click', segno._onMapClick); // con i clic generati dal codice andrebbe in errore (vedi core/scheda.js)
   disegnaCerchio();
 }
 const nelCerchio = p => centro && Math.hypot(...inMetri([p.lng, p.lat], centro)) <= raggio;
 let presa = null; // scarto tra il dito e il centro, mentre si trascina
 const afferra = e => {
-  if ((e.points?.length ?? 1) > 1 || !nelCerchio(e.lngLat)) return; // due dita: zoom della mappa
+  if (!pila.hidden || (e.points?.length ?? 1) > 1 || !nelCerchio(e.lngLat)) return; // due dita: zoom della mappa
   e.preventDefault(); // la mappa resta ferma, si muove il cerchio
   presa = { lng: centro.lng - e.lngLat.lng, lat: centro.lat - e.lngLat.lat };
 };
@@ -73,7 +92,7 @@ map.on('touchstart', afferra);
 map.on('mousemove', trascina);
 map.on('touchmove', trascina);
 for (const evento of ['mouseup', 'touchend', 'touchcancel']) window.addEventListener(evento, lascia);
-map.on('click', e => scegliPunto(e.lngLat));
+map.on('click', e => { if (pila.hidden) scegliPunto(e.lngLat); });
 cursore.addEventListener('input', () => {
   raggio = limitaRaggio(cursore.value);
   disegnaCerchio();
@@ -81,66 +100,82 @@ cursore.addEventListener('input', () => {
 });
 disegnaCerchio();
 
-// la sonda (moduli, catalogo, scheda) si prepara una volta sola, al primo spaccato
-let sondaPronta = null;
-const sonda = () => sondaPronta ??= creaSonda($('sp-sonda')).then(s => {
-  collegaScheda(s.map, s.moduli, scheda);
-  return s;
-}).catch(e => { sondaPronta = null; throw e; });
-
 let scena = null, richiesta = 0;
 
+// gli strati accesi nel pannello, nell'ordine di disegno della mappa (il primo sta sotto)
+function strati() {
+  const tutti = MODULI.flatMap(m => m.strati);
+  const acceso = id => !!document.getElementById(`strato-${id}`)?.checked;
+  return unisciTerreno(gruppiStrati(map.getStyle().layers, tutti, acceso, eBase)).filter(g => !g.altri);
+}
+function nomeStrato(g) {
+  if (g.base) return t('spaccato.foto');
+  if (g.terreno) return t('strati3d.terreno');
+  const testo = document.getElementById(`strato-${g.id}`)?.closest('label')?.textContent || g.etichetta || g.id;
+  return testo.replace(/\s*\([^)]*zoom[^)]*\)/i, '').replace(/\s+/g, ' ').trim();
+}
+
 async function apriSpaccato() {
-  const scelti = [...$('sp-strati').querySelectorAll('input:checked')].map(c => STRATI.find(s => s.id === c.value));
   apri.disabled = true;
+  await pronta;
+  const gruppi = strati();
+  const scelti = gruppi.filter(g => !g.base);
+  if (!scelti.length) {
+    stato.textContent = t('spaccato.nessuno');
+    apri.disabled = false;
+    return;
+  }
   try {
-    stato.textContent = t('spaccato.preparo', { nome: t('spaccato.foto') });
-    const s = await sonda();
-    await s.prepara(centro, raggio);
-    const piani = [{ id: 'foto', canvas: await s.cattura(['base-foto']), elementi: [] }];
-    const vuoti = [];
-    for (const strato of scelti) {
-      stato.textContent = t('spaccato.preparo', { nome: t(strato.nome) });
-      const canvas = await s.cattura(strato.livelli);
-      const lista = elementi(s.features(strato), { centro, raggio, chiave: strato.chiave });
-      if (lista.length) piani.push({ id: strato.id, canvas, elementi: lista, mostraDati: strato.mostraDati, colore: strato.colore });
-      else vuoti.push(strato);
+    velo.hidden = false;
+    const avanzamento = nome => { velo.textContent = t('spaccato.preparo', { nome }); };
+    avanzamento(t('spaccato.foto'));
+    await window.dt.differiti();
+    await sonda.prepara(centro, raggio);
+    const piani = [{ id: 'foto', nome: t('spaccato.foto'), canvas: await sonda.cattura(gruppi.find(g => g.base)?.layers ?? []), elementi: [] }];
+    for (const g of scelti) {
+      const nome = nomeStrato(g);
+      avanzamento(nome);
+      const canvas = await sonda.cattura(g.layers);
+      // senza geometrie (raster, mappe storiche) lo strato resta un'immagine: il disco c'è, ma non si clicca
+      const dati = sonda.features(g);
+      const lista = elementi(dati ?? [], { centro, raggio, chiave: chiaveElemento });
+      piani.push({ id: g.id, nome, canvas, soloImmagine: !dati, elementi: lista, mostraDati: g.id in CON_DATI, ...CON_DATI[g.id] });
     }
     pila.hidden = false;
     scelta.hidden = true;
+    document.body.classList.add('sp-aperta');
     scena = await creaScena($('sp-tela'), {
       centro, raggio, piani,
-      suClic: (lngLat, id) => { const mia = ++richiesta; s.clic(lngLat, id, () => mia === richiesta && !pila.hidden); },
+      suClic: (lngLat, id) => { const mia = ++richiesta; sonda.clic(lngLat, id, () => mia === richiesta && !pila.hidden); },
     });
-    riempiElenco(piani, vuoti);
+    riempiElenco(piani);
     stato.textContent = '';
   } catch (errore) {
     console.error(errore);
     chiudiSpaccato();
     stato.textContent = t('spaccato.errore');
   } finally {
+    velo.hidden = true;
     apri.disabled = false;
   }
 }
 
-function riempiElenco(piani, vuoti) {
+function riempiElenco(piani) {
   elenco.replaceChildren();
-  const voce = (testo, id) => {
-    const b = Object.assign(document.createElement('button'), { type: 'button', textContent: testo, disabled: !id });
-    if (id) b.addEventListener('click', () => attiva(id));
-    b.dataset.strato = id ?? '';
-    elenco.append(b);
-  };
   const attiva = id => {
     for (const b of elenco.children) b.setAttribute('aria-pressed', String(b.dataset.strato === id));
     scena.attiva(id);
   };
-  for (const p of piani.slice(1).reverse()) {
-    voce(`${t(STRATI.find(s => s.id === p.id).nome)} (${p.elementi.length})`, p.id);
+  for (const p of [...piani].reverse()) {
+    const cliccabile = p.elementi.length > 0;
+    const testo = p.id === 'foto' ? p.nome : cliccabile ? `${p.nome} (${p.elementi.length})` : t(p.soloImmagine ? 'spaccato.immagine' : 'spaccato.vuoto', { nome: p.nome });
+    const b = Object.assign(document.createElement('button'), { type: 'button', textContent: testo, disabled: p.id === 'foto' });
+    b.dataset.strato = p.id;
+    b.addEventListener('click', () => attiva(p.id));
+    elenco.append(b);
   }
-  voce(t('spaccato.foto'), null);
-  for (const s of vuoti) voce(t('spaccato.vuoto', { nome: t(s.nome) }), null);
-  if (piani[1]) attiva(piani[1].id);
+  const primo = [...piani].reverse().find(p => p.elementi.length);
+  if (primo) attiva(primo.id);
 }
 
 function chiudiSpaccato() {
@@ -149,9 +184,14 @@ function chiudiSpaccato() {
   scena = null;
   if (!scheda.hidden) scheda.querySelector('.scheda-x')?.click(); // toglie anche il punto dall'indirizzo
   pila.hidden = true;
+  document.body.classList.remove('sp-aperta');
   scelta.hidden = false;
+  sonda.ripristina();
 }
 
+// sul telefono il pannello dei layer è un foglio in basso (stili di app.css)
+$('apri-strati').addEventListener('click', () => document.body.classList.add('strati-aperti'));
+$('chiudi-strati').addEventListener('click', () => document.body.classList.remove('strati-aperti'));
 apri.addEventListener('click', apriSpaccato);
 $('sp-chiudi').addEventListener('click', chiudiSpaccato);
 $('sp-esplodi').addEventListener('input', e => scena?.esplodi(Number(e.target.value)));
