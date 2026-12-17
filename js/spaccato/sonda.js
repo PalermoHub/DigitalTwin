@@ -19,13 +19,14 @@ export function ripiegoFoto(map, sorgente) {
 }
 
 // Attende che le sorgenti dei layer accesi siano caricate, con un tetto. Non si usa `idle`: basta una sorgente
-// che non risponde (in `rotte`) perché non scatti mai.
-const attendi = (map, rotte, ms) => new Promise(ok => {
+// che non risponde (in `rotte`) perché non scatti mai. Con `solo` si aspettano le sorgenti di quei layer: gli strati
+// in tempo reale, che si ricaricano di continuo, non fanno attendere le catture degli altri.
+const attendi = (map, rotte, ms, solo = null) => new Promise(ok => {
   const inizio = performance.now();
   let giri = 0;
   const timer = setInterval(() => {
     const usate = new Set(map.getStyle().layers
-      .filter(l => l.source && (map.getLayoutProperty(l.id, 'visibility') ?? 'visible') !== 'none'
+      .filter(l => l.source && (!solo || solo.has(l.id)) && (map.getLayoutProperty(l.id, 'visibility') ?? 'visible') !== 'none'
         && map.getZoom() >= (l.minzoom ?? 0)).map(l => l.source));
     const pronte = [...usate].every(id => rotte.has(id) || map.isSourceLoaded(id));
     giri = pronte ? giri + 1 : 0;
@@ -59,12 +60,12 @@ export function creaSonda(map) {
       prima = null;
     },
     // solo i layer indicati, copiati dal canvas WebGL (si legge solo subito dopo un render); poi tutto torna com'era
-    async cattura(livelli) {
+    async cattura(livelli, daLeggere = []) {
       const stati = map.getStyle().layers.map(l => [l.id, map.getLayoutProperty(l.id, 'visibility') ?? 'visible']);
       // i layer `*-hit` sono trasparenti e restano accesi: senza, MapLibre scarta i tile dei dati e non c'è più nulla da leggere
       for (const [id] of stati) map.setLayoutProperty(id, 'visibility', livelli.includes(id) || id.endsWith('-hit') ? 'visible' : 'none');
       try {
-        await attendi(map, rotte, 15000);
+        await attendi(map, rotte, 15000, new Set([...livelli, ...daLeggere]));
         return await new Promise(ok => {
           map.once('render', () => {
             const sorgente = map.getCanvas();

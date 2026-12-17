@@ -6,7 +6,7 @@ import { caricaCatalogo } from './core/catalogo.js';
 import { costruisciPannello } from './core/pannello.js';
 import { creaDifferiti } from './core/differiti.js';
 import { traduciModuli } from './core/traduci-moduli.js';
-import { gruppiStrati, unisciTerreno } from './core/strati-3d-modello.js';
+import { gruppiStrati, unisciTerreno, layerDaInterrogare } from './core/strati-3d-modello.js';
 import { eBase, sopraLeBasi } from './layers/base.js';
 import { mostraCerchio } from './core/cerchio-raggio.js';
 import { collegaScheda } from './core/scheda.js';
@@ -59,6 +59,13 @@ const pronta = new Promise(ok => map.once('load', ok)).then(async () => {
   ripiegoFoto(map, 'base-foto');
   collegaScheda(map, MODULI, scheda);
   scegliPunto(map.getCenter()); // si parte subito con il cerchio al centro della vista
+  // come in app.js: i dati di alcuni moduli arrivano con `avvia`, quelli differiti alla prima interazione
+  const primaInterazione = new AbortController();
+  for (const evento of ['pointerdown', 'wheel', 'keydown', 'touchstart']) {
+    window.addEventListener(evento, () => { primaInterazione.abort(); window.dt.differiti(); }, { capture: true, passive: true, signal: primaInterazione.signal });
+  }
+  const esiti = await Promise.allSettled(MODULI.filter(m => m.avvia && !DIFFERITI.has(m.id)).map(m => m.avvia(map)));
+  for (const e of esiti) if (e.status === 'rejected') console.warn(e.reason);
 });
 document.addEventListener('change', e => {
   if (e.target.matches?.('input[name="base"]')) map.setLayoutProperty('base-foto', 'visibility', 'none');
@@ -135,7 +142,7 @@ async function apriSpaccato() {
     for (const g of scelti) {
       const nome = nomeStrato(g);
       avanzamento(nome);
-      const canvas = await sonda.cattura(g.layers);
+      const canvas = await sonda.cattura(g.layers, layerDaInterrogare(g));
       // senza geometrie (raster, mappe storiche) lo strato resta un'immagine: il disco c'è, ma non si clicca
       const dati = sonda.features(g);
       const lista = elementi(dati ?? [], { centro, raggio, chiave: chiaveElemento });
