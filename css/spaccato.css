@@ -1,0 +1,33 @@
+/* Pagina «Spaccato 3D»: la scheda del luogo e gli avvisi usano gli stili di app.css. */
+html, body.spaccato { margin: 0; height: 100%; overflow: hidden; }
+body.spaccato #corpo { position: relative; width: 100%; height: 100dvh; display: block; contain: layout; }
+body.spaccato #mappa { position: absolute; inset: 0; }
+body.spaccato [hidden] { display: none !important; }
+.sp-pannello { position: absolute; z-index: 3; top: 12px; left: 12px; width: 260px; max-height: calc(100% - 24px); overflow: auto;
+  display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 10px;
+  background: rgba(20, 24, 32, 0.92); color: #f1f3f7; font-size: 14px; }
+.sp-pannello h1 { margin: 0; font-size: 18px; }
+.sp-pannello p { margin: 0; }
+.sp-pannello a { color: #9ecbff; }
+.sp-pannello input[type=range] { width: 100%; }
+.sp-pannello fieldset { display: flex; flex-direction: column; gap: 4px; border: 1px solid #3a4254; border-radius: 6px; }
+.sp-pannello button, .sp-comandi button { padding: 7px 12px; border: 1px solid #4a5368; border-radius: 6px; background: #2a3142; color: inherit; cursor: pointer; font: inherit; text-align: left; }
+.sp-pannello button[aria-pressed=true] { background: #e6007e; border-color: #e6007e; color: #fff; }
+.sp-pannello button:disabled { opacity: 0.55; cursor: default; }
+#sp-pila { position: absolute; inset: 0; z-index: 2; background: #10131a; }
+#sp-tela { position: absolute; inset: 0; }
+#sp-tela canvas { display: block; touch-action: none; cursor: grab; }
+.sp-comandi { position: absolute; z-index: 3; left: 12px; bottom: 12px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+  padding: 10px 14px; border-radius: 10px; background: rgba(20, 24, 32, 0.92); color: #f1f3f7; font-size: 14px; }
+body.spaccato #scheda { z-index: 4; }
+/* qui non c'è la chat, la stampa della mappa né uno strato da accendere sotto la scheda */
+body.spaccato :is(.scheda-talia, .scheda-stampa, .scheda-strato) { display: none; }
+/* a scheda aperta la pila si stringe nello spazio libero */
+@media (min-width: 721px) {
+  body.spaccato #corpo:has(#scheda:not([hidden])) #sp-tela { right: 484px; }
+}
+/* la sonda ha dimensioni fisse (LATO in js/spaccato/sonda.js) e sta fuori dallo schermo */
+#sp-sonda { position: fixed; left: -20000px; top: 0; width: 1200px; height: 1200px; }
+@media (max-width: 720px) {
+  .sp-pannello { width: auto; right: 12px; max-height: 42%; }
+}
