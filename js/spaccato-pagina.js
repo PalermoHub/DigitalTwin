@@ -46,11 +46,19 @@ map.on('load', () => {
   ripiegoFoto(map, 'base-foto');
   disegnaCerchio();
 });
-map.on('click', e => {
-  centro = { lng: e.lngLat.lng, lat: e.lngLat.lat };
+// il punto si sceglie con un clic e si sposta trascinando il segnaposto (o cliccando altrove)
+const segnaposto = new maplibregl.Marker({ draggable: true, color: '#e6007e' });
+function scegliPunto({ lng, lat }) {
+  centro = { lng, lat };
   apri.disabled = false;
   disegnaCerchio();
+}
+// `addTo` solo al clic: rifarlo mentre si trascina stacca il segnaposto e ferma il gesto
+map.on('click', e => {
+  segnaposto.setLngLat(e.lngLat).addTo(map);
+  scegliPunto(e.lngLat);
 });
+segnaposto.on('drag', () => scegliPunto(segnaposto.getLngLat()));
 cursore.addEventListener('input', () => {
   raggio = limitaRaggio(cursore.value);
   disegnaCerchio();
@@ -132,4 +140,6 @@ function chiudiSpaccato() {
 apri.addEventListener('click', apriSpaccato);
 $('sp-chiudi').addEventListener('click', chiudiSpaccato);
 $('sp-esplodi').addEventListener('input', e => scena?.esplodi(Number(e.target.value)));
+// Esc: prima chiude la scheda (lo fa lei), poi torna alla scelta del punto. In cattura, per leggere lo stato di prima.
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !pila.hidden && scheda.hidden) chiudiSpaccato(); }, true);
 document.addEventListener('scheda:chiusa', () => scena?.deseleziona());

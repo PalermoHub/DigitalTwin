@@ -6,6 +6,7 @@ body.spaccato [hidden] { display: none !important; }
 .sp-pannello { position: absolute; z-index: 3; top: 12px; left: 12px; width: 260px; max-height: calc(100% - 24px); overflow: auto;
   display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 10px;
   background: rgba(20, 24, 32, 0.92); color: #f1f3f7; font-size: 14px; }
+#sp-elenco { display: flex; flex-direction: column; gap: 10px; }
 .sp-pannello h1 { margin: 0; font-size: 18px; }
 .sp-pannello p { margin: 0; }
 .sp-pannello a { color: #9ecbff; }
