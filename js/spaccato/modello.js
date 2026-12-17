@@ -28,8 +28,8 @@ const perFid = f => f.properties?.fid ?? f.id;
 // `livelli`: layer della mappa fotografati per il disco; `livelliDati`: source-layer da cui vengono gli elementi.
 // L'id è quello dello strato nel pannello della mappa: la scheda lo usa per scegliere il tab.
 export const STRATI = [
-  { id: 'prg', nome: 'spaccato.strato.prg', livelli: ['prg-zto', 'prg-ppe'], sorgente: 'prg', livelliDati: ['zto', 'ns', 'cs'], chiave: perFid },
-  { id: 'vincoli', nome: 'spaccato.strato.vincoli', livelli: ['prg-va', 'prg-vl'], sorgente: 'prg', livelliDati: ['va', 'vl'], chiave: perFid },
+  { id: 'prg', mostraDati: true, nome: 'spaccato.strato.prg', livelli: ['prg-zto', 'prg-ppe'], sorgente: 'prg', livelliDati: ['zto', 'ns', 'cs'], chiave: perFid },
+  { id: 'vincoli', mostraDati: true, colore: 0x6741d9, nome: 'spaccato.strato.vincoli', livelli: ['prg-va', 'prg-vl'], sorgente: 'prg', livelliDati: ['va', 'vl'], chiave: perFid },
   { id: 'catasto', nome: 'spaccato.strato.catasto', livelli: ['catasto', 'catasto-etichette'], sorgente: 'catasto', livelliDati: ['particelle'],
     chiave: f => (f.properties?.Foglio != null && f.properties?.Paricella != null ? `${f.properties.Foglio}/${f.properties.Paricella}` : perFid(f)) },
   { id: 'edificato', nome: 'spaccato.strato.edificato', livelli: ['edifici-2d'], sorgente: 'edificato', livelliDati: ['edificato'], chiave: perFid },
@@ -39,6 +39,17 @@ export const STRATI = [
 
 // I tile tagliano le feature lungo un meridiano o un parallelo: quei tratti non sono confini veri.
 export const suTaglio = ([ax, ay], [bx, by]) => Math.abs(ax - bx) < 1e-3 || Math.abs(ay - by) < 1e-3;
+
+// Segmenti [[x, y], [x, y]] → triangoli (x, y, z) larghi `largo` metri sul piano: le linee da 1 px non si vedono.
+export function nastro(segmenti, largo) {
+  return segmenti.flatMap(([[ax, ay], [bx, by]]) => {
+    const l = Math.hypot(bx - ax, by - ay);
+    if (!l) return [];
+    const nx = (ay - by) / l * largo / 2, ny = (bx - ax) / l * largo / 2;
+    const a1 = [ax + nx, 0, -(ay + ny)], a2 = [ax - nx, 0, -(ay - ny)], b1 = [bx + nx, 0, -(by + ny)], b2 = [bx - nx, 0, -(by - ny)];
+    return [a1, a2, b1, b1, a2, b2].flat();
+  });
+}
 
 const TIPI = {
   Polygon: ['poligono', c => [c]], MultiPolygon: ['poligono', c => c],

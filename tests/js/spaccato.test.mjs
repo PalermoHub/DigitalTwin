@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { RAGGIO, limitaRaggio, inMetri, daMetri, zoomPer, riquadro, elementi, suTaglio, STRATI } from '../../js/spaccato/modello.js';
+import { RAGGIO, limitaRaggio, inMetri, daMetri, zoomPer, riquadro, elementi, suTaglio, nastro, STRATI } from '../../js/spaccato/modello.js';
 
 const centro = { lng: 13.36, lat: 38.115 };
 const vicino = (a, b, tol = 0.01) => assert.ok(Math.abs(a - b) <= tol, `${a} ≠ ${b}`);
@@ -84,4 +84,16 @@ test('tagli dei tile: i tratti lungo un meridiano o un parallelo non si disegnan
   assert.equal(suTaglio([10, 0], [10, 25]), true);
   assert.equal(suTaglio([0, -4], [30, -4]), true);
   assert.equal(suTaglio([0, 0], [10, 0.4]), false);
+});
+
+test('nastro: un segmento diventa due triangoli larghi quanto richiesto', () => {
+  const v = nastro([[[0, 0], [10, 0]]], 2);
+  assert.equal(v.length, 18);
+  const z = v.filter((_, i) => i % 3 === 2);
+  assert.equal(Math.max(...z) - Math.min(...z), 2);
+  assert.deepEqual(nastro([[[1, 1], [1, 1]]], 2), []);
+});
+
+test('strati: PRG e vincoli mostrano immagine e dati insieme', () => {
+  assert.deepEqual(STRATI.filter(s => s.mostraDati).map(s => s.id), ['prg', 'vincoli']);
 });

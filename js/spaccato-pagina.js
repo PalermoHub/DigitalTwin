@@ -80,7 +80,7 @@ async function apriSpaccato() {
       stato.textContent = t('spaccato.preparo', { nome: t(strato.nome) });
       const canvas = await s.cattura(strato.livelli);
       const lista = elementi(s.features(strato), { centro, raggio, chiave: strato.chiave });
-      if (lista.length) piani.push({ id: strato.id, canvas, elementi: lista });
+      if (lista.length) piani.push({ id: strato.id, canvas, elementi: lista, mostraDati: strato.mostraDati, colore: strato.colore });
       else vuoti.push(strato);
     }
     pila.hidden = false;

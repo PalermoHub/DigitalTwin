@@ -1,6 +1,6 @@
 // Pila 3D dello Spaccato: un disco per strato (la sua immagine) e, sopra, una mesh per elemento, accesa solo quando
 // è puntata o scelta. Coordinate in metri dal centro del cerchio: x est, z sud, y la pila.
-import { daMetri, suTaglio } from './modello.js';
+import { daMetri, suTaglio, nastro } from './modello.js';
 
 const EVIDENZA = 0xe6007e;
 
@@ -27,7 +27,7 @@ export async function creaScena(contenitore, { centro, raggio, piani, suClic }) 
   const linea = (colore, opacita) => ritaglia(new THREE.LineBasicMaterial({ color: colore, transparent: true, opacity: opacita, depthWrite: false }));
   // i frammenti dei tile si sovrappongono nel margine: con LessDepth ogni pixel si tinge una volta sola
   const piena = m => Object.assign(m, { depthWrite: true, depthFunc: THREE.LessDepth });
-  const materiali = { sopra: piena(tinta(0.3)), scelto: piena(tinta(0.38)), bordi: linea(0xffffff, 0.55), contorno: linea(EVIDENZA, 1) };
+  const materiali = { sopra: piena(tinta(0.3)), scelto: piena(tinta(0.38)), bordi: linea(0xffffff, 0.8), contorno: tinta(1) };
 
   const geometriaPoligoni = parti => {
     const forme = parti.map(p => {
@@ -38,16 +38,19 @@ export async function creaScena(contenitore, { centro, raggio, piani, suClic }) 
     });
     return new THREE.ShapeGeometry(forme).rotateX(-Math.PI / 2);
   };
-  // segmenti dei bordi (poligoni) o delle linee, come coppie di vertici
-  const segmenti = parti => parti.flatMap(p => (p.tipo === 'punto' ? [] : p.tipo === 'linea' ? [p.coordinate] : p.coordinate)
-    .flatMap(a => a.slice(1).flatMap((b, i) => (p.tipo === 'poligono' && suTaglio(a[i], b) ? [] : [a[i][0], 0, -a[i][1], b[0], 0, -b[1]]))));
+  // tratti dei bordi (poligoni) o delle linee
+  const tratti = parti => parti.flatMap(p => (p.tipo === 'punto' ? [] : p.tipo === 'linea' ? [p.coordinate] : p.coordinate)
+    .flatMap(a => a.slice(1).flatMap((b, i) => (p.tipo === 'poligono' && suTaglio(a[i], b) ? [] : [[a[i], b]]))));
+  const segmenti = parti => tratti(parti).flatMap(([a, b]) => [a[0], 0, -a[1], b[0], 0, -b[1]]);
   const geometriaSegmenti = v => new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
+  // come sopra, ma con uno spessore (in metri) che si vede
+  const striscia = (parti, largo, materiale) => new THREE.Mesh(geometriaSegmenti(nastro(tratti(parti), raggio * largo)), materiale);
 
   function oggettoElemento(e) {
     const tipo = e.parti[0].tipo;
     let o;
     if (tipo === 'poligono') o = new THREE.Mesh(geometriaPoligoni(e.parti), materiali.sopra);
-    else if (tipo === 'linea') o = new THREE.LineSegments(geometriaSegmenti(segmenti(e.parti)), materiali.contorno);
+    else if (tipo === 'linea') o = striscia(e.parti, 0.012, materiali.sopra);
     else {
       const [x, y] = e.parti[0].coordinate;
       o = new THREE.Mesh(new THREE.CircleGeometry(raggio * 0.012, 16).rotateX(-Math.PI / 2).translate(x, 0, -y), materiali.sopra);
@@ -70,9 +73,12 @@ export async function creaScena(contenitore, { centro, raggio, piani, suClic }) 
       return [Math.cos(a) * raggio, 0, Math.sin(a) * raggio];
     }).flat()), new THREE.LineBasicMaterial({ color: 0x8a93a6 }));
     gruppo.add(foto, bordo);
-    const bordi = new THREE.LineSegments(geometriaSegmenti(segmenti(p.elementi.flatMap(e => e.parti))), materiali.bordi);
+    // i dati dei PMTiles sopra l'immagine: fili sottili, o strisce colorate per gli strati che hanno un colore (vincoli)
+    const parti = p.elementi.flatMap(e => e.parti);
+    const bordi = p.colore ? striscia(parti, 0.007, ritaglia(new THREE.MeshBasicMaterial({ color: p.colore, transparent: true, side: THREE.DoubleSide, depthWrite: false })))
+      : new THREE.LineSegments(geometriaSegmenti(segmenti(parti)), materiali.bordi);
     bordi.renderOrder = i * 3 + 1;
-    bordi.visible = false;
+    bordi.visible = !!p.mostraDati;
     gruppo.add(bordi);
     // i più piccoli (in coda all'elenco) un soffio più in alto: vincono sul poligono che li contiene
     const oggetti = p.elementi.map((e, k) => {
@@ -83,7 +89,7 @@ export async function creaScena(contenitore, { centro, raggio, piani, suClic }) 
       return o;
     });
     scena.add(gruppo);
-    return { id: p.id, gruppo, foto, bordi, oggetti };
+    return { id: p.id, mostraDati: p.mostraDati, gruppo, foto, bordi, oggetti };
   });
 
   const vista = { giro: -0.5, alzata: 0.75, distanza: raggio * 5.5, esploso: 1 };
@@ -120,7 +126,7 @@ export async function creaScena(contenitore, { centro, raggio, piani, suClic }) 
     raycaster.setFromCamera({ x: (ev.clientX - r.left) / r.width * 2 - 1, y: 1 - (ev.clientY - r.top) / r.height * 2 }, camera);
     return raycaster.intersectObjects(d.oggetti, false).find(h => Math.hypot(h.point.x, h.point.z) <= raggio) ?? null;
   }
-  const mostra = o => { if (o) { o.visible = o === scelto || o === puntato; o.material = o.userData.tipo === 'linea' ? materiali.contorno : o === scelto ? materiali.scelto : materiali.sopra; } };
+  const mostra = o => { if (o) { o.visible = o === scelto || o === puntato; o.material = o === scelto ? materiali.scelto : materiali.sopra; } };
   function deseleziona() {
     const prima = scelto;
     scelto = null;
@@ -132,9 +138,9 @@ export async function creaScena(contenitore, { centro, raggio, piani, suClic }) 
     deseleziona();
     scelto = o;
     o.position.y = passo * 0.18; // l'elemento si stacca dal suo disco
-    contorno = new THREE.LineSegments(geometriaSegmenti(segmenti(o.userData.elemento.parti)), materiali.contorno);
+    contorno = striscia(o.userData.elemento.parti, 0.01, materiali.contorno);
     contorno.position.y = o.position.y;
-    contorno.renderOrder = o.renderOrder + 1;
+    contorno.renderOrder = o.renderOrder + 1; // dopo il disco attivo
     o.parent.add(contorno);
     mostra(o);
     disegna();
@@ -189,8 +195,10 @@ export async function creaScena(contenitore, { centro, raggio, piani, suClic }) 
       attivo = id;
       for (const d of dischi) {
         const suo = d.id === id;
-        d.bordi.visible = suo;
-        d.foto.material.opacity = !id || suo || d === dischi[0] ? 1 : 0.3;
+        d.bordi.visible = suo || !!d.mostraDati;
+        d.foto.material.opacity = !id || suo || d === dischi[0] ? 1 : d.mostraDati ? 0.75 : 0.18;
+        // il disco attivo si disegna per ultimo: gli altri, semitrasparenti, non lo velano
+        for (const o of d.gruppo.children) { o.userData.ordine ??= o.renderOrder; o.renderOrder = o.userData.ordine + (suo ? 1000 : 0); }
       }
       disegna();
     },
