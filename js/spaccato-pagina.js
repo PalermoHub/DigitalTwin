@@ -142,9 +142,11 @@ async function apriSpaccato() {
     for (const g of scelti) {
       const nome = nomeStrato(g);
       avanzamento(nome);
-      const canvas = await sonda.cattura(g.layers, layerDaInterrogare(g));
+      // i layer estrusi non si fotografano (dall'alto sarebbero piatti): diventano volumi nella scena
+      const estrusi = g.layers.filter(id => map.getLayer(id)?.type === 'fill-extrusion');
+      const canvas = await sonda.cattura(g.layers.filter(id => !estrusi.includes(id)), layerDaInterrogare(g));
       // senza geometrie (raster, mappe storiche) lo strato resta un'immagine: il disco c'è, ma non si clicca
-      const dati = sonda.features(g);
+      const dati = estrusi.length ? await sonda.volumi(estrusi) : sonda.features(g);
       const lista = elementi(dati ?? [], { centro, raggio, chiave: chiaveElemento });
       piani.push({ id: g.id, nome, canvas, soloImmagine: !dati, elementi: lista, mostraDati: g.id in CON_DATI, ...CON_DATI[g.id] });
     }

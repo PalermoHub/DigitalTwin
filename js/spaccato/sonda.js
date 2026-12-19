@@ -82,6 +82,27 @@ export function creaSonda(map) {
         for (const [id, v] of stati) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', v);
       }
     },
+    // i volumi estrusi di un piano, con altezza e colore già calcolati dalla mappa (così il tema è quello di mappa.html).
+    // Va chiamata con la mappa in posizione: accende i layer, li legge e rimette tutto com'era.
+    async volumi(livelli) {
+      const prima = livelli.map(id => [id, map.getLayoutProperty(id, 'visibility') ?? 'visible']);
+      for (const id of livelli) map.setLayoutProperty(id, 'visibility', 'visible');
+      try {
+        await attendi(map, rotte, 15000, new Set(livelli));
+        return map.queryRenderedFeatures({ layers: livelli }).map(f => {
+          const p = f.layer.paint ?? {};
+          return {
+            id: f.id, properties: f.properties, geometry: f.geometry, sourceLayer: `${f.source}/${f.sourceLayer ?? ''}`,
+            volume: {
+              altezza: Number(p['fill-extrusion-height'] ?? 0), base: Number(p['fill-extrusion-base'] ?? 0),
+              colore: String(p['fill-extrusion-color'] ?? '#000000'), opacita: Number(p['fill-extrusion-opacity'] ?? 1),
+            },
+          };
+        });
+      } finally {
+        for (const [id, v] of prima) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', v);
+      }
+    },
     // le geometrie di un piano: dai layer vettoriali o GeoJSON suoi (e da quelli invisibili che usa la scheda)
     features(piano) {
       let livelli = layerDaInterrogare(piano).map(id => map.getLayer(id))

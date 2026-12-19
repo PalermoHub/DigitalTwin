@@ -105,3 +105,13 @@ test('i moduli sono quelli della mappa principale', () => {
   const app = leggi('js/app.js'), qui = leggi('js/spaccato/moduli.js');
   for (const re of [/^(?:export )?const MODULI = (.*);$/m, /^(?:export )?const DIFFERITI = (.*);$/m]) assert.equal(qui.match(re)[1], app.match(re)[1]);
 });
+
+test('elementi: il volume (altezza e colore del layer estruso) resta sull\'elemento', () => {
+  const f = { ...feature({ fid: 9 }, quadrato(0, 0, 20)), volume: { altezza: 12, base: 0, colore: '#123456', opacita: 0.85 } };
+  assert.deepEqual(elementi([f], { centro, raggio: 100, chiave: fid })[0].volume, f.volume);
+});
+
+test('separazione: il cursore arriva a zero, dischi sovrapposti', () => {
+  const html = readFileSync(new URL('../../spaccato.html', import.meta.url), 'utf8');
+  assert.match(html, /id="sp-esplodi" min="0"/);
+});

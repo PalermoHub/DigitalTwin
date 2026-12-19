@@ -83,7 +83,7 @@ export function elementi(features, { centro, raggio, chiave }) {
       .filter(p => toccaCerchio(ingombro(p), raggio));
     if (!parti.length) continue;
     const k = `${f.sourceLayer ?? ''}:${chiave(f) ?? JSON.stringify(f.geometry.coordinates)}`;
-    if (!gruppi.has(k)) gruppi.set(k, { chiave: k, proprieta: f.properties ?? {}, parti: new Map() });
+    if (!gruppi.has(k)) gruppi.set(k, { chiave: k, proprieta: f.properties ?? {}, volume: f.volume, parti: new Map() });
     for (const p of parti) gruppi.get(k).parti.set(JSON.stringify(p.coordinate), p); // tile sovrapposti: stessa parte una volta
   }
   const area = e => e.parti.reduce((s, p) => { const [x0, y0, x1, y1] = ingombro(p); return s + (x1 - x0) * (y1 - y0); }, 0);
