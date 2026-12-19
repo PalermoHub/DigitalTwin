@@ -4579,6 +4579,8 @@
   "spaccato.apri": "Apri lo spaccato",
   "spaccato.chiudi": "← Sposta il punto",
   "spaccato.esplodi": "Separazione",
+  "spaccato.reale": "Città reale (prototipo)",
+  "spaccato.realeCarico": "Carico la città in 3D…",
   "spaccato.mostra": "Mostra {nome}",
   "spaccato.nascondi": "Nascondi {nome}",
   "spaccato.tutti": "Mostra tutti",

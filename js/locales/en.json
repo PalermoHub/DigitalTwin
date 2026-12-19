@@ -4579,6 +4579,8 @@
   "spaccato.apri": "Open the cutaway",
   "spaccato.chiudi": "← Move the spot",
   "spaccato.esplodi": "Spacing",
+  "spaccato.reale": "Real city (prototype)",
+  "spaccato.realeCarico": "Loading the 3D city…",
   "spaccato.mostra": "Show {nome}",
   "spaccato.nascondi": "Hide {nome}",
   "spaccato.tutti": "Show all",

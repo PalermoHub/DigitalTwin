@@ -1,6 +1,8 @@
 // Pila 3D dello Spaccato: un disco per strato (la sua immagine) e, sopra, una mesh per elemento, accesa solo quando
 // è puntata o scelta. Coordinate in metri dal centro del cerchio: x est, z sud, y la pila.
 import { daMetri, suTaglio, nastro } from './modello.js';
+import { creaCittaReale } from './reale.js';
+import { t } from '../core/i18n.js';
 
 const EVIDENZA = 0xe6007e;
 
@@ -82,18 +84,30 @@ export async function creaScena(contenitore, { centro, raggio, piani, suClic, su
     return o;
   }
 
+  // avviso e crediti del piano «Città reale»
+  const credito = Object.assign(document.createElement('div'), { className: 'sp-credito', hidden: true });
+  contenitore.append(credito);
+  let citta = null, avvisoCitta = null;
+
   const dischi = piani.map((p, i) => {
     const gruppo = new THREE.Group();
+    const bordo = new THREE.LineLoop(geometriaSegmenti(Array.from({ length: 128 }, (_, k) => {
+      const a = k / 128 * 2 * Math.PI;
+      return [Math.cos(a) * raggio, 0, Math.sin(a) * raggio];
+    }).flat()), new THREE.LineBasicMaterial({ color: 0x8a93a6 }));
+    if (p.reale) { // niente immagine: ci sono i tile 3D, caricati solo quando il piano si accende
+      citta = creaCittaReale({ THREE, centro, raggio, ridisegna: () => disegna(), suStato: k => { avvisoCitta = k; } });
+      citta.gruppo.add(bordo);
+      citta.gruppo.visible = false;
+      scena.add(citta.gruppo);
+      return { id: p.id, gruppo: citta.gruppo, oggetti: [], alto: true };
+    }
     const texture = new THREE.CanvasTexture(p.canvas);
     texture.colorSpace = THREE.SRGBColorSpace;
     texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
     const foto = new THREE.Mesh(new THREE.CircleGeometry(raggio, 128).rotateX(-Math.PI / 2),
       new THREE.MeshBasicMaterial({ map: texture, transparent: true, side: THREE.DoubleSide, depthWrite: false }));
     foto.renderOrder = i * 3;
-    const bordo = new THREE.LineLoop(geometriaSegmenti(Array.from({ length: 128 }, (_, k) => {
-      const a = k / 128 * 2 * Math.PI;
-      return [Math.cos(a) * raggio, 0, Math.sin(a) * raggio];
-    }).flat()), new THREE.LineBasicMaterial({ color: 0x8a93a6 }));
     gruppo.add(foto, bordo);
     const solidi = p.elementi.filter(e => e.volume && e.parti[0].tipo === 'poligono');
     if (solidi.length) {
@@ -131,11 +145,16 @@ export async function creaScena(contenitore, { centro, raggio, piani, suClic, su
       disegno = 0;
       // gli strati nascosti non lasciano buchi: la pila si ricompatta e resta centrata
       let posto = 0;
-      for (const d of dischi) if (d.gruppo.visible) d.gruppo.position.y = posto++ * passo * vista.esploso;
+      // la città è alta: sta un po' più su, per non coprire il disco sotto
+      for (const d of dischi) if (d.gruppo.visible) d.gruppo.position.y = (posto++ + (d.alto && posto > 1 ? 0.5 : 0)) * passo * vista.esploso;
       const mezzo = Math.max(0, posto - 1) * passo * vista.esploso / 2;
       camera.position.set(Math.sin(vista.giro) * Math.cos(vista.alzata), Math.sin(vista.alzata), Math.cos(vista.giro) * Math.cos(vista.alzata))
         .multiplyScalar(vista.distanza).setY(mezzo + Math.sin(vista.alzata) * vista.distanza);
       camera.lookAt(0, mezzo, 0);
+      const accesa = !!citta?.gruppo.visible;
+      if (accesa) citta.aggiorna();
+      credito.hidden = !accesa;
+      if (accesa) credito.textContent = avvisoCitta ? t(avvisoCitta) : [t('foto.attribuzione'), ...citta.crediti()].join(' · ');
       renderer.render(scena, camera);
     });
   };
@@ -245,6 +264,8 @@ export async function creaScena(contenitore, { centro, raggio, piani, suClic, su
     distruggi() {
       cancelAnimationFrame(disegno);
       osservatore.disconnect();
+      citta?.distruggi();
+      credito.remove();
       scena.traverse(o => { o.geometry?.dispose(); o.material?.map?.dispose(); o.material?.dispose(); });
       for (const m of Object.values(materiali)) m.dispose();
       renderer.dispose();

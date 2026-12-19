@@ -152,6 +152,7 @@ async function apriSpaccato() {
       const lista = elementi(dati ?? [], { centro, raggio, chiave: chiaveElemento });
       piani.push({ id: g.id, nome, canvas, livelli: [...new Set([...g.layers, ...layerDaInterrogare(g)])], soloImmagine: !dati, elementi: lista, mostraDati: g.id in CON_DATI, ...CON_DATI[g.id] });
     }
+    piani.push({ id: 'reale', nome: t('spaccato.reale'), reale: true, elementi: [] });
     pila.hidden = false;
     scelta.hidden = true;
     document.body.classList.add('sp-aperta');
@@ -204,22 +205,23 @@ function riempiElenco(piani) {
     if (attivo && !nascosti.has(attivo)) return;
     attiva(ordine.find(p => p.elementi.length && !nascosti.has(p.id))?.id ?? null);
   };
-  const tutti = si => { for (const id of righe.keys()) mostra(id, si); riassegna(); };
+  // «Mostra tutti» non accende la città reale: scarica i tile e consuma quota, si accende solo dal suo occhio
+  const tutti = si => { for (const id of righe.keys()) if (!(si && id === 'reale')) mostra(id, si); riassegna(); };
   const comandi = Object.assign(document.createElement('div'), { className: 'sp-riga' });
   comandi.append(bottone(t('spaccato.tutti'), '', () => tutti(true)), bottone(t('spaccato.nessunoVisibile'), '', () => tutti(false)));
   elenco.append(comandi);
   for (const p of ordine) {
     const cliccabile = p.elementi.length > 0;
-    const testo = p.id === 'foto' ? p.nome : cliccabile ? `${p.nome} (${p.elementi.length})` : t(p.soloImmagine ? 'spaccato.immagine' : 'spaccato.vuoto', { nome: p.nome });
+    const testo = p.id === 'foto' || p.reale ? p.nome : cliccabile ? `${p.nome} (${p.elementi.length})` : t(p.soloImmagine ? 'spaccato.immagine' : 'spaccato.vuoto', { nome: p.nome });
     const riga = Object.assign(document.createElement('div'), { className: 'sp-riga' });
     const nome = bottone(testo, 'sp-nome', () => { mostra(p.id, true); attiva(p.id); });
-    nome.disabled = p.id === 'foto';
+    nome.disabled = p.id === 'foto' || p.reale;
     Object.assign(nome.dataset, { strato: p.id, nome: p.nome });
     const occhio = bottone('', 'sp-occhio', () => { mostra(p.id, nascosti.has(p.id)); riassegna(); });
     righe.set(p.id, { riga, nome, occhio });
     riga.append(nome, occhio);
     elenco.append(riga);
-    mostra(p.id, true);
+    mostra(p.id, !p.reale);
   }
   riassegna();
 }
