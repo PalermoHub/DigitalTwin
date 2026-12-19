@@ -14,6 +14,7 @@ import { RAGGIO, limitaRaggio, inMetri, riquadro, elementi, chiaveElemento, CON_
 import { MODULI, DIFFERITI } from './spaccato/moduli.js';
 import { creaSonda, ripiegoFoto, FOTO } from './spaccato/sonda.js';
 import { creaScena } from './spaccato/scena.js';
+import { creaTooltipPila } from './spaccato/tooltip.js';
 
 const $ = id => document.getElementById(id);
 const scelta = $('sp-scelta'), pila = $('sp-pila'), elenco = $('sp-elenco'), apri = $('sp-apri'), stato = $('sp-stato');
@@ -31,6 +32,7 @@ const map = new maplibregl.Map({
   container: 'mappa', style: STILE_AVVIO, center: CENTRO, zoom: 15, maxZoom: 22, maxBounds: LIMITI, hash: true,
 });
 const sonda = creaSonda(map);
+const tooltip = creaTooltipPila($('sp-tela'), map, MODULI);
 traduciModuli(MODULI);
 const differiti = creaDifferiti(map, {});
 window.dt = {
@@ -148,13 +150,14 @@ async function apriSpaccato() {
       // senza geometrie (raster, mappe storiche) lo strato resta un'immagine: il disco c'è, ma non si clicca
       const dati = estrusi.length ? await sonda.volumi(estrusi) : sonda.features(g);
       const lista = elementi(dati ?? [], { centro, raggio, chiave: chiaveElemento });
-      piani.push({ id: g.id, nome, canvas, soloImmagine: !dati, elementi: lista, mostraDati: g.id in CON_DATI, ...CON_DATI[g.id] });
+      piani.push({ id: g.id, nome, canvas, livelli: [...new Set([...g.layers, ...layerDaInterrogare(g)])], soloImmagine: !dati, elementi: lista, mostraDati: g.id in CON_DATI, ...CON_DATI[g.id] });
     }
     pila.hidden = false;
     scelta.hidden = true;
     document.body.classList.add('sp-aperta');
     scena = await creaScena($('sp-tela'), {
       centro, raggio, piani,
+      suPunta: (elemento, id, lngLat, punto) => tooltip.punta(elemento, piani.find(p => p.id === id)?.livelli ?? [], lngLat, punto),
       suClic: (lngLat, id) => { const mia = ++richiesta; sonda.clic(lngLat, id, () => mia === richiesta && !pila.hidden); },
     });
     riempiElenco(piani);
@@ -169,26 +172,61 @@ async function apriSpaccato() {
   }
 }
 
+const OCCHIO = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>';
+const bottone = (testo, classe, suClic) => {
+  const b = Object.assign(document.createElement('button'), { type: 'button', textContent: testo, className: classe });
+  b.addEventListener('click', suClic);
+  return b;
+};
+
+// Ogni strato ha il nome (lo rende cliccabile nella pila) e l'occhio (lo mostra o lo nasconde)
 function riempiElenco(piani) {
   elenco.replaceChildren();
+  const ordine = [...piani].reverse();
+  const righe = new Map(), nascosti = new Set();
+  let attivo = null;
   const attiva = id => {
-    for (const b of elenco.children) b.setAttribute('aria-pressed', String(b.dataset.strato === id));
+    attivo = id;
+    for (const [altro, r] of righe) r.nome.setAttribute('aria-pressed', String(altro === id));
     scena.attiva(id);
   };
-  for (const p of [...piani].reverse()) {
+  const mostra = (id, si) => {
+    const { riga, nome, occhio } = righe.get(id);
+    nascosti[si ? 'delete' : 'add'](id);
+    riga.classList.toggle('sp-nascosto', !si);
+    occhio.innerHTML = `${OCCHIO}${si ? '' : '<path d="M4 4l16 16"/>'}</svg>`;
+    occhio.title = t(si ? 'spaccato.nascondi' : 'spaccato.mostra', { nome: nome.dataset.nome });
+    occhio.setAttribute('aria-label', occhio.title);
+    scena.visibile(id, si);
+  };
+  // resta cliccabile uno strato visibile: se quello scelto sparisce, tocca al primo dall'alto che ha elementi
+  const riassegna = () => {
+    if (attivo && !nascosti.has(attivo)) return;
+    attiva(ordine.find(p => p.elementi.length && !nascosti.has(p.id))?.id ?? null);
+  };
+  const tutti = si => { for (const id of righe.keys()) mostra(id, si); riassegna(); };
+  const comandi = Object.assign(document.createElement('div'), { className: 'sp-riga' });
+  comandi.append(bottone(t('spaccato.tutti'), '', () => tutti(true)), bottone(t('spaccato.nessunoVisibile'), '', () => tutti(false)));
+  elenco.append(comandi);
+  for (const p of ordine) {
     const cliccabile = p.elementi.length > 0;
     const testo = p.id === 'foto' ? p.nome : cliccabile ? `${p.nome} (${p.elementi.length})` : t(p.soloImmagine ? 'spaccato.immagine' : 'spaccato.vuoto', { nome: p.nome });
-    const b = Object.assign(document.createElement('button'), { type: 'button', textContent: testo, disabled: p.id === 'foto' });
-    b.dataset.strato = p.id;
-    b.addEventListener('click', () => attiva(p.id));
-    elenco.append(b);
+    const riga = Object.assign(document.createElement('div'), { className: 'sp-riga' });
+    const nome = bottone(testo, 'sp-nome', () => { mostra(p.id, true); attiva(p.id); });
+    nome.disabled = p.id === 'foto';
+    Object.assign(nome.dataset, { strato: p.id, nome: p.nome });
+    const occhio = bottone('', 'sp-occhio', () => { mostra(p.id, nascosti.has(p.id)); riassegna(); });
+    righe.set(p.id, { riga, nome, occhio });
+    riga.append(nome, occhio);
+    elenco.append(riga);
+    mostra(p.id, true);
   }
-  const primo = [...piani].reverse().find(p => p.elementi.length);
-  if (primo) attiva(primo.id);
+  riassegna();
 }
 
 function chiudiSpaccato() {
   richiesta++;
+  tooltip.nascondi();
   scena?.distruggi();
   scena = null;
   if (!scheda.hidden) scheda.querySelector('.scheda-x')?.click(); // toglie anche il punto dall'indirizzo

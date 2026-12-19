@@ -4,7 +4,7 @@ import { daMetri, suTaglio, nastro } from './modello.js';
 
 const EVIDENZA = 0xe6007e;
 
-export async function creaScena(contenitore, { centro, raggio, piani, suClic }) {
+export async function creaScena(contenitore, { centro, raggio, piani, suClic, suPunta }) {
   const THREE = await import('../vendor/three.module.min.js');
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -129,8 +129,10 @@ export async function creaScena(contenitore, { centro, raggio, piani, suClic }) 
   const disegna = () => {
     disegno ||= requestAnimationFrame(() => {
       disegno = 0;
-      dischi.forEach((d, i) => { d.gruppo.position.y = i * passo * vista.esploso; });
-      const mezzo = (dischi.length - 1) * passo * vista.esploso / 2;
+      // gli strati nascosti non lasciano buchi: la pila si ricompatta e resta centrata
+      let posto = 0;
+      for (const d of dischi) if (d.gruppo.visible) d.gruppo.position.y = posto++ * passo * vista.esploso;
+      const mezzo = Math.max(0, posto - 1) * passo * vista.esploso / 2;
       camera.position.set(Math.sin(vista.giro) * Math.cos(vista.alzata), Math.sin(vista.alzata), Math.cos(vista.giro) * Math.cos(vista.alzata))
         .multiplyScalar(vista.distanza).setY(mezzo + Math.sin(vista.alzata) * vista.distanza);
       camera.lookAt(0, mezzo, 0);
@@ -153,7 +155,7 @@ export async function creaScena(contenitore, { centro, raggio, piani, suClic }) 
   raycaster.params.Line.threshold = raggio * 0.012;
   function colpito(ev) {
     const d = dischi.find(x => x.id === attivo);
-    if (!d) return null;
+    if (!d?.gruppo.visible) return null; // il raycaster di three.js ignora `visible` del gruppo
     const r = renderer.domElement.getBoundingClientRect();
     raycaster.setFromCamera({ x: (ev.clientX - r.left) / r.width * 2 - 1, y: 1 - (ev.clientY - r.top) / r.height * 2 }, camera);
     return raycaster.intersectObjects(d.oggetti, false).find(h => Math.hypot(h.point.x, h.point.z) <= raggio) ?? null;
@@ -188,12 +190,15 @@ export async function creaScena(contenitore, { centro, raggio, piani, suClic }) 
     tela.setPointerCapture(ev.pointerId);
     dita.set(ev.pointerId, [ev.clientX, ev.clientY]);
     partenza = dita.size === 1 ? [ev.clientX, ev.clientY] : null;
+    suPunta(null); // mentre si gira la pila il tooltip si toglie
     if (dita.size === 2) apertura = distanzaDita();
   });
   tela.addEventListener('pointermove', ev => {
     const prima = dita.get(ev.pointerId);
     if (!prima) {
-      const o = colpito(ev)?.object ?? null;
+      const h = colpito(ev), o = h?.object ?? null;
+      const r = tela.getBoundingClientRect();
+      suPunta(o?.userData.elemento ?? null, attivo, h && daMetri([h.point.x, -h.point.z], centro), { x: ev.clientX - r.left, y: ev.clientY - r.top });
       if (o === puntato) return;
       const vecchio = puntato;
       puntato = o;
@@ -216,6 +221,7 @@ export async function creaScena(contenitore, { centro, raggio, piani, suClic }) 
     scegli(h.object);
     suClic(daMetri([h.point.x, -h.point.z], centro), attivo);
   };
+  tela.addEventListener('pointerleave', () => suPunta(null));
   tela.addEventListener('pointerup', rilascia);
   tela.addEventListener('pointercancel', rilascia);
   tela.addEventListener('wheel', ev => { ev.preventDefault(); avvicina(Math.exp(ev.deltaY * 0.001)); }, { passive: false });
@@ -228,6 +234,13 @@ export async function creaScena(contenitore, { centro, raggio, piani, suClic }) 
       disegna();
     },
     esplodi(k) { vista.esploso = k; disegna(); },
+    visibile(id, si) {
+      const d = dischi.find(x => x.id === id);
+      if (!d) return;
+      d.gruppo.visible = si;
+      if (!si && d.oggetti.includes(scelto)) deseleziona();
+      disegna();
+    },
     deseleziona,
     distruggi() {
       cancelAnimationFrame(disegno);

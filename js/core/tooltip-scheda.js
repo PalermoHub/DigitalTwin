@@ -38,7 +38,7 @@ function simboloRiga({ legenda, colore, classe, immagine }) {
   return campioneTooltip(legenda, img);
 }
 
-function disegna(modelli) {
+export function disegnaModelliScheda(modelli) {
   const corpo = document.createElement('div');
   corpo.className = 'strati-tooltip-corpo';
   for (const m of modelli.slice(0, MAX_VOCI)) {
@@ -103,6 +103,6 @@ export function collegaTooltipScheda(map, moduli) {
       if (!trovati.length) continue;
       modelli.push(...modelliDaVoci(m.scheda.voci(trovati, e.lngLat), { acceso, escludi: m.scheda.senzaTooltip }));
     }
-    return modelli.length ? { contenuto: disegna(modelli), colore: COLORE } : null;
+    return modelli.length ? { contenuto: disegnaModelliScheda(modelli), colore: COLORE } : null;
   }, 2);
 }

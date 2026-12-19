@@ -7,6 +7,10 @@ body.spaccato [hidden] { display: none !important; }
   display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 10px;
   background: rgba(20, 24, 32, 0.92); color: #f1f3f7; font-size: 14px; }
 #sp-elenco { display: flex; flex-direction: column; gap: 10px; }
+.sp-riga { display: flex; gap: 6px; }
+.sp-riga > button:not(.sp-occhio) { flex: 1; }
+.sp-pannello button.sp-occhio { display: flex; align-items: center; padding: 7px 9px; }
+.sp-nascosto > button { opacity: 0.45; }
 .sp-pannello h1 { margin: 0; font-size: 18px; }
 .sp-pannello p { margin: 0; }
 .sp-pannello a { color: #9ecbff; }
@@ -17,6 +21,7 @@ body.spaccato [hidden] { display: none !important; }
 .sp-pannello button:disabled { opacity: 0.55; cursor: default; }
 #sp-pila { position: absolute; inset: 0; z-index: 2; background: #10131a; }
 #sp-tela { position: absolute; inset: 0; }
+#sp-tela .strati3d-tooltip { display: block; }
 #sp-tela canvas { display: block; touch-action: none; cursor: grab; }
 .sp-comandi { position: absolute; z-index: 3; left: 12px; bottom: 12px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
   padding: 10px 14px; border-radius: 10px; background: rgba(20, 24, 32, 0.92); color: #f1f3f7; font-size: 14px; }
