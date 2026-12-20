@@ -4628,5 +4628,6 @@
   "spaccato.errore": "Non è stato possibile aprire gli strati.",
   "spaccato.nessuno": "Accendi almeno un layer dal pannello «Layer».",
   "spaccato.immagine": "{nome}: solo immagine",
+  "spaccato.vistaAmpia": "Vista ampia: mostrato un cerchio di 1 km di raggio. Per un’area più grande scegli un territorio.",
   "spaccato.vuoto": "{nome}: nessun elemento qui"
 }

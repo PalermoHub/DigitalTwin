@@ -4628,5 +4628,6 @@
   "spaccato.errore": "The layers could not be opened.",
   "spaccato.nessuno": "Turn on at least one layer from the «Layers» panel.",
   "spaccato.immagine": "{nome}: image only",
+  "spaccato.vistaAmpia": "Wide view: showing a circle of 1 km radius. For a larger area choose a territory.",
   "spaccato.vuoto": "{nome}: nothing here"
 }

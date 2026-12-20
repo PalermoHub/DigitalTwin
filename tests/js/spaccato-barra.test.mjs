@@ -30,3 +30,15 @@ test('le sorgenti dei layer aggiunti danno un id a ogni elemento: i pezzi dei ti
   const host = readFileSync(new URL('../../js/rndt/host.js', import.meta.url), 'utf8');
   assert.match(host, /addSource\(id, \{ type: 'geojson', data: dati, generateId: true \}\)/);
 });
+
+test('ripristina dei layer aggiunti si può attendere, anche se uno dei due fallisce', () => {
+  const barra = readFileSync(new URL('../../js/spaccato/barra.js', import.meta.url), 'utf8');
+  assert.match(barra, /ripristina: \(\) => Promise\.allSettled\(\[aggiungi\.ripristina\(\), rndt\.ripristina\(\)/);
+});
+
+test('lo Spaccato riceve lo stato della mappa, segna il ritorno e non ripristina due volte', () => {
+  const pagina = readFileSync(new URL('../../js/spaccato-pagina.js', import.meta.url), 'utf8');
+  for (const nome of ['leggiAndata', 'segnaRitorno', 'scartaRitorno', 'applica']) assert.match(pagina, new RegExp(`\\b${nome}\\(`), nome);
+  assert.equal(pagina.match(/barra\.ripristina\(\)/g).length, 1);
+  assert.match(readFileSync(new URL('../../spaccato.html', import.meta.url), 'utf8'), /id="sp-torna"/);
+});

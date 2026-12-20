@@ -79,13 +79,14 @@
       <input type="range" id="sp-raggio" min="50" max="1000" step="10"></label>
     <button type="button" id="sp-apri" disabled data-i18n="spaccato.apri">Apri gli strati</button>
     <p id="sp-stato" role="status"></p>
-    <a href="mappa.html" data-i18n="spaccato.mappa">Torna alla mappa</a>
+    <a id="sp-torna" class="sp-torna" href="mappa.html" data-i18n="spaccato.mappa">Torna alla mappa</a>
   </section>
     <nav class="sp-pannello" id="sp-nav" hidden>
       <button type="button" id="sp-chiudi" data-i18n="spaccato.chiudi">← Cambia area</button>
       <button type="button" id="sp-modifica" data-i18n="spaccato.layer">Layer: aggiungi o togli</button>
       <div id="sp-elenco"></div>
       <div id="sp-pila-zone"></div>
+      <a class="sp-torna" href="mappa.html" data-i18n="spaccato.mappa">Torna alla mappa</a>
     </nav>
   </aside>
   <section id="sp-pila" hidden>

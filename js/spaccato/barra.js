@@ -62,7 +62,8 @@ export function collegaBarra(map, moduli, { suZona = () => {}, inZona = () => fa
     statoFiltri: () => [...document.querySelectorAll('#pannello-filtri select')].map(s => s.value)
       .concat([...document.querySelectorAll('[id^="filtri-"][id$="chips"]')].map(c => c.textContent)),
     // prima i «miei», così i layer RNDT restano sopra
-    ripristina: () => { aggiungi.ripristina(); rndt.ripristina().catch(e => segnala(e.message)); },
+    ripristina: () => Promise.allSettled([aggiungi.ripristina(), rndt.ripristina()])
+      .then(esiti => { for (const e of esiti) if (e.status === 'rejected') segnala(e.reason.message); }),
     // il filtro Linea ha bisogno dei dati del trasporto, caricati da `avvia`
     collegaLinea: () => collegaFiltroLinea(map, { select: $('f-linea'), chips: $('filtri-linea-chips'), ...trasporto.filtro() }),
   };

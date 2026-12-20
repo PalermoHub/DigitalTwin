@@ -23,6 +23,9 @@ import { creaTooltipPila } from './spaccato/tooltip.js';
 import { creaNavigazione } from './spaccato/navigatore.js';
 import { creaLegendePila } from './spaccato/legende.js';
 import { orientaVista } from './layers/edifici-orientamenti.js';
+import { leggiAndata, segnaRitorno, scartaRitorno } from './core/passaggio-3d.js';
+import { applica } from './core/condivisione-stato.js';
+import { segnala } from './core/pannello.js';
 
 const $ = id => document.getElementById(id);
 const scelta = $('sp-scelta'), pila = $('sp-pila'), elenco = $('sp-elenco'), apri = $('sp-apri'), stato = $('sp-stato');
@@ -63,6 +66,7 @@ window.dt = {
   // scegliendo il punto, il clic sulla mappa non apre la scheda
   clicRiservato: () => pila.hidden || document.body.classList.contains('sp-mappa'),
 };
+let esterni = null; // il ripristino dei layer aggiunti a mano
 let barra = null; // le voci della barra di sinistra: pronta insieme alla mappa
 // i pannelli di destra, uno alla volta come nella mappa principale: «Strati» di questa pagina, poi la scheda e il catalogo
 const rail = collegaRail($('rail-pannelli'), [
@@ -97,7 +101,7 @@ const pronta = new Promise(ok => map.once('load', ok)).then(async () => {
   barra = collegaBarra(map, MODULI, { suZona, inZona: () => inZone() && pilaModificabile() });
   ripiegoFoto(map, 'regione-r');
   collegaScheda(map, MODULI, scheda, { rndt: barra.interrogazione });
-  barra.ripristina();
+  esterni = barra.ripristina();
   await caricaGruppi();
   scegliPunto(map.getCenter()); // il centro del cerchio è pronto anche quando si parte dalle zone
   impostaTerritorio();
@@ -518,6 +522,33 @@ $('legende-riduci').addEventListener('click', () => {
 $('apri-strati').addEventListener('click', () => document.body.classList.add('strati-aperti'));
 $('chiudi-strati').addEventListener('click', () => document.body.classList.remove('strati-aperti'));
 apri.addEventListener('click', () => costruisci(false));
+
+// Arrivo dal tasto «Strati 3D» della mappa: si riapplicano layer, filtri e zona e la pila si apre da sé.
+const sessione = (() => { try { return window.sessionStorage; } catch { return null; } })();
+for (const a of document.querySelectorAll('.sp-torna')) a.addEventListener('click', () => segnaRitorno(sessione));
+pronta.then(async () => {
+  const passaggio = leggiAndata(sessione);
+  if (!passaggio) {
+    // aperta direttamente: un ritorno rimasto da un giro precedente non vale più
+    if (performance.getEntriesByType('navigation')[0]?.type !== 'reload') scartaRitorno(sessione);
+    return;
+  }
+  // un layer esterno lento o irraggiungibile non ferma la pila
+  await Promise.race([esterni, new Promise(ok => setTimeout(ok, 8000))]);
+  const { stato: arrivato, raggio: chiesto, ampia } = passaggio;
+  territorio.value = arrivato.z ? 'zone' : 'cerchio';
+  impostaTerritorio();
+  const ignorati = applica(arrivato, document, map);
+  if (ignorati.length) segnala(t('app.link.ignorati', { elenco: ignorati.join(', ') }));
+  if (!inZone()) {
+    raggio = limitaRaggio(chiesto);
+    cursore.value = String(raggio);
+    scegliPunto(map.getCenter());
+  }
+  await costruisci(false);
+  // a pila aperta: detto prima, l’avviso sparirebbe durante la preparazione
+  if (ampia && !inZone()) segnala(t('spaccato.vistaAmpia'));
+});
 // nella pila il pannello «Layer» dell'app si riapre sopra: con «Aggiorna la pila» si fotografano i dischi nuovi
 $('sp-modifica').addEventListener('click', () => {
   if (!scheda.hidden) scheda.querySelector('.scheda-x')?.click();
