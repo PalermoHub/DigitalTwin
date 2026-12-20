@@ -748,7 +748,7 @@ export function collegaScheda(map, moduli, contenitore, opzioni = {}) {
     const clic = () => {
       if (fatto || mio !== richiestaLuogo) return;
       fatto = true;
-      map.fire('click', { point: map.project(lngLat), lngLat });
+      map.fire('click', { point: map.project(lngLat), lngLat, luogo: true }); // `luogo`: non è un punto scelto dall'utente
       document.dispatchEvent(new CustomEvent('scheda:mostra')); // il pannello della scheda torna davanti agli altri (Chat bot compreso)
     };
     // il clic parte a mappa ferma e con lo strato disegnato (idle); se la mappa era già lì, moveend può non scattare: c'è un tempo massimo

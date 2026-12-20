@@ -57,3 +57,28 @@ test('a pila aperta è spento anche il tasto Tabella del telefono', () => {
 test('tablet in verticale: la barra degli strumenti va a capo invece di uscire dalla mappa', () => {
   assert.match(leggi('css/spaccato.css'), /@media \(min-width: 721px\) and \(max-width: 860px\) \{\s*body\.spaccato #barra-strumenti \{ flex-wrap: wrap;/);
 });
+
+test('«apri questo luogo» di Talia: chiude la pila, apre la scheda e non tocca cerchio e zone', () => {
+  assert.match(leggi('js/core/scheda.js'), /map\.fire\('click', \{ point: map\.project\(lngLat\), lngLat, luogo: true \}\)/);
+  assert.match(leggi('js/core/analisi-territorio.js'), /!cliccabile\(e\)/);
+  assert.match(pagina(), /document\.addEventListener\('scheda:apri-luogo', \(\) => \{ if \(!\$\('sp-pila'\)\.hidden\) \$\('sp-chiudi'\)\.click\(\); \}\)/);
+  assert.match(pagina(), /clicRiservato: e => !e\?\.luogo &&/);
+  assert.match(pagina(), /if \(e\.luogo \|\| !pila\.hidden \|\| barra\?\.clicRiservato\(e\)\) return;/);
+  assert.match(leggi('js/spaccato/barra.js'), /cliccabile: e => !e\?\.luogo &&/);
+});
+
+test('Geoimage non nasconde la mappa a chi la sta usando, e RNDT a pila aperta porta i «Layer»', () => {
+  assert.match(pagina(), /if \(!document\.body\.classList\.contains\('sp-layer'\)\) document\.body\.classList\.remove\('sp-mappa'\)/);
+  assert.match(pagina(), /if \(!\$\('sp-pila'\)\.hidden && !document\.body\.classList\.contains\('sp-layer'\)\) \$\('sp-modifica'\)\.click\(\);/);
+  assert.match(pagina(), /mappaPerGeoimage = false; \/\/ la pila si chiude/);
+});
+
+test('telefono a pila aperta: barra in riga, e nascosta con la guida aperta', () => {
+  const css = leggi('css/spaccato.css');
+  assert.match(css, /body\.spaccato\.sp-aperta:not\(\.sp-mappa\) #barra-strumenti \{ top: 196px; bottom: auto; flex-direction: row; \}/);
+  assert.match(css, /strati3d-guida:not\(\[hidden\]\)\) #barra-strumenti \{ visibility: hidden; \}/);
+});
+
+test('aprire un link non lascia in giro il ritorno di un giro precedente', () => {
+  assert.match(pagina(), /if \(!passaggio && performance\.getEntriesByType\('navigation'\)\[0\]\?\.type !== 'reload'\) scartaRitorno\(sessione\);/);
+});

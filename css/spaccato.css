@@ -131,7 +131,8 @@ body.spaccato:has(#sp-tela .strati3d-guida:not([hidden])) #legende-box { visibil
   body.spaccato #menu-info-toggle { display: flex; }
   #sp-nav #sp-ripiega { display: block; }
   #sp-nav.sp-ripiegato > :not(#sp-ripiega, #sp-chiudi) { display: none; }
-  body.spaccato.sp-aperta:not(.sp-mappa) #barra-strumenti { top: 196px; }
+  body.spaccato.sp-aperta:not(.sp-mappa) #barra-strumenti { top: 196px; bottom: auto; flex-direction: row; }
+  body.spaccato:has(#sp-tela .strati3d-guida:not([hidden])) #barra-strumenti { visibility: hidden; }
 }
 /* tablet in verticale: con «Strati» aperto a destra la barra non sta in riga */
 @media (min-width: 721px) and (max-width: 860px) {

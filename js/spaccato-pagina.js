@@ -84,7 +84,7 @@ window.dt = {
   map, moduli: Object.fromEntries(MODULI.map(m => [m.id, m])), differitiPronti: false,
   differiti: () => window.dt.differitiPronti ? Promise.resolve() : differiti.tutti().then(() => { window.dt.differitiPronti = true; }),
   // scegliendo il punto, il clic sulla mappa non apre la scheda
-  clicRiservato: () => pila.hidden || document.body.classList.contains('sp-mappa'),
+  clicRiservato: e => !e?.luogo && (pila.hidden || document.body.classList.contains('sp-mappa')),
 };
 let esterni = null; // il ripristino dei layer aggiunti a mano
 // arrivo dal tasto «Strati 3D»: finché lo stato della mappa non è applicato, «Apri gli strati» resta spento
@@ -110,6 +110,8 @@ const rail = collegaRail($('rail-pannelli'), [
 ]);
 document.addEventListener('scheda:mostra', () => rail.mostra('scheda'));
 document.addEventListener('scheda:vai', () => rail.mostra('scheda'));
+// «apri questo luogo» di Talia: si guarda sulla mappa, non dentro l'area già aperta
+document.addEventListener('scheda:apri-luogo', () => { if (!$('sp-pila').hidden) $('sp-chiudi').click(); });
 // dalla scheda: Talia si apre (creata al primo uso) e racconta il luogo
 document.addEventListener('talia:racconta', async e => {
   await extra.chatBot.apri();
@@ -139,7 +141,10 @@ new MutationObserver(() => {
 // vista iniziale e posizione muovono la mappa: a pila aperta si torna prima alla scelta dell'area
 for (const id of ['btn-home', 'btn-posizione']) $(id).addEventListener('click', () => { if (!mappaVisibile()) $('sp-chiudi').click(); }, { capture: true });
 // il catalogo sta con i «Layer» aperti: nella pila si aprono insieme
-$('btn-rndt').addEventListener('click', () => { if (!mappaVisibile()) $('sp-modifica').click(); rail.commuta('rndt'); });
+$('btn-rndt').addEventListener('click', () => {
+  if (!$('sp-pila').hidden && !document.body.classList.contains('sp-layer')) $('sp-modifica').click();
+  rail.commuta('rndt');
+});
 btnChat.addEventListener('click', () => rail.commuta('chatbot'));
 new MutationObserver(() => btnChat.setAttribute('aria-pressed', String(!$('chatbot-pannello').hidden && !$('chatbot-pannello').classList.contains('collassato'))))
   .observe($('chatbot-pannello'), { attributes: true, attributeFilter: ['hidden', 'class'] });
@@ -169,7 +174,11 @@ const pannelloGeo = $('geoimage-pannello');
 new MutationObserver(() => {
   const aperto = !pannelloGeo.hidden && !pannelloGeo.classList.contains('collassato');
   if (aperto && !$('sp-pila').hidden && !document.body.classList.contains('sp-mappa')) { mappaPerGeoimage = true; document.body.classList.add('sp-mappa'); }
-  else if (!aperto && mappaPerGeoimage) { mappaPerGeoimage = false; document.body.classList.remove('sp-mappa'); }
+  else if (!aperto && mappaPerGeoimage) {
+    mappaPerGeoimage = false;
+    // con i «Layer» aperti (scelta delle zone) la mappa serve ancora
+    if (!document.body.classList.contains('sp-layer')) document.body.classList.remove('sp-mappa');
+  }
 }).observe(pannelloGeo, { attributes: true, attributeFilter: ['hidden', 'class'] });
 // il pannello di destra copre la mappa: cerchio e zone si inquadrano nella parte libera (sul telefono sta in basso)
 function margini() {
@@ -246,7 +255,7 @@ map.on('mousemove', trascina);
 map.on('touchmove', trascina);
 for (const evento of ['mouseup', 'touchend', 'touchcancel']) window.addEventListener(evento, lascia);
 map.on('click', e => {
-  if (!pila.hidden || barra?.clicRiservato(e)) return;
+  if (e.luogo || !pila.hidden || barra?.clicRiservato(e)) return;
   if (!inZone()) scegliPunto(e.lngLat); // in zona il clic sceglie nei filtri (core/analisi-territorio.js)
 });
 cursore.addEventListener('input', () => {
@@ -596,6 +605,7 @@ function riempiElenco(piani) {
 }
 
 function chiudiSpaccato() {
+  mappaPerGeoimage = false; // la pila si chiude: la mappa non è più «prestata» a Geoimage
   smontaScena();
   fatti = new Map(); // tornando alla mappa può cambiare tutto
   nascosti.clear();
@@ -632,9 +642,9 @@ for (const a of [...document.querySelectorAll('.sp-torna'), menu.querySelector('
 // un modulo che non risponde (i suoi dati arrivano dalla rete) non tiene fermo l'arrivo
 Promise.race([pronta, new Promise(ok => setTimeout(ok, 12000))]).then(async () => {
   const arrivato = passaggio || area.presente ? daApplicare(passaggio, statoLink) : null;
+  // aperta direttamente o da un link: un ritorno rimasto da un giro precedente non vale più
+  if (!passaggio && performance.getEntriesByType('navigation')[0]?.type !== 'reload') scartaRitorno(sessione);
   if (!arrivato) {
-    // aperta direttamente: un ritorno rimasto da un giro precedente non vale più
-    if (performance.getEntriesByType('navigation')[0]?.type !== 'reload') scartaRitorno(sessione);
     if (inArrivo) { segnala(t('app.link.invalido')); inArrivo = false; apri.disabled = inZone() ? !areaPronta() : !centro; }
     return;
   }

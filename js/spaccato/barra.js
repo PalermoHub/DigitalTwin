@@ -46,7 +46,7 @@ export function collegaBarra(map, moduli, { suZona = () => {}, inZona = () => fa
   analisi = collegaAnalisiTerritorio(map, {
     zone, interruttore: $('analisi-switch'), pannello: $('analisi-pannello'),
     // con il cerchio il clic sulla foto sposta il centro: sceglie una zona soltanto con il tab «Filtri» aperto
-    cliccabile: () => inZona() || $('gruppo-filtri')?.hidden === false,
+    cliccabile: e => !e?.luogo && (inZona() || $('gruppo-filtri')?.hidden === false),
   });
   const filtroIncidenti = collegaFiltroIncidenti(map, {
     annoSelect: $('sicurezza-anno'), gravitaSelect: $('sicurezza-gravita'),

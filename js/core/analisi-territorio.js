@@ -225,7 +225,7 @@ export function collegaAnalisiTerritorio(map, { zone, interruttore, pannello, cl
   // La zona cliccabile sotto il punto: il primo livello sotto la zona scelta con il confine acceso (sempre, anche a interruttore spento)
   // e solo tra le zone dentro quella scelta.
   function bersaglio(e) {
-    if (!cliccabile() || !zoneCliccabili()) return null;
+    if (!cliccabile(e) || !zoneCliccabili()) return null;
     const corrente = zone.corrente();
     const figlio = livelloBersaglio(corrente.livello, l => map.getLayer(LAYER[l]) && map.getLayoutProperty(LAYER[l], 'visibility') === 'visible');
     if (!figlio) return null;
