@@ -7,6 +7,7 @@ import { collegaSunto } from './chat-bot-sunto.js';
 import { creaAzioni, posizioneBrowser, stratiAccesi } from './chat-bot-azioni.js';
 import { luoghiPreparati } from './ricerca.js';
 import { CHIAVE as CHIAVE_GEOIMAGE } from '../geoimage/archivio.js';
+import { EVENTO_IMPORTO } from './filtri-parole.js';
 
 // `filtra` e `cercaOggetti` usano la mappa di chi chiama e si leggono al momento della domanda.
 export function creaPannelliExtra(map, { segnala, filtra, cercaOggetti }) {
@@ -66,6 +67,21 @@ export function creaPannelliExtra(map, { segnala, filtra, cercaOggetti }) {
   ];
   return { voci, geoimage, chatBot, pannelloChat };
 }
+
+// I filtri scritti a parole nel Chat bot: importo per PNRR e opere, anno e gravità per gli incidenti. Restituisce la funzione che li toglie.
+export const creaFiltraParole = filtroIncidenti => f => {
+  const accendi = id => {
+    const casella = document.getElementById(`strato-${id}`);
+    if (casella && !casella.checked && !casella.disabled) { casella.checked = true; casella.dispatchEvent(new Event('change', { bubbles: true })); }
+  };
+  if (f.strato === 'incidenti') {
+    filtroIncidenti.imposta({ anno: f.anno ? String(f.anno) : '', gravita: f.gravita ?? '' });
+    return () => filtroIncidenti.imposta({ anno: '', gravita: '' });
+  }
+  accendi(f.strato);
+  document.dispatchEvent(new CustomEvent(EVENTO_IMPORTO, { detail: { strato: f.strato, min: f.min, max: f.max } }));
+  return () => document.dispatchEvent(new CustomEvent(EVENTO_IMPORTO, { detail: { strato: f.strato, min: null, max: null } }));
+};
 
 // Su telefono la barra laterale non c'è: i pannelli si aprono dal foglio «Strati». `tab` è la barra in basso, dove c'è.
 export function pulsantiPannelliTelefono(rail, tab) {

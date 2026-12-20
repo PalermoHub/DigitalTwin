@@ -40,8 +40,8 @@ body.spaccato.sp-layer .sp-pannello, body.spaccato.sp-layer .sp-comandi { displa
 .sp-comandi { position: absolute; z-index: 3; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); box-sizing: border-box; bottom: 12px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
   padding: 10px 14px; border-radius: 10px; background: var(--surface); color: var(--text); border: 1px solid var(--border-ui); font-size: 14px; }
 body.spaccato #scheda { z-index: 4; }
-/* qui non c'è la chat, la stampa della mappa né uno strato da accendere sotto la scheda */
-body.spaccato :is(.scheda-talia, .scheda-stampa, .scheda-strato) { display: none; }
+/* qui non c'è la stampa della mappa né uno strato da accendere sotto la scheda */
+body.spaccato :is(.scheda-stampa, .scheda-strato) { display: none; }
 /* desktop: «Strati» è un pannello ancorato a destra, accanto alla barra dei tab, come la scheda */
 @media (min-width: 721px) {
   body.spaccato:not(.sp-layer):has(#sp-strati:not(.collassato)) { --scheda-l: calc(var(--scheda-w) + var(--rail-w)); }

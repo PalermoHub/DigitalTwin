@@ -7,7 +7,11 @@ import { collegaStampa } from '../core/stampa.js';
 import { collegaZone } from '../core/zone.js';
 import { impostaZona } from '../core/filtro-zona-punti.js';
 import { collegaAnalisiTerritorio } from '../core/analisi-territorio.js';
-import { collegaRicercaParticella } from '../core/ricerca.js';
+import { collegaRicercaParticella, cercaOggetti } from '../core/ricerca.js';
+import { creaRicercaMappa } from '../core/ricerca-mappa.js';
+import { creaFiltraParole } from '../core/pannelli-destra.js';
+import { collegaRicercaTerritorio } from '../layers/ricerca-territorio.js';
+import { collegaRicercaIncidenti } from '../layers/sicurezza-ricerca.js';
 import { collegaRndt, creaInterrogazione } from '../rndt/index.js';
 import { creaGruppo, creaGruppoRndt, OPZIONI_MIEI } from '../rndt/gruppo.js';
 import { collegaLegendeEsterne } from '../rndt/legenda-ui.js';
@@ -49,9 +53,14 @@ export function collegaBarra(map, moduli, { suZona = () => {}, inZona = () => fa
     chips: $('filtri-incidenti-chips'), layers: STRATI_INCIDENTI, strato: 'sicurezza-incidenti',
   });
   legendaSicurezza.suTipologie = tipologie => filtroIncidenti.imposta({ tipologie });
-  collegaRicercaParticella(map, $('cerca-foglio'), $('cerca-numero'), $('cerca-particella-vai'), $('cerca-particella-esito'));
+  const vaiParticella = collegaRicercaParticella(map, $('cerca-foglio'), $('cerca-numero'), $('cerca-particella-vai'), $('cerca-particella-esito'));
+  document.addEventListener('scheda:vai-particella', e => vaiParticella(e.detail.foglio, e.detail.numero));
+  const ricercaMappa = creaRicercaMappa({ zone, territorio: collegaRicercaTerritorio(map, collegaRicercaIncidenti(map, filtroIncidenti)), vaiParticella });
 
   return {
+    // per Talia: gli stessi filtri a parole e le stesse ricerche della mappa
+    filtraParole: creaFiltraParole(filtroIncidenti),
+    cercaOggetti: async testo => [...await cercaOggetti(testo), ...await ricercaMappa(testo)].slice(0, 4),
     interrogazione: creaInterrogazione(hosts),
     zona: zone, // i filtri Circoscrizione / Quartiere / UPL: scelgono anche il territorio della pila
     dinamici: () => stratiDinamici(hosts),

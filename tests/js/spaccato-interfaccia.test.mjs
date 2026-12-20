@@ -17,3 +17,13 @@ test('la voce «Mappa» del menu torna con layer e vista, come «Torna alla mapp
   assert.match(pagina(), /\[\.\.\.document\.querySelectorAll\('\.sp-torna'\), menu\.querySelector\('\[data-scheda="mappa"\]'\)\]/);
   assert.match(pagina(), /a\.href = conLink\('mappa\.html', location\.search\)/);
 });
+
+test('il pannello di destra ha anche Geoimage, Tema e Talia', () => {
+  for (const id of ['geoimage-pannello', 'tema-ui-pannello', 'chatbot-pannello']) assert.match(html(), new RegExp(`id="${id}"`));
+  assert.match(pagina(), /creaPannelliExtra\(map,/);
+  assert.match(pagina(), /\.\.\.extra\.voci/);
+  assert.match(pagina(), /talia:racconta/);
+  assert.doesNotMatch(leggi('css/spaccato.css'), /scheda-talia,/);
+  assert.match(leggi('js/spaccato/barra.js'), /filtraParole: creaFiltraParole\(filtroIncidenti\)/);
+  assert.match(leggi('js/app.js'), /filtraDaTalia = creaFiltraParole\(filtroIncidenti\)/);
+});

@@ -1,6 +1,6 @@
 import { creaMappa } from './core/mappa.js';
 import { collegaTendine, collegaMenuMobile, collegaInterruttoreTema } from './core/menu-sito.js';
-import { creaPannelliExtra, pulsantiPannelliTelefono } from './core/pannelli-destra.js';
+import { creaPannelliExtra, pulsantiPannelliTelefono, creaFiltraParole } from './core/pannelli-destra.js';
 import { impostaCatalogo, urlDati, CENTRO, ZOOM } from './core/config.js';
 import { costruisciPannello, disattivaStrato, segnala } from './core/pannello.js';
 import { collegaInvito } from './core/invito.js';
@@ -19,7 +19,6 @@ import { collegaTooltipLayerEsterni } from './rndt/tooltip.js';
 import { collegaTooltipRemoto } from './rndt/tooltip-remoto.js';
 import { migraFileLocali } from './aggiungi/migrazione.js';
 import { collegaRicerca, collegaRicercaParticella, cercaOggetti } from './core/ricerca.js';
-import { EVENTO_IMPORTO } from './core/filtri-parole.js';
 import { creaRicercaMappa } from './core/ricerca-mappa.js';
 import { collegaNavigatoreMappa } from './core/mappa-navigatore.js';
 import { collegaStrumenti, collegaPannelloFiltri } from './core/strumenti.js';
@@ -268,19 +267,7 @@ map.once('style.load', async () => {
     chips: document.getElementById('filtri-incidenti-chips'), layers: STRATI_INCIDENTI, strato: 'sicurezza-incidenti',
   });
   // filtri scritti a parole nel Chat bot: importo per PNRR e opere, anno e gravità per gli incidenti; restituiscono la funzione che li toglie
-  filtraDaTalia = f => {
-    const accendi = id => {
-      const casella = document.getElementById(`strato-${id}`);
-      if (casella && !casella.checked && !casella.disabled) { casella.checked = true; casella.dispatchEvent(new Event('change', { bubbles: true })); }
-    };
-    if (f.strato === 'incidenti') {
-      filtroIncidenti.imposta({ anno: f.anno ? String(f.anno) : '', gravita: f.gravita ?? '' });
-      return () => filtroIncidenti.imposta({ anno: '', gravita: '' });
-    }
-    accendi(f.strato);
-    document.dispatchEvent(new CustomEvent(EVENTO_IMPORTO, { detail: { strato: f.strato, min: f.min, max: f.max } }));
-    return () => document.dispatchEvent(new CustomEvent(EVENTO_IMPORTO, { detail: { strato: f.strato, min: null, max: null } }));
-  };
+  filtraDaTalia = creaFiltraParole(filtroIncidenti);
   legendaSicurezza.suTipologie = tipologie => filtroIncidenti.imposta({ tipologie }); // la legenda degli incidenti filtra per gravità
   // gli argomenti delle tre guide: la pagina si apre (la stessa già aperta resta) e scorre alla sezione
   const apriGuida = (scheda, sezione) => {

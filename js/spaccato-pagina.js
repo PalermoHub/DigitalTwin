@@ -16,6 +16,7 @@ import { mostraCerchio, nascondiCerchio } from './core/cerchio-raggio.js';
 import { caricaAree } from './core/stampa-aree.js';
 import { collegaScheda } from './core/scheda.js';
 import { collegaRail } from './core/rail.js';
+import { creaPannelliExtra } from './core/pannelli-destra.js';
 import { RAGGIO, limitaRaggio, inMetri, riquadro, elementi, chiaveElemento, CON_DATI, areaZone, contornoCerchio, anelliScelti, uplDaZona } from './spaccato/modello.js';
 import { MODULI, DIFFERITI } from './spaccato/moduli.js';
 import { creaSonda, ripiegoFoto } from './spaccato/sonda.js';
@@ -89,12 +90,36 @@ const passaggio = leggiAndata(sessione);
 let inArrivo = !!passaggio;
 let barra = null; // le voci della barra di sinistra: pronta insieme alla mappa
 // i pannelli di destra, uno alla volta come nella mappa principale: «Strati» di questa pagina, poi la scheda e il catalogo
+const extra = creaPannelliExtra(map, {
+  segnala,
+  filtra: f => barra?.filtraParole(f) ?? null,
+  cercaOggetti: async testo => await barra?.cercaOggetti(testo) ?? [],
+});
+window.dt.geoimage ??= extra.geoimage;
 const rail = collegaRail($('rail-pannelli'), [
   { id: 'strati', etichetta: t('html.strati.titolo'), pannello: $('sp-strati') },
   { id: 'scheda', etichetta: t('app.rail.scheda'), pannello: scheda },
   { id: 'rndt', etichetta: 'RNDT', pannello: $('rndt-pannello'), apri: () => barra?.apriCatalogo(), chiudi: () => barra?.chiudiCatalogo() },
+  ...extra.voci,
 ]);
 document.addEventListener('scheda:mostra', () => rail.mostra('scheda'));
+document.addEventListener('scheda:vai', () => rail.mostra('scheda'));
+// dalla scheda: Talia si apre (creata al primo uso) e racconta il luogo
+document.addEventListener('talia:racconta', async e => {
+  await extra.chatBot.apri();
+  rail.mostra('chatbot');
+  document.dispatchEvent(new CustomEvent('talia:racconta-pronto', { detail: e.detail }));
+});
+// le guide citate da Talia sono pagine a sé: si aprono senza lasciare lo Spaccato
+document.addEventListener('guida:apri', ({ detail: { scheda: nome, sezione } }) => window.open(`${nome}.html${sezione ? `#${sezione}` : ''}`, '_blank', 'noopener'));
+// Geoimage lavora sulla mappa: aperto a pila aperta la mostra, chiuso restituisce la pila
+let mappaPerGeoimage = false;
+const pannelloGeo = $('geoimage-pannello');
+new MutationObserver(() => {
+  const aperto = !pannelloGeo.hidden && !pannelloGeo.classList.contains('collassato');
+  if (aperto && !$('sp-pila').hidden && !document.body.classList.contains('sp-mappa')) { mappaPerGeoimage = true; document.body.classList.add('sp-mappa'); }
+  else if (!aperto && mappaPerGeoimage) { mappaPerGeoimage = false; document.body.classList.remove('sp-mappa'); }
+}).observe(pannelloGeo, { attributes: true, attributeFilter: ['hidden', 'class'] });
 // il pannello di destra copre la mappa: cerchio e zone si inquadrano nella parte libera (sul telefono sta in basso)
 function margini() {
   if (matchMedia('(max-width: 720px)').matches) return { top: 70, left: 16, right: 16, bottom: $('sp-scelta').offsetHeight + 24 };
@@ -137,6 +162,7 @@ const pronta = new Promise(ok => map.once('load', ok)).then(async () => {
   const esiti = await Promise.allSettled(MODULI.filter(m => m.avvia && !DIFFERITI.has(m.id)).map(m => m.avvia(map)));
   for (const e of esiti) if (e.status === 'rejected') console.warn(e.reason);
   barra.collegaLinea();
+  extra.geoimage.ripristina(); // la mappa storica di Geoimage, se c'era
 });
 
 // Il punto è la crocetta al centro del cerchio: si sposta afferrando il cerchio in un punto qualsiasi (fuori si sposta
