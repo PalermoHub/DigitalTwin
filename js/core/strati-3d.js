@@ -1,6 +1,7 @@
 import { t } from './i18n.js';
 import { segnala } from './pannello.js';
 import { eBase } from '../layers/base.js';
+import { creaAttesa } from './attesa.js';
 import { gruppiStrati, limitaPiani, quote, unisciTerreno, etichettaFeature, etichettaCampo, layerDaInterrogare, MAX_PIANI,
   varchi, varcoPer, camminaVarco, opacitaDentro, passoOcchio, trasformaMondo, pianiAccesi, ruotaAttorno, passoAvanti, zoomDentro, ZOOM_DENTRO,
   assiDaTasti, sommaAssi, avvicina, versoNord, tastoDiMoto, ASSI, layerFratelli, attributiFeature, zoomSonda, puntoDaPiano } from './strati-3d-modello.js';
@@ -775,15 +776,16 @@ export function collegaStrati3d(map, moduli, bottoni) {
     if (occupato) return;
     occupato = true;
     const velo = el('div', 'strati3d-velo');
-    const testo = el('p', null, t('strati3d.prepara', { n: 0, tot: '…' }));
-    velo.append(testo);
+    const attesa = creaAttesa(t('strati3d.titolo'));
+    attesa.avanza(t('strati3d.prepara', { n: 0, tot: '…' }), 0);
+    velo.append(attesa.nodo);
     velo.setAttribute('role', 'status');
     (map.getContainer().closest('#corpo') || document.body).append(velo);
     try {
       const max = matchMedia(TELEFONO).matches ? MAX_PIANI.telefono : MAX_PIANI.desktop;
       const { piani: gruppi, fuori } = limitaPiani(unisciTerreno(gruppiStrati(map.getStyle().layers, strati, acceso, eBase)), max);
       if (fuori) segnala(t('strati3d.troppi', { n: max }));
-      const scena = await cattura(map, gruppi, (n, tot) => { testo.textContent = t('strati3d.prepara', { n, tot }); });
+      const scena = await cattura(map, gruppi, (n, tot) => attesa.avanza(t('strati3d.prepara', { n, tot }), n / tot));
       if (!scena.piani.length) { segnala(t('strati3d.nessuno')); return; }
       premuto(true);
       apriScena(map, scena, () => {

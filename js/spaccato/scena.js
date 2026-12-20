@@ -1,12 +1,24 @@
 // Pila 3D dello Spaccato: un disco per strato (la sua immagine) e, sopra, una mesh per elemento, accesa solo quando
-// è puntata o scelta. Coordinate in metri dal centro del cerchio: x est, z sud, y la pila.
-import { daMetri, suTaglio, nastro } from './modello.js';
+// è puntata o scelta. Coordinate in metri dal centro dell'area: x est, z sud, y la pila.
+// `raggio` è il semilato del quadrato che contiene l'area, `contorni` gli anelli che ne fanno la forma (la loro unione; senza, un cerchio).
+// `inquadratura` è quella della pila precedente, quando si ricostruisce.
+import { daMetri, suTaglio, nastro, contornoCerchio, azimutScena, inMetri, spostaBersaglio, ordineDischi, quote, distanzaContorno } from './modello.js';
+import { dentroAnello } from '../rndt/area.js';
 import { creaCittaReale } from './reale.js';
+import { creaSpilli } from './spilli.js';
 import { t } from '../core/i18n.js';
 
 const EVIDENZA = 0xe6007e;
 
-export async function creaScena(contenitore, { centro, raggio, piani, suClic, suPunta }) {
+// gli strati dei confini (js/layers/confini.js)
+const TERRITORIO = ['circoscrizioni', 'quartieri', 'upl'];
+
+// gradi al secondo per giro e inclinazione, fattore al secondo per lo zoom, pixel al secondo per lo spostamento
+const VEL = { gira: 75, inclina: 50, zoom: 1.4, pila: 520 };
+const GRADI = Math.PI / 180;
+const VICINO = 10; // pixel dal bordo di un disco entro cui il puntatore lo accende
+
+export async function creaScena(contenitore, { centro, raggio, contorni = [contornoCerchio(raggio)], inquadratura, contesto, piani, suClic, suPunta, suBordo, suGiro, suAttiva }) {
   const THREE = await import('../vendor/three.module.min.js');
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -16,13 +28,27 @@ export async function creaScena(contenitore, { centro, raggio, piani, suClic, su
   // con tanti dischi il passo si stringe, così la pila resta nello schermo
   const passo = raggio * Math.min(0.45, 2 / Math.max(1, piani.length - 1));
 
-  // scarta tutto ciò che esce dal cerchio: niente ritaglio geometrico delle feature
+  // maschera dell'area sul quadrato [-raggio, raggio]: bianco dentro, nord in alto
+  const telaArea = Object.assign(document.createElement('canvas'), { width: 2048, height: 2048 });
+  const penna = telaArea.getContext('2d');
+  penna.fillRect(0, 0, 2048, 2048);
+  penna.fillStyle = '#fff';
+  // un riempimento per anello: dove due zone si sovrappongono resta bianco
+  for (const anello of contorni) {
+    penna.beginPath();
+    for (const [x, y] of anello) penna.lineTo((x / raggio + 1) * 1024, (1 - y / raggio) * 1024);
+    penna.fill();
+  }
+  const maschera = new THREE.CanvasTexture(telaArea);
+
+  // scarta tutto ciò che esce dall'area: niente ritaglio geometrico delle feature
   const ritaglia = m => {
     m.onBeforeCompile = s => {
       s.uniforms.uRaggio = { value: raggio };
+      s.uniforms.uMaschera = { value: maschera };
       s.vertexShader = `varying vec2 vPianta;\n${s.vertexShader}`.replace('#include <begin_vertex>', '#include <begin_vertex>\nvPianta = transformed.xz;');
-      s.fragmentShader = `uniform float uRaggio;\nvarying vec2 vPianta;\n${s.fragmentShader}`
-        .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif (length(vPianta) > uRaggio) discard;');
+      s.fragmentShader = `uniform float uRaggio;\nuniform sampler2D uMaschera;\nvarying vec2 vPianta;\n${s.fragmentShader}`
+        .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif (max(abs(vPianta.x), abs(vPianta.y)) > uRaggio || texture2D(uMaschera, vec2(vPianta.x, -vPianta.y) / (2.0 * uRaggio) + 0.5).r < 0.5) discard;');
     };
     return m;
   };
@@ -30,7 +56,9 @@ export async function creaScena(contenitore, { centro, raggio, piani, suClic, su
   const linea = (colore, opacita) => ritaglia(new THREE.LineBasicMaterial({ color: colore, transparent: true, opacity: opacita, depthWrite: false }));
   // i frammenti dei tile si sovrappongono nel margine: con LessDepth ogni pixel si tinge una volta sola
   const piena = m => Object.assign(m, { depthWrite: true, depthFunc: THREE.LessDepth, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
-  const materiali = { sopra: piena(tinta(0.3)), scelto: piena(tinta(0.38)), bordi: linea(0xffffff, 0.8), contorno: tinta(1) };
+  // i fili dei dati stanno anche fuori dalle immagini: prendono il colore del testo, leggibile sullo sfondo del tema
+  const inchiostro = getComputedStyle(document.documentElement).getPropertyValue('--text').trim() || '#ffffff';
+  const materiali = { sopra: piena(tinta(0.3)), scelto: piena(tinta(0.38)), bordi: linea(inchiostro, 0.8), contorno: tinta(1) };
 
   const forme = parti => parti.map(p => {
       const [fuori, ...buchi] = p.coordinate.map(a => a.map(([x, y]) => new THREE.Vector2(x, y)));
@@ -84,29 +112,70 @@ export async function creaScena(contenitore, { centro, raggio, piani, suClic, su
     return o;
   }
 
+  // Attorno all'area, un quadrato più largo di foto smorzata che sfuma nello sfondo: dice dov'è la zona.
+  let fondo = null;
+  if (contesto) {
+    const [x0, y0] = inMetri(contesto.sudOvest, centro), [x1, y1] = inMetri(contesto.nordEst, centro);
+    const lato = 1024;
+    const tela = Object.assign(document.createElement('canvas'), { width: lato, height: lato });
+    const g = tela.getContext('2d');
+    g.filter = 'grayscale(0.8)';
+    g.drawImage(contesto.canvas, 0, 0, lato, lato);
+    g.filter = 'none';
+    const sfuma = g.createRadialGradient(lato / 2, lato / 2, lato * 0.25, lato / 2, lato / 2, lato / 2);
+    sfuma.addColorStop(0, 'rgba(0,0,0,0.5)');
+    sfuma.addColorStop(1, 'rgba(0,0,0,0)');
+    g.globalCompositeOperation = 'destination-in';
+    g.fillStyle = sfuma;
+    g.fillRect(0, 0, lato, lato);
+    const mappa = new THREE.CanvasTexture(tela);
+    mappa.colorSpace = THREE.SRGBColorSpace;
+    fondo = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, y1 - y0).rotateX(-Math.PI / 2),
+      new THREE.MeshBasicMaterial({ map: mappa, transparent: true, side: THREE.DoubleSide, depthWrite: false }));
+    fondo.position.set((x0 + x1) / 2, -raggio * 0.002, -(y0 + y1) / 2);
+    fondo.renderOrder = -1;
+    scena.add(fondo);
+  }
+
   // avviso e crediti del piano «Città reale»
   const credito = Object.assign(document.createElement('div'), { className: 'sp-credito', hidden: true });
   contenitore.append(credito);
   let citta = null, avvisoCitta = null;
 
+  // il bordo acceso: una striscia d'accento (le linee WebGL sono larghe un pixel), senza ritaglio, a cavallo del contorno
+  const accento = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#f5a623';
+  const materialeAlone = new THREE.MeshBasicMaterial({ color: accento, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false, depthTest: false });
+  const lati = contorni.flatMap(a => a.map((p, k) => [p, a[(k + 1) % a.length]]));
+  const alone = gruppo => {
+    const m = new THREE.Mesh(geometriaSegmenti(nastro(lati, raggio * 0.012)), materialeAlone);
+    m.renderOrder = 3000;
+    m.visible = false;
+    gruppo.add(m);
+    return m;
+  };
+
+  const segnaposti = creaSpilli({ THREE, centro, raggio, contorni, materiale: materiali.bordi });
   const dischi = piani.map((p, i) => {
     const gruppo = new THREE.Group();
-    const bordo = new THREE.LineLoop(geometriaSegmenti(Array.from({ length: 128 }, (_, k) => {
-      const a = k / 128 * 2 * Math.PI;
-      return [Math.cos(a) * raggio, 0, Math.sin(a) * raggio];
-    }).flat()), new THREE.LineBasicMaterial({ color: 0x8a93a6 }));
+    const bordo = new THREE.LineSegments(geometriaSegmenti(contorni.flatMap(a => a.flatMap(([x, y], k) => {
+      const [u, v] = a[(k + 1) % a.length];
+      return [x, 0, -y, u, 0, -v];
+    }))), new THREE.LineBasicMaterial({ color: 0x8a93a6,
+      // pieno solo sui dischi dei confini; altrove è una guida che tiene allineati gli strati
+      ...(p.strati?.some(id => TERRITORIO.includes(id)) ? {} : { transparent: true, opacity: 0.3, depthWrite: false }) }));
     if (p.reale) { // niente immagine: ci sono i tile 3D, caricati solo quando il piano si accende
-      citta = creaCittaReale({ THREE, centro, raggio, ridisegna: () => disegna(), suStato: k => { avvisoCitta = k; } });
+      citta = creaCittaReale({ THREE, centro, raggio, maschera, ridisegna: () => disegna(), suStato: k => { avvisoCitta = k; } });
       citta.gruppo.add(bordo);
       citta.gruppo.visible = false;
       scena.add(citta.gruppo);
-      return { id: p.id, gruppo: citta.gruppo, oggetti: [], alto: true };
+      return { id: p.id, gruppo: citta.gruppo, oggetti: [], alto: true, alone: alone(citta.gruppo) };
     }
     const texture = new THREE.CanvasTexture(p.canvas);
     texture.colorSpace = THREE.SRGBColorSpace;
     texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
-    const foto = new THREE.Mesh(new THREE.CircleGeometry(raggio, 128).rotateX(-Math.PI / 2),
-      new THREE.MeshBasicMaterial({ map: texture, transparent: true, side: THREE.DoubleSide, depthWrite: false }));
+    // un quadrato intero con l'immagine: la forma la dà la maschera
+    const foto = new THREE.Mesh(new THREE.PlaneGeometry(2 * raggio, 2 * raggio).rotateX(-Math.PI / 2),
+      ritaglia(new THREE.MeshBasicMaterial({ map: texture, transparent: true, side: THREE.DoubleSide, depthWrite: false })));
     foto.renderOrder = i * 3;
     gruppo.add(foto, bordo);
     const solidi = p.elementi.filter(e => e.volume && e.parti[0].tipo === 'poligono');
@@ -129,33 +198,42 @@ export async function creaScena(contenitore, { centro, raggio, piani, suClic, su
     // i più piccoli (in coda all'elenco) un soffio più in alto: vincono sul poligono che li contiene
     const oggetti = p.elementi.map((e, k) => {
       const o = oggettoElemento(e);
-      o.position.y = o.userData.base = raggio * 1e-6 * (k + 1);
+      o.position.y = raggio * 1e-6 * (k + 1);
       o.renderOrder = 1000 + i; // l'evidenza sta sopra le immagini di tutti i dischi
       gruppo.add(o);
       return o;
     });
+    const spilli = segnaposti.pianta(p.spilli ?? [], gruppo, oggetti, 2000 + i);
     scena.add(gruppo);
-    return { id: p.id, gruppo, oggetti };
+    // la foto aerea è il suolo: sta sempre a terra, e i piani appoggiati la raggiungono
+    return { id: p.id, aTerra: p.id === 'foto', gruppo, oggetti, spilli, alone: alone(gruppo), confine: !!p.strati?.some(id => TERRITORIO.includes(id)) };
   });
 
-  const vista = { giro: -0.5, alzata: 0.75, distanza: raggio * 5.5, esploso: 1 };
-  let attivo = null, puntato = null, scelto = null, contorno = null, disegno = 0;
+  const vista = { giro: inquadratura?.giro ?? -0.5, alzata: inquadratura?.alzata ?? 0.75, distanza: raggio * (inquadratura?.zoom ?? 5.5), esploso: inquadratura?.esploso ?? 1,
+    // il punto guardato, spostato trascinando col destro, con Maiusc o con due dita
+    y: 0, x: (inquadratura?.x ?? 0) * raggio, z: (inquadratura?.z ?? 0) * raggio };
+  let mezzeriaPila = 0, attivo = null, puntato = null, scelto = null, contorno = null, disegno = 0;
   const disegna = () => {
     disegno ||= requestAnimationFrame(() => {
       disegno = 0;
       // gli strati nascosti non lasciano buchi: la pila si ricompatta e resta centrata
-      let posto = 0;
-      // la città è alta: sta un po' più su, per non coprire il disco sotto
-      for (const d of dischi) if (d.gruppo.visible) d.gruppo.position.y = (posto++ + (d.alto && posto > 1 ? 0.5 : 0)) * passo * vista.esploso;
-      const mezzo = Math.max(0, posto - 1) * passo * vista.esploso / 2;
+      const accesi = dischi.filter(d => d.gruppo.visible);
+      const pila = quote(accesi, passo, vista.esploso);
+      accesi.forEach((d, i) => { d.gruppo.position.y = pila.y[i]; });
+      mezzeriaPila = pila.mezzeria;
+      const mezzo = mezzeriaPila + vista.y; // `y`: la quota del grappolo aperto, rispetto al centro della pila
       camera.position.set(Math.sin(vista.giro) * Math.cos(vista.alzata), Math.sin(vista.alzata), Math.cos(vista.giro) * Math.cos(vista.alzata))
         .multiplyScalar(vista.distanza).setY(mezzo + Math.sin(vista.alzata) * vista.distanza);
-      camera.lookAt(0, mezzo, 0);
+      camera.position.x += vista.x;
+      camera.position.z += vista.z;
+      camera.lookAt(vista.x, mezzo, vista.z);
       const accesa = !!citta?.gruppo.visible;
       if (accesa) citta.aggiorna();
       credito.hidden = !accesa;
       if (accesa) credito.textContent = avvisoCitta ? t(avvisoCitta) : [t('foto.attribuzione'), ...citta.crediti()].join(' · ');
+      segnaposti.quota(vista.distanza);
       renderer.render(scena, camera);
+      suGiro?.(azimutScena(vista.giro));
     });
   };
   const misura = () => {
@@ -165,6 +243,7 @@ export async function creaScena(contenitore, { centro, raggio, piani, suClic, su
     camera.aspect = w / h;
     camera.fov = w < h ? 55 : 35; // in verticale serve più campo per tenere il disco intero
     camera.updateProjectionMatrix();
+    segnaposti.misura(h, camera.fov);
     disegna();
   };
   const osservatore = new ResizeObserver(misura);
@@ -173,24 +252,59 @@ export async function creaScena(contenitore, { centro, raggio, piani, suClic, su
   const raycaster = new THREE.Raycaster();
   raycaster.params.Line.threshold = raggio * 0.012;
   function colpito(ev) {
-    const d = dischi.find(x => x.id === attivo);
-    if (!d?.gruppo.visible) return null; // il raycaster di three.js ignora `visible` del gruppo
     const r = renderer.domElement.getBoundingClientRect();
     raycaster.setFromCamera({ x: (ev.clientX - r.left) / r.width * 2 - 1, y: 1 - (ev.clientY - r.top) / r.height * 2 }, camera);
-    return raycaster.intersectObjects(d.oggetti, false).find(h => Math.hypot(h.point.x, h.point.z) <= raggio) ?? null;
+    // prima le icone, che stanno sollevate rispetto al loro punto: valgono quelle di ogni disco acceso
+    const visibili = dischi.filter(x => x.gruppo.visible); // il raycaster di three.js ignora `visible` del gruppo
+    const icona = raycaster.intersectObjects(visibili.flatMap(x => [...x.spilli ?? []]), false)[0]?.object;
+    if (icona) {
+      const { punto, oggetto } = icona.userData;
+      return { spillo: icona, disco: visibili.find(x => x.spilli?.has(icona)), object: oggetto, point: new THREE.Vector3(punto[0], 0, -punto[1]) };
+    }
+    // poi l'oggetto, su qualunque disco: le parti vuote di un disco non contano, si scende a quello sotto
+    const candidati = visibili.filter(x => x.oggetti.length).map(x => ({ disco: x, y: x.gruppo.position.y, confine: x.confine }));
+    for (const { disco } of ordineDischi(candidati, raycaster.ray.origin.y, raycaster.ray.direction.y)) {
+      const h = raycaster.intersectObjects(disco.oggetti, false).find(h => contorni.some(a => dentroAnello([h.point.x, -h.point.z], a)));
+      if (h) return { ...h, disco };
+    }
+    return null;
+  }
+  // il disco il cui bordo passa vicino al puntatore (il più vicino sullo schermo)
+  const posto = new THREE.Vector3();
+  function bordoVicino(ev) {
+    const r = renderer.domElement.getBoundingClientRect();
+    const punto = [ev.clientX - r.left, ev.clientY - r.top];
+    let scelta = null, minima = VICINO;
+    for (const d of dischi.filter(x => x.gruppo.visible)) for (const anello of contorni) {
+      const aSchermo = anello.map(([x, y]) => {
+        posto.set(x, d.gruppo.position.y, -y).project(camera);
+        return [(posto.x + 1) / 2 * r.width, (1 - posto.y) / 2 * r.height];
+      });
+      const distanza = distanzaContorno(punto, aSchermo);
+      // `<=`: tra piani alla stessa quota vince quello disegnato sopra
+      if (distanza < VICINO && distanza <= minima) { scelta = d; minima = distanza; }
+    }
+    return scelta;
+  }
+  let acceso = null;
+  function accendi(d) {
+    if (d === acceso) return;
+    if (acceso) acceso.alone.visible = false;
+    if (d) d.alone.visible = true;
+    acceso = d;
+    disegna();
   }
   const mostra = o => { if (o) { o.visible = o === scelto || o === puntato; o.material = o === scelto ? materiali.scelto : materiali.sopra; } };
   function deseleziona() {
     const prima = scelto;
     scelto = null;
     if (contorno) { contorno.removeFromParent(); contorno.geometry.dispose(); contorno = null; }
-    if (prima) { prima.position.y = prima.userData.base; mostra(prima); }
+    if (prima) mostra(prima);
     disegna();
   }
   function scegli(o) {
     deseleziona();
     scelto = o;
-    o.position.y = passo * 0.18; // l'elemento si stacca dal suo disco
     contorno = striscia(o.userData.elemento.parti, 0.01, materiali.contorno);
     contorno.position.y = o.position.y + (o.userData.elemento.volume?.altezza ?? 0);
     contorno.renderOrder = o.renderOrder + 1; // dopo il disco attivo
@@ -199,35 +313,57 @@ export async function creaScena(contenitore, { centro, raggio, piani, suClic, su
     disegna();
   }
 
-  // gesti: trascinare gira, rotella o due dita avvicinano, clic fermo sceglie
+  // gesti: trascinare gira; col destro, col centrale o con Maiusc/Ctrl sposta; rotella o pinza avvicinano (due dita
+  // spostano anche); un clic fermo sceglie
   const tela = renderer.domElement;
   const dita = new Map();
-  let partenza = null, apertura = 0;
+  let partenza = null, apertura = 0, mezzeria = null, sposta = false;
   const distanzaDita = () => { const [a, b] = [...dita.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); };
-  const avvicina = k => { vista.distanza = Math.min(raggio * 14, Math.max(raggio * 1.2, vista.distanza * k)); disegna(); };
+  const mezzoDita = () => { const [a, b] = [...dita.values()]; return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; };
+  const avvicina = k => { vista.distanza = Math.min(raggio * 14, Math.max(raggio * 0.15, vista.distanza * k)); disegna(); };
+  const trasla = (dx, dy) => {
+    const mpp = 2 * vista.distanza * Math.tan(camera.fov * Math.PI / 360) / (tela.clientHeight || 1);
+    Object.assign(vista, spostaBersaglio(vista, vista.giro, vista.alzata, dx, dy, mpp, raggio * 1.5));
+    disegna();
+  };
+  tela.addEventListener('contextmenu', ev => ev.preventDefault());
   tela.addEventListener('pointerdown', ev => {
     tela.setPointerCapture(ev.pointerId);
     dita.set(ev.pointerId, [ev.clientX, ev.clientY]);
-    partenza = dita.size === 1 ? [ev.clientX, ev.clientY] : null;
+    sposta = ev.button === 1 || ev.button === 2 || ev.shiftKey || ev.ctrlKey;
+    partenza = dita.size === 1 && !sposta ? [ev.clientX, ev.clientY] : null;
     suPunta(null); // mentre si gira la pila il tooltip si toglie
-    if (dita.size === 2) apertura = distanzaDita();
+    accendi(null);
+    if (dita.size === 2) { apertura = distanzaDita(); mezzeria = mezzoDita(); }
   });
   tela.addEventListener('pointermove', ev => {
     const prima = dita.get(ev.pointerId);
     if (!prima) {
       const h = colpito(ev), o = h?.object ?? null;
       const r = tela.getBoundingClientRect();
-      suPunta(o?.userData.elemento ?? null, attivo, h && daMetri([h.point.x, -h.point.z], centro), { x: ev.clientX - r.left, y: ev.clientY - r.top });
+      const dove = { x: ev.clientX - r.left, y: ev.clientY - r.top };
+      // senza un oggetto sotto il puntatore vale il bordo vicino; con l'oggetto si accende il suo disco
+      const orlo = h ? null : bordoVicino(ev);
+      accendi(h?.disco ?? orlo);
+      if (orlo) suBordo?.(orlo.id, orlo.oggetti.length > 0, dove);
+      else suPunta(o?.userData.elemento ?? null, h?.disco?.id ?? attivo, h && daMetri([h.point.x, -h.point.z], centro), dove);
+      tela.style.cursor = h || orlo?.oggetti.length ? 'pointer' : 'grab';
       if (o === puntato) return;
       const vecchio = puntato;
       puntato = o;
       mostra(vecchio); mostra(o);
-      tela.style.cursor = o ? 'pointer' : 'grab';
       disegna();
       return;
     }
     dita.set(ev.pointerId, [ev.clientX, ev.clientY]);
-    if (dita.size === 2) { const d = distanzaDita(); if (d) avvicina(apertura / d); apertura = d; return; }
+    if (dita.size === 2) {
+      const d = distanzaDita(), m = mezzoDita();
+      if (d) avvicina(apertura / d);
+      trasla(m[0] - mezzeria[0], m[1] - mezzeria[1]);
+      apertura = d; mezzeria = m;
+      return;
+    }
+    if (sposta) return trasla(ev.clientX - prima[0], ev.clientY - prima[1]);
     vista.giro -= (ev.clientX - prima[0]) * 0.006;
     vista.alzata = Math.min(1.5, Math.max(0.12, vista.alzata + (ev.clientY - prima[1]) * 0.005));
     disegna();
@@ -236,24 +372,48 @@ export async function creaScena(contenitore, { centro, raggio, piani, suClic, su
     dita.delete(ev.pointerId);
     if (ev.type !== 'pointerup' || !partenza || Math.hypot(ev.clientX - partenza[0], ev.clientY - partenza[1]) > 5) return;
     const h = colpito(ev);
-    if (!h) return;
-    scegli(h.object);
-    suClic(daMetri([h.point.x, -h.point.z], centro), attivo);
+    if (!h) { // un clic sul bordo sceglie lo strato
+      const orlo = bordoVicino(ev);
+      if (orlo?.oggetti.length && orlo.id !== attivo) suAttiva?.(orlo.id);
+      return;
+    }
+    // il clic sceglie anche lo strato; prima dell'oggetto, perché cambiare strato toglie la selezione
+    if (h.disco.id !== attivo) suAttiva?.(h.disco.id);
+    // un grappolo si apre nei suoi figli, come in mappa avvicinandosi
+    if (h.spillo && segnaposti.apri(h.spillo, h.disco)) {
+      Object.assign(vista, { x: h.point.x, z: h.point.z, y: h.disco.gruppo.position.y - mezzeriaPila });
+      return avvicina(0.5);
+    }
+    if (h.object) scegli(h.object);
+    suClic(daMetri([h.point.x, -h.point.z], centro), h.disco?.id ?? attivo);
   };
-  tela.addEventListener('pointerleave', () => suPunta(null));
+  tela.addEventListener('pointerleave', () => { suPunta(null); accendi(null); });
   tela.addEventListener('pointerup', rilascia);
   tela.addEventListener('pointercancel', rilascia);
   tela.addEventListener('wheel', ev => { ev.preventDefault(); avvicina(Math.exp(ev.deltaY * 0.001)); }, { passive: false });
   misura();
 
   return {
+    inquadratura: () => ({ giro: vista.giro, alzata: vista.alzata, zoom: vista.distanza / raggio, esploso: vista.esploso, x: vista.x / raggio, z: vista.z / raggio }),
     attiva(id) {
       deseleziona();
       attivo = id;
       disegna();
     },
-    esplodi(k) { vista.esploso = k; disegna(); },
+    esplodi(k) { vista.esploso = k; vista.y = 0; disegna(); },
+    // appoggia a terra un disco (o lo risolleva): lo legge `quote`
+    aTerra(id, si) {
+      const d = dischi.find(x => x.id === id);
+      if (!d) return;
+      d.aTerra = si;
+      vista.y = 0;
+      disegna();
+    },
     visibile(id, si) {
+      if (id === 'contesto') { // non è un piano della pila: è la foto attorno
+        if (fondo) fondo.visible = si;
+        return disegna();
+      }
       const d = dischi.find(x => x.id === id);
       if (!d) return;
       d.gruppo.visible = si;
@@ -261,13 +421,26 @@ export async function creaScena(contenitore, { centro, raggio, piani, suClic, su
       disegna();
     },
     deseleziona,
+    // il navigatore: `v` sono gli assi (-1..1), `dt` i secondi del fotogramma
+    muovi({ avanti = 0, lato = 0, gira = 0, inclina = 0, zoom = 0 }, dt) {
+      vista.giro += gira * VEL.gira * GRADI * dt;
+      vista.alzata = Math.min(1.5, Math.max(0.12, vista.alzata - inclina * VEL.inclina * GRADI * dt));
+      if (avanti || lato) trasla(-lato * VEL.pila * dt, avanti * VEL.pila * dt);
+      avvicina(Math.exp(-zoom * VEL.zoom * dt)); // ridisegna anche quando non si muove lo zoom
+    },
+    ruota(gradi) { vista.giro += gradi * GRADI; disegna(); },
+    nord() { vista.giro = Math.round(vista.giro / (2 * Math.PI)) * 2 * Math.PI; disegna(); },
+    centra() { Object.assign(vista, { giro: -0.5, alzata: 0.75, distanza: raggio * 5.5, x: 0, y: 0, z: 0 }); disegna(); },
+    dallAlto(si) { vista.alzata = si ? 1.5 : 0.75; if (si) this.nord(); else disegna(); },
     distruggi() {
       cancelAnimationFrame(disegno);
       osservatore.disconnect();
       citta?.distruggi();
+      segnaposti.distruggi();
       credito.remove();
       scena.traverse(o => { o.geometry?.dispose(); o.material?.map?.dispose(); o.material?.dispose(); });
       for (const m of Object.values(materiali)) m.dispose();
+      materialeAlone.dispose();
       renderer.dispose();
       renderer.forceContextLoss();
       tela.remove();

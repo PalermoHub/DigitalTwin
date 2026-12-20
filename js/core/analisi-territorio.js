@@ -129,7 +129,7 @@ function disegnaPannello(pannello, vista, vai) {
 
 const stratiAccesi = () => new Set([...document.querySelectorAll('input[id^="strato-"]:checked')].map(i => i.id.slice('strato-'.length)));
 
-export function collegaAnalisiTerritorio(map, { zone, interruttore, pannello }) {
+export function collegaAnalisiTerritorio(map, { zone, interruttore, pannello, cliccabile = () => true }) {
   let originali = null; // visibilità dei confini prima dell'accensione
   let evidenziato = null; // { livello, filtro } della zona sotto il cursore
   let scelto = null; // { livello, filtro } della zona scelta (resta evidenziata)
@@ -225,7 +225,7 @@ export function collegaAnalisiTerritorio(map, { zone, interruttore, pannello }) 
   // La zona cliccabile sotto il punto: il primo livello sotto la zona scelta con il confine acceso (sempre, anche a interruttore spento)
   // e solo tra le zone dentro quella scelta.
   function bersaglio(e) {
-    if (!zoneCliccabili()) return null;
+    if (!cliccabile() || !zoneCliccabili()) return null;
     const corrente = zone.corrente();
     const figlio = livelloBersaglio(corrente.livello, l => map.getLayer(LAYER[l]) && map.getLayoutProperty(LAYER[l], 'visibility') === 'visible');
     if (!figlio) return null;

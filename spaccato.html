@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title data-i18n="spaccato.titolo">Spaccato 3D</title>
+<title data-i18n="spaccato.titolo">Palermo a strati</title>
 <script>try{if(localStorage.getItem('dt-tema')==='scuro')document.documentElement.dataset.tema='scuro'}catch(e){}</script>
 <link rel="icon" href="img/favicon.png">
 <link rel="stylesheet" href="css/vendor/maplibre-gl.css">
@@ -16,35 +16,90 @@
   <div id="mappa"></div>
   <!-- il pannello «Layer» dell'app: stessi contenitori di mappa.html -->
   <div id="pannello" data-i18n-aria="html.strati.nav" aria-label="Strati della mappa"></div>
-  <div id="legende-box"><button id="legende-riduci" type="button" aria-expanded="true" data-i18n="html.legende.riduci">▾ Riduci</button><div id="legende"></div></div>
+  <div id="legende-box"><button id="legende-riduci" type="button" aria-expanded="true" data-i18n="html.legende.riduci">▾ Riduci</button><div id="legende"></div><div id="sp-legende"></div></div>
   <nav id="barra-strati" data-i18n-aria="html.strati.nav" aria-label="Strati della mappa">
     <h2 class="barra-titolo" data-i18n="html.strati.titolo">Strati</h2>
     <div id="barra-gruppi" role="group" data-i18n-aria="html.strati.nav" aria-label="Strati della mappa"></div>
     <button id="chiudi-strati" type="button" data-i18n="html.strati.fatto">Fatto</button>
   </nav>
   <button id="apri-strati" type="button" aria-controls="barra-strati" data-i18n="html.strati.titolo">Strati</button>
+  <div id="sp-filtri-chips">
+    <div id="filtri-chips" hidden></div>
+    <div id="filtri-linea-chips" hidden></div>
+    <div id="filtri-incidenti-chips" hidden></div>
+    <p id="cerca-particella-esito" hidden></p>
+  </div>
+  <!-- il tab «Filtri» della barra: costruisciPannello lo sposta nel pannello di sinistra -->
+  <div id="pannello-filtri" hidden>
+    <h2 data-i18n="html.filtri.zona">Zona</h2>
+    <label><span data-i18n="html.filtri.circ">Circoscrizione</span> <select id="f-circ" data-i18n-aria="html.filtri.circ.aria" aria-label="Circoscrizione"></select></label>
+    <label><span data-i18n="html.filtri.quart">Quartiere</span> <select id="f-quart" data-i18n-aria="html.filtri.quart.aria" aria-label="Quartiere"></select></label>
+    <label><span data-i18n="html.filtri.upl">UPL</span> <select id="f-upl" data-i18n-aria="html.filtri.upl" aria-label="UPL"></select></label>
+    <button id="analisi-switch" class="analisi-switch" type="button" role="switch" aria-checked="false" aria-controls="analisi-pannello"><span class="analisi-switch-pista"><span class="analisi-switch-manopola"></span></span><span data-i18n="html.analisi.interruttore">Analizza il territorio</span></button>
+    <div id="analisi-pannello" hidden></div>
+    <div id="sp-somma" hidden>
+      <div class="sp-somma-tasti">
+        <button type="button" id="sp-piu" data-i18n="spaccato.aggiungi">+ Aggiungi</button>
+        <button type="button" id="sp-meno" data-i18n="spaccato.togli">− Togli</button>
+        <button type="button" id="sp-svuota" data-i18n="spaccato.svuota">Svuota</button>
+      </div>
+      <p class="sp-somma-stato filtri-nota" role="status"></p>
+    </div>
+    <h2 class="filtri-ordinari" data-i18n="html.filtri.trasporto">Trasporto pubblico</h2>
+    <label class="filtri-ordinari"><span data-i18n="html.filtri.linea">Linea</span> <select id="f-linea" data-i18n-aria="html.filtri.linea.aria" aria-label="Linea"></select></label>
+    <h2 class="filtri-ordinari" data-i18n="html.filtri.incidenti">Incidenti</h2>
+    <label class="filtri-ordinari"><span data-i18n="html.filtri.anno">Anno</span> <select id="sicurezza-anno" data-i18n-aria="html.filtri.anno.aria" aria-label="Anno degli incidenti"></select></label>
+    <label class="filtri-ordinari"><span data-i18n="html.filtri.gravita">Gravità</span> <select id="sicurezza-gravita" data-i18n-aria="html.filtri.gravita.aria" aria-label="Gravità degli incidenti"></select></label>
+    <h2 class="filtri-ordinari" data-i18n="html.filtri.catasto">Catasto</h2>
+    <div id="cerca-particella" class="filtri-ordinari">
+      <input id="cerca-foglio" type="number" min="1" data-i18n-placeholder="html.filtri.foglio" data-i18n-aria="html.filtri.foglio.aria" placeholder="Foglio" aria-label="Foglio catastale">
+      <input id="cerca-numero" type="number" min="1" data-i18n-placeholder="html.filtri.particella" data-i18n-aria="html.filtri.particella.aria" placeholder="Particella" aria-label="Particella catastale">
+      <button id="cerca-particella-vai" type="button" data-i18n="html.filtri.cerca">Cerca particella</button>
+    </div>
+    <p class="filtri-nota filtri-ordinari" data-i18n="html.filtri.nota">Nella barra di ricerca puoi cercare anche gli argomenti delle guide.</p>
+  </div>
+  <aside id="rndt-pannello" hidden data-i18n-aria="html.rndt.aria" aria-label="Catalogo RNDT"></aside>
+  <div id="zoom-box" role="group" aria-label="Zoom"><div id="zoom-badge" aria-live="off">12</div><div class="zoom-wrap"><input type="range" id="zoom-slider" min="12" max="18" step="0.1" value="12" aria-label="Zoom"></div></div>
   <div id="sp-velo" role="status" hidden></div>
+  <!-- tab «Strati» della barra di destra: prima la scelta dell'area, poi l'elenco degli strati della pila -->
+  <aside id="sp-strati" data-i18n-aria="html.strati.nav" aria-label="Strati della mappa">
   <section class="sp-pannello sp-scelta" id="sp-scelta">
-    <h1 data-i18n="spaccato.titolo">Spaccato 3D</h1>
-    <p data-i18n="spaccato.aiuto">La crocetta segna il centro: trascina il cerchio per spostarlo (o clicca sulla foto) e regola il raggio.</p>
-    <label><span data-i18n="spaccato.raggio">Raggio</span> <output id="sp-metri"></output>
+    <h1 data-i18n="spaccato.titolo">Palermo a strati</h1>
+    <p id="sp-aiuto" data-i18n="spaccato.aiutoZona">Scegli circoscrizione, quartiere o UPL nei «Filtri», o clicca la zona sulla mappa. Con «+ Aggiungi» e «− Togli» componi un’area di più zone.</p>
+    <label><span data-i18n="spaccato.territorio">Territorio</span>
+      <select id="sp-territorio" autocomplete="off">
+        <option value="zone" data-i18n="spaccato.zone">Zona amministrativa</option>
+        <option value="cerchio" data-i18n="spaccato.cerchio">Cerchio</option>
+      </select></label>
+    <div id="sp-campi-zona">
+      <p class="sp-somma-stato" role="status"></p>
+      <button type="button" id="sp-apri-zone" data-i18n="spaccato.scegli">Scegli il territorio ▸</button>
+    </div>
+    <label id="sp-cerchio" hidden><span data-i18n="spaccato.raggio">Raggio</span> <output id="sp-metri"></output>
       <input type="range" id="sp-raggio" min="50" max="1000" step="10"></label>
-    <button type="button" id="sp-apri" disabled data-i18n="spaccato.apri">Apri lo spaccato</button>
+    <button type="button" id="sp-apri" disabled data-i18n="spaccato.apri">Apri gli strati</button>
     <p id="sp-stato" role="status"></p>
     <a href="mappa.html" data-i18n="spaccato.mappa">Torna alla mappa</a>
   </section>
+    <nav class="sp-pannello" id="sp-nav" hidden>
+      <button type="button" id="sp-chiudi" data-i18n="spaccato.chiudi">← Cambia area</button>
+      <button type="button" id="sp-modifica" data-i18n="spaccato.layer">Layer: aggiungi o togli</button>
+      <div id="sp-elenco"></div>
+      <div id="sp-pila-zone"></div>
+    </nav>
+  </aside>
   <section id="sp-pila" hidden>
     <div id="sp-tela"></div>
-    <nav class="sp-pannello">
-      <button type="button" id="sp-chiudi" data-i18n="spaccato.chiudi">← Sposta il punto</button>
-      <div id="sp-elenco"></div>
-    </nav>
     <div class="sp-comandi">
       <label><span data-i18n="spaccato.esplodi">Separazione</span> <input type="range" id="sp-esplodi" min="0" max="2" step="0.05" value="1"></label>
+      <button type="button" id="sp-gira" aria-pressed="false" data-i18n="strati3d.gira">Gira</button>
+      <button type="button" id="sp-alto" data-i18n="strati3d.alto">Dall’alto</button>
     </div>
   </section>
+  <button type="button" id="sp-aggiorna" data-i18n="spaccato.aggiorna">Aggiorna la pila</button>
   <div id="avvisi" role="status"></div>
   <aside id="scheda" hidden data-i18n-aria="html.scheda.aria" aria-label="Scheda del luogo"></aside>
+  <nav id="rail-pannelli" data-i18n-aria="html.rail.aria" aria-label="Pannelli laterali"></nav>
 </main>
 <script defer src="js/vendor/maplibre-gl.js"></script>
 <script defer src="js/vendor/pmtiles.js"></script>

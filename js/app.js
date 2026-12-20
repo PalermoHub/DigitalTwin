@@ -90,6 +90,7 @@ import { collegaFiltroLinea } from './layers/trasporto-filtro.js';
 import terreno from './layers/terreno.js';
 import base from './layers/base.js';
 import { t } from './core/i18n.js';
+import { logoPalermoHub } from './core/logo-pahub.js';
 import { collegaModoEmergenza, inModoEmergenza, zoomMinimoEmergenza } from './core/modo-emergenza.js';
 import { creaRegolatoreRaggio } from './core/raggio-vicini.js';
 import { caricaOpzioniSelezione } from './core/opzioni-selezione.js';
@@ -391,19 +392,7 @@ map.once('style.load', async () => {
   // scala metrica in basso a destra (segue il pannello via CSS)
   map.addControl(new maplibregl.ScaleControl({ unit: 'metric', maxWidth: 120 }), 'bottom-right');
   // logo PA Hub sopra la scala (aggiunto dopo: MapLibre lo impila più in alto), si sposta con lei
-  map.addControl({
-    onAdd() {
-      const a = document.createElement('a');
-      a.className = 'maplibregl-ctrl logo-pahub';
-      a.href = 'https://palermohub.opendatasicilia.it/';
-      a.title = 'https://palermohub.opendatasicilia.it/';
-      a.target = '_blank'; a.rel = 'noopener';
-      a.innerHTML = '<img src="img/pa_hub000.svg" alt="Palermo Hub" width="110" height="22">';
-      this._el = a;
-      return a;
-    },
-    onRemove() { this._el.remove(); },
-  }, 'bottom-right');
+  map.addControl(logoPalermoHub(), 'bottom-right');
   window.dt.ombre = collegaNavigatoreMappa(map).ombre;
   // toglie la selezione in mappa (popup degli strati e scheda del luogo con evidenza e mirino); true se c'era qualcosa da togliere
   const deseleziona = () => {

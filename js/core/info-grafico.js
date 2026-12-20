@@ -35,6 +35,7 @@ export function iconaInfo(id) {
   const b = document.createElement('button');
   b.type = 'button';
   b.className = 'info-grafico';
+  b.dataset.info = id; // chi copia il nodo (pila dello Spaccato) lo ricrea con il suo ascoltatore
   b.textContent = 'i';
   const et = t('info.apri', { grafico: t(`info.${id}.titolo`) });
   b.title = et;

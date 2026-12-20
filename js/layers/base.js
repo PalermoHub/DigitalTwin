@@ -1,6 +1,7 @@
 import { svgIcona } from '../core/icone.js';
 import { t, tl } from '../core/i18n.js';
 import { STILE_BASE } from '../core/config.js';
+import { ORTOFOTO, ATTRIBUZIONE_ORTOFOTO, urlOrtofoto } from '../aggiungi/ortofoto.js';
 
 // Basi cartografiche alternative: Positron (stile di partenza), basi raster classiche (OSM, Esri, Google,
 // OpenTopoMap), carte tecniche comunali e regionali e sfondi neutri. Una sola è visibile alla volta.
@@ -108,6 +109,14 @@ const GRUPPI = [
     { id: 'bianco', etichetta: 'Bianco', titolo: 'Sfondo bianco' },
   ] },
 ];
+// «Palermo a strati» parte dalla foto aerea della Regione. Va chiamata prima di costruire la mappa: aggiunge la base
+// tra le «Immagini aeree» e la sceglie. La mappa principale non la chiama, quindi lì non cambia niente.
+export function usaFotoRegione() {
+  RASTER.regione = { url: urlOrtofoto(ORTOFOTO[0]), max: ORTOFOTO[0].max, attr: ATTRIBUZIONE_ORTOFOTO };
+  GRUPPI.find(g => g.titolo === 'Immagini aeree').basi.unshift({ id: 'regione', etichetta: 'Regione', titolo: 'Foto aerea della Regione Siciliana (SITR, 2022)' });
+  baseCorrente = 'regione';
+}
+
 const miniatura = id => new URL(`img/basi/${id}.jpg`, document.baseURI).href; // assoluto: la variabile CSS si risolve rispetto a css/
 
 // Base di partenza: Mapbox chiara o scura, secondo il tema all'avvio (lo stile di avvio ha solo i font delle etichette).
@@ -219,7 +228,7 @@ export default {
         r.type = 'radio';
         r.name = 'base';
         r.id = `base-${b.id}`;
-        r.checked = b.id === INIZIALE;
+        r.checked = b.id === baseCorrente;
         r.setAttribute('aria-label', tl(b.titolo));
         const cerchio = document.createElement('span');
         cerchio.className = 'base-cerchio';
@@ -246,7 +255,7 @@ export default {
     }
     // l'icona della barra mostra la base in uso, come nell'atlante
     if (icona) icona.replaceWith(Object.assign(document.createElement('span'), { className: 'base-mini' }));
-    bottone?.style.setProperty('--miniatura', `url(${miniatura(INIZIALE)})`);
+    bottone?.style.setProperty('--miniatura', `url(${miniatura(baseCorrente)})`);
     // il tema scuro porta con sé la mappa scura, quello chiaro la mappa chiara; una base scelta a mano (satellite, storiche…) non si tocca
     const COPPIE = { grigio: 'esri-scura', 'esri-scura': 'grigio', positron: 'ofm-dark', 'ofm-dark': 'positron', 'mapbox-chiaro': 'mapbox-scuro', 'mapbox-scuro': 'mapbox-chiaro' };
     const perTema = scuro => {

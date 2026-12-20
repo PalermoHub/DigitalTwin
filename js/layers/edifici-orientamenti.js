@@ -116,30 +116,30 @@ export function rosaOrientamenti(conteggi) {
   const svg = s('svg', { viewBox: '-100 -100 200 200', role: 'img', class: 'tb-svg rosa-svg' });
   const quota = fam.reduce((x, f) => x + f.quota, 0) / validi * 100;
   svg.setAttribute('aria-label', t('edifici.rosa.aria', { n: num(validi), q: num(quota, 0) }));
-  for (let k = 1; k <= 5; k++) svg.append(s('circle', { r: (R * k / 5).toFixed(1), class: k === 5 ? 'rosa-anello rosa-bordo' : 'rosa-anello' }));
+  // tutta la rosa sta in un gruppo che gira con la vista (`orientaVista`): il suo nord resta quello vero sullo schermo
+  const quadro = s('g', { class: 'rosa-quadro' });
+  for (let k = 1; k <= 5; k++) quadro.append(s('circle', { r: (R * k / 5).toFixed(1), class: k === 5 ? 'rosa-anello rosa-bordo' : 'rosa-anello' }));
   for (let a = 0; a < 180; a += 45) { // assi N-S, NE-SO, E-O, SE-NO
     const x = R * Math.sin(a * RAD), y = -R * Math.cos(a * RAD);
-    svg.append(s('line', { x1: x.toFixed(1), y1: y.toFixed(1), x2: (-x).toFixed(1), y2: (-y).toFixed(1), class: 'rosa-anello' }));
+    quadro.append(s('line', { x1: x.toFixed(1), y1: y.toFixed(1), x2: (-x).toFixed(1), y2: (-y).toFixed(1), class: 'rosa-anello' }));
   }
   for (let i = 0; i < n; i++) {
     const r = Math.max(settori[i] / max * R, settori[i] ? 1.5 : 0);
     for (const base of [i * passo, 180 + i * passo]) { // ogni asse si disegna su entrambi i lati
       const p = s('path', { d: spicchio(r, base, base + passo), fill: colore(i), class: 'rosa-spicchio' });
       const tit = s('title'); tit.textContent = t('edifici.rosa.settore', { da: Math.round(i * passo), a: Math.round((i + 1) * passo), n: num(settori[i]) });
-      p.append(tit); svg.append(p);
+      p.append(tit); quadro.append(p);
     }
   }
   // gli otto punti cardinali, fuori dal cerchio; l'ovest ha la sigla della lingua (O / W)
   const [N, E, S, O] = ['N', 'E', 'S', t('edifici.rosa.ovest')]; // sigle dei punti cardinali, uguali in italiano e inglese tranne l'ovest
   [[N, 0], [N + E, 45], [E, 90], [S + E, 135], [S, 180], [S + O, 225], [O, 270], [N + O, 315]].forEach(([testo, az]) => {
-    const e = s('text', { x: ((R + 11) * Math.sin(az * RAD)).toFixed(1), y: (-(R + 11) * Math.cos(az * RAD) + 3).toFixed(1), 'text-anchor': 'middle', class: 'rosa-punto' });
-    e.textContent = testo; svg.append(e);
+    const x = ((R + 11) * Math.sin(az * RAD)).toFixed(1), y = (-(R + 11) * Math.cos(az * RAD)).toFixed(1);
+    // data-x/y: il centro della lettera, attorno a cui si raddrizza
+    const e = s('text', { x, y: (Number(y) + 3).toFixed(1), 'text-anchor': 'middle', class: 'rosa-punto', 'data-x': x, 'data-y': y });
+    e.textContent = testo; quadro.append(e);
   });
-  // direzione verso cui guarda la mappa (il «su» dello schermo): un triangolo sul bordo che ruota con l'azimut; la rosa resta ferma
-  const vista = s('g', { class: 'rosa-vista' });
-  const tv = s('title'); tv.textContent = t('edifici.rosa.vista');
-  vista.append(tv, s('path', { d: 'M0 -97 L-4.5 -88 L4.5 -88 Z', class: 'rosa-vista-freccia' }));
-  svg.append(vista);
+  svg.append(quadro);
   box.append(svg);
   const legenda = document.createElement('div');
   legenda.className = 'rosa-famiglie';
@@ -158,6 +158,15 @@ export function rosaOrientamenti(conteggi) {
     r.append(g, asse, q); riga.append(r);
   });
   legenda.append(riga);
+  // gli altri due colori delle impronte, fuori dalle famiglie dominanti
+  for (const [colore, chiave] of [[COLORE_ALTRI, 'altri'], [COLORE_AMBIGUO, 'ambigui']]) {
+    const voce = document.createElement('div');
+    voce.className = 'rosa-voce';
+    const campione = document.createElement('i');
+    campione.style.background = colore;
+    voce.append(campione, t(`edifici.rosa.${chiave}`));
+    legenda.append(voce);
+  }
   box.append(legenda);
   const nota = document.createElement('p');
   nota.className = 'col-graf-nota';
@@ -175,7 +184,12 @@ export function edificiInVista(map) {
   return map.querySourceFeatures('edificato', { sourceLayer: 'edificato' }).filter(f => anelli(f.geometry).some(a => a.some(dentro)));
 }
 
-/** Ruota l'indicatore di vista all'azimut della mappa (gradi); si chiama a ogni rotazione senza ridisegnare la rosa. */
+/** Gira la rosa con la mappa (`azimut` in gradi): il suo nord punta dov'è il nord sullo schermo, le lettere restano
+ * dritte. Si chiama a ogni rotazione senza ridisegnare la rosa. */
 export function orientaVista(radice, azimut) {
-  radice?.querySelector('.rosa-vista')?.setAttribute('transform', `rotate(${(azimut || 0).toFixed(1)})`);
+  const quadro = radice?.querySelector('.rosa-quadro');
+  if (!quadro) return;
+  const az = azimut || 0;
+  quadro.setAttribute('transform', `rotate(${(0 - az).toFixed(1)})`);
+  for (const p of radice.querySelectorAll('.rosa-punto')) p.setAttribute('transform', `rotate(${az.toFixed(1)} ${p.dataset.x} ${p.dataset.y})`);
 }

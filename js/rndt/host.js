@@ -119,7 +119,7 @@ export function creaHost({ map, proxy, stato: iniziale, scrivi, anelli = () => [
     const id = idSalvato ?? `${prefisso}-${hash(url ? `geojson|${url}` : `geojson|${nome}|${testo}`)}`;
     if (layers.has(id)) { togliDallaMappa(layers.get(id)); layers.delete(id); }
     const colore = COLORI[parseInt(hash(nome), 36) % COLORI.length];
-    map.addSource(id, { type: 'geojson', data: dati });
+    map.addSource(id, { type: 'geojson', data: dati, generateId: true }); // un id per elemento: i pezzi tagliati dai tile restano uno solo (pila di «Palermo a strati»)
     const strati = [
       { id: `${id}-fill`, metadata: { dtNome: nome }, type: 'fill', source: id, filter: ['==', ['geometry-type'], 'Polygon'], paint: { 'fill-color': colore, 'fill-opacity': 0.3 } },
       { id: `${id}-line`, metadata: { dtNome: nome }, type: 'line', source: id, filter: ['!=', ['geometry-type'], 'Point'], paint: { 'line-color': colore, 'line-width': 2 } },

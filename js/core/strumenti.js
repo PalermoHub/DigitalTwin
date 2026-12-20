@@ -5,6 +5,20 @@ import { collegaGeolocalizzazione } from './geolocalizzazione.js';
 import { segnala } from './pannello.js';
 
 
+// Cursore dello zoom con il suo numero, sincronizzato con la mappa (anche in «Palermo a strati»).
+export function collegaZoom(map) {
+  const slider = document.getElementById('zoom-slider');
+  const badge = document.getElementById('zoom-badge');
+  const mostra = z => {
+    slider.value = z;
+    badge.textContent = Number.isInteger(z) ? String(z) : z.toFixed(1);
+  };
+  [slider.min, slider.max] = ZOOM_SLIDER;
+  slider.addEventListener('input', () => map.setZoom(+slider.value));
+  map.on('zoom', () => mostra(map.getZoom()));
+  mostra(map.getZoom());
+}
+
 // Barra degli strumenti: vista iniziale, schermo intero, slider dello zoom sincronizzato con la mappa.
 export function collegaStrumenti(map) {
   collegaTema(document.getElementById('btn-tema'));
@@ -12,12 +26,7 @@ export function collegaStrumenti(map) {
   if (btnSv) collegaStreetView(map, btnSv);
   const btnPos = document.getElementById('btn-posizione');
   if (btnPos) collegaGeolocalizzazione(map, btnPos, segnala);
-  const slider = document.getElementById('zoom-slider');
-  const badge = document.getElementById('zoom-badge');
-  const mostra = z => {
-    slider.value = z;
-    badge.textContent = Number.isInteger(z) ? String(z) : z.toFixed(1);
-  };
+  collegaZoom(map);
 
   document.getElementById('btn-home').addEventListener('click', () => {
     map.flyTo({ center: CENTRO, zoom: ZOOM, bearing: 0, pitch: 0 });
@@ -37,10 +46,6 @@ export function collegaStrumenti(map) {
     casella.checked = !btn3d.getAttribute('aria-pressed').includes('true');
     casella.dispatchEvent(new Event('change'));
   });
-  [slider.min, slider.max] = ZOOM_SLIDER;
-  slider.addEventListener('input', () => map.setZoom(+slider.value));
-  map.on('zoom', () => mostra(map.getZoom()));
-  mostra(map.getZoom());
   // un permalink con inclinazione riapre direttamente in 3D
   if (map.getPitch() > 0) {
     const casella = document.getElementById('strato-edifici3d');

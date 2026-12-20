@@ -30,7 +30,8 @@ function aggiornaRosa() {
   const f = edificiInVista(mappa);
   const c = f.length ? contaOrientamenti(f) : null;
   corpo.replaceChildren(rosaOrientamenti(c));
-  orientaVista(corpo, mappa.getBearing());
+  // nello Spaccato 3D comanda la pila, non la mappa nascosta: l'azimut lo lascia scritto sul contenitore
+  orientaVista(corpo, Number(corpo.closest('[data-azimut]')?.dataset.azimut ?? mappa.getBearing()));
   colora(c?.validi ? coloriEdifici(c.assi, famiglie(c.settori)) : null);
 }
 
@@ -73,7 +74,7 @@ export default {
   aggiungiLayer(map) {
     mappa = map;
     map.on('moveend', programma);
-    map.on('rotate', () => orientaVista(corpo, map.getBearing())); // solo l'indicatore di vista: la rosa resta ferma
+    map.on('rotate', () => orientaVista(corpo, map.getBearing())); // la rosa gira con la mappa, senza ridisegnarsi
     map.on('sourcedata', e => { if (e.sourceId === 'edificato' && e.isSourceLoaded && accesi.size) programma(); });
     map.addLayer({
       id: 'edifici-2d', type: 'fill', source: 'edificato', 'source-layer': 'edificato', minzoom: 12,

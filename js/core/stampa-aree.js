@@ -30,7 +30,8 @@ export function gruppiDaZone(zone) {
     gruppi.push({ id: 'comune', unita: [comune] });
   }
   for (const id of ['circoscrizioni', 'quartieri', 'upl']) {
-    const unita = per(id).map(z => areaDaAnello(z.name, z.ring)).sort((a, b) => a.nome.localeCompare(b.nome, 'it', { numeric: true }));
+    // quartieri e UPL portano il nome di chi li contiene (i filtri a scalare dello Spaccato)
+    const unita = per(id).map(z => Object.assign(areaDaAnello(z.name, z.ring), z.circoscrizione && { circoscrizione: z.circoscrizione }, z.quartiere && { quartiere: z.quartiere })).sort((a, b) => a.nome.localeCompare(b.nome, 'it', { numeric: true }));
     if (unita.length) gruppi.push({ id, unita });
   }
   return gruppi;

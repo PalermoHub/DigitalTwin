@@ -5,7 +5,7 @@ body.spaccato #mappa { position: absolute; inset: 0; }
 body.spaccato [hidden] { display: none !important; }
 .sp-pannello { position: absolute; z-index: 3; top: 12px; left: 12px; width: 260px; max-height: calc(100% - 24px); overflow: auto;
   display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 10px;
-  background: rgba(20, 24, 32, 0.92); color: #f1f3f7; font-size: 14px; }
+  background: var(--surface); color: var(--text); border: 1px solid var(--border); font-size: 14px; }
 #sp-elenco { display: flex; flex-direction: column; gap: 10px; }
 .sp-riga { display: flex; gap: 6px; }
 .sp-riga > button:not(.sp-occhio) { flex: 1; }
@@ -13,25 +13,47 @@ body.spaccato [hidden] { display: none !important; }
 .sp-nascosto > button { opacity: 0.45; }
 .sp-pannello h1 { margin: 0; font-size: 18px; }
 .sp-pannello p { margin: 0; }
-.sp-pannello a { color: #9ecbff; }
+.sp-pannello a { color: var(--link); }
 .sp-pannello input[type=range] { width: 100%; }
-.sp-pannello fieldset { display: flex; flex-direction: column; gap: 4px; border: 1px solid #3a4254; border-radius: 6px; }
-.sp-pannello button, .sp-comandi button { padding: 7px 12px; border: 1px solid #4a5368; border-radius: 6px; background: #2a3142; color: inherit; cursor: pointer; font: inherit; text-align: left; }
-.sp-pannello button[aria-pressed=true] { background: #e6007e; border-color: #e6007e; color: #fff; }
+#sp-campi-zona { display: flex; flex-direction: column; gap: 8px; }
+/* «+ Aggiungi» / «− Togli» sotto i filtri di zona, nel tab «Filtri» */
+.sp-somma-tasti { display: flex; gap: 6px; }
+.sp-somma-tasti button { flex: 1; padding: 7px 6px; border: 1px solid var(--border-ui); border-radius: 6px; background: var(--surface); color: inherit; font: inherit; cursor: pointer; }
+.sp-somma-tasti button:disabled { opacity: 0.55; cursor: default; }
+/* pannello «Layer» riaperto sopra la pila */
+#sp-aggiorna { display: none; position: absolute; z-index: 6; top: 12px; right: 12px; padding: 10px 16px; border: 0; border-radius: 8px; background: #e6007e; color: #fff; font: inherit; cursor: pointer; }
+body.spaccato.sp-layer #sp-aggiorna { display: block; }
+body.spaccato.sp-aperta.sp-layer :is(#barra-strati, #pannello, #rndt-pannello) { z-index: 5; }
+/* nella pila il catalogo sta solo con i «Layer» aperti: altrove finirebbe sotto i dischi e senza «Aggiorna la pila» */
+body.spaccato.sp-aperta:not(.sp-layer) #rail-pannelli .rail-tab[data-pannello=rndt] { display: none; }
+body.spaccato.sp-layer .sp-pannello, body.spaccato.sp-layer .sp-comandi { display: none; }
+.sp-pannello select { width: 100%; padding: 6px; border: 1px solid var(--border-ui); border-radius: 6px; background: var(--surface); color: inherit; font: inherit; }
+.sp-pannello fieldset { display: flex; flex-direction: column; gap: 4px; border: 1px solid var(--border); border-radius: 6px; }
+.sp-pannello button:not(.info-grafico), .sp-comandi button { padding: 7px 12px; border: 1px solid var(--border-ui); border-radius: 6px; background: var(--surface); color: inherit; cursor: pointer; font: inherit; text-align: left; }
+/* lo strato scelto ha i colori del tab «Strati» attivo */
+.sp-pannello button[aria-pressed=true], .sp-comandi button[aria-pressed=true] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-strong); }
 .sp-pannello button:disabled { opacity: 0.55; cursor: default; }
-#sp-pila { position: absolute; inset: 0; z-index: 2; background: #10131a; }
+#sp-pila { position: absolute; inset: 0; z-index: 2; background: var(--surface); }
 #sp-tela { position: absolute; inset: 0; }
 #sp-tela .strati3d-tooltip { display: block; }
-.sp-credito { position: absolute; right: 8px; bottom: 6px; max-width: 60%; text-align: right; font-size: 11px; color: #fff; text-shadow: 0 0 3px #000; pointer-events: none; }
+.sp-credito { position: absolute; right: 8px; bottom: 6px; max-width: 60%; text-align: right; font-size: 11px; color: var(--text-muted); pointer-events: none; }
 #sp-tela canvas { display: block; touch-action: none; cursor: grab; }
-.sp-comandi { position: absolute; z-index: 3; left: 12px; bottom: 12px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
-  padding: 10px 14px; border-radius: 10px; background: rgba(20, 24, 32, 0.92); color: #f1f3f7; font-size: 14px; }
+.sp-comandi { position: absolute; z-index: 3; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); box-sizing: border-box; bottom: 12px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+  padding: 10px 14px; border-radius: 10px; background: var(--surface); color: var(--text); border: 1px solid var(--border-ui); font-size: 14px; }
 body.spaccato #scheda { z-index: 4; }
 /* qui non c'è la chat, la stampa della mappa né uno strato da accendere sotto la scheda */
 body.spaccato :is(.scheda-talia, .scheda-stampa, .scheda-strato) { display: none; }
-/* a scheda aperta la pila si stringe nello spazio libero */
+/* desktop: «Strati» è un pannello ancorato a destra, accanto alla barra dei tab, come la scheda */
 @media (min-width: 721px) {
-  body.spaccato #corpo:has(#scheda:not([hidden])) #sp-tela { right: 484px; }
+  body.spaccato:not(.sp-layer):has(#sp-strati:not(.collassato)) { --scheda-l: calc(var(--scheda-w) + var(--rail-w)); }
+  #sp-strati.collassato, body.spaccato.sp-layer #sp-strati { display: none; }
+  #sp-strati .sp-pannello { position: fixed; z-index: 3; top: 0; right: var(--rail-w); bottom: 0; left: auto;
+    width: var(--scheda-w); max-height: none; box-sizing: border-box; border-width: 0 0 0 1px; border-radius: 0; box-shadow: var(--ombra-pannello-dx); }
+  /* la pila sta nello spazio lasciato libero dai pannelli */
+  body.spaccato #sp-tela { right: var(--scheda-l); }
+  /* la barra sta nello spazio fra navigatore e pannello di destra, e va a capo se non basta */
+  .sp-comandi { left: 232px; right: calc(var(--scheda-l, 0px) + 12px); margin-inline: auto; width: fit-content; max-width: none; transform: none; }
+  #sp-aggiorna { margin-right: var(--scheda-l); }
 }
 @media (max-width: 720px) {
   .sp-pannello { width: auto; right: 12px; max-height: 42%; }
@@ -41,17 +63,65 @@ body.spaccato :is(.scheda-talia, .scheda-stampa, .scheda-strato) { display: none
 .sp-crocetta::before, .sp-crocetta::after { content: ''; position: absolute; background: #e6007e; box-shadow: 0 0 0 1.5px #fff; }
 .sp-crocetta::before { left: 16px; top: 0; width: 2px; height: 34px; }
 .sp-crocetta::after { top: 16px; left: 0; height: 2px; width: 34px; }
-/* il riquadro di partenza sta a destra: a sinistra c'è il pannello «Layer» dell'app */
+/* sul telefono e prima del desktop il riquadro di partenza sta a destra: a sinistra c'è il pannello «Layer» dell'app */
 .sp-scelta { left: auto; right: 12px; }
-body.spaccato.sp-aperta :is(#barra-strati, #pannello, #legende-box, #apri-strati) { display: none; }
+body.spaccato.sp-aperta:not(.sp-layer) :is(#barra-strati, #pannello), body.spaccato.sp-aperta #apri-strati { display: none; }
+/* nella pila il riquadro «Legenda» mostra le copie degli strati visibili, sopra i comandi della separazione */
+#sp-legende { display: none; }
+body.spaccato.sp-aperta #legende-box { display: none; }
+body.spaccato.sp-aperta:not(.sp-layer) #legende-box:has(#sp-legende > :not([hidden])) { display: flex; z-index: 3; left: 12px; bottom: 146px; max-height: calc(100% - 170px); }
+body.spaccato.sp-aperta #legende { display: none; }
+body.spaccato.sp-aperta #sp-legende { display: flex; flex-direction: column; min-height: 0; overflow-y: auto; }
+body.spaccato.sp-aperta #legende-box.ridotta #sp-legende { display: none; }
+.sp-legenda-piano { display: flex; flex-direction: column; flex: none; }
+#sp-legende .legenda { padding: 8px 10px; border-top: 1px solid var(--border); }
+#sp-legende [hidden] { display: none; }
 /* durante la cattura la mappa ha misura fissa (LATO in js/spaccato/sonda.js), sotto il velo */
-body.spaccato #mappa.sp-riquadro { inset: 0 auto auto 0; width: 1200px; height: 1200px; }
-#sp-velo { position: absolute; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; background: #10131a; color: #f1f3f7; font-size: 15px; }
+body.spaccato #mappa.sp-riquadro { inset: 0 auto auto 0; width: 1200px; height: 1200px; } /* per le aree larghe lo allarga sonda.js */
+#sp-velo { position: absolute; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; background: var(--surface); }
 body.spaccato.sp-aperta #mappa { visibility: hidden; }
+/* «Scegli il territorio» nella pila: torna la mappa al posto dei dischi, con lo zoom */
+body.spaccato.sp-aperta.sp-mappa #mappa { visibility: visible; }
+body.spaccato.sp-aperta.sp-mappa #sp-pila { visibility: hidden; }
 /* telefono: qui non c'è la barra a tab della mappa, quindi il pulsante «Strati» torna visibile e il riquadro di partenza sta in basso */
 @media (max-width: 720px) {
   body.spaccato #apri-strati { display: flex; }
   body.spaccato.sp-aperta #apri-strati { display: none; }
+  body.spaccato.sp-aperta.sp-layer #apri-strati { display: flex; }
   body.spaccato .sp-scelta { top: auto; bottom: 8px; left: 8px; right: 8px; }
   body.spaccato.strati-aperti .sp-scelta { display: none; }
+}
+/* voci della barra: chip dei filtri in alto al centro */
+#sp-filtri-chips { position: absolute; z-index: 3; top: 12px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 6px; }
+/* nella pila non si stampa: la stampa riguarda la mappa 2D */
+body.spaccato.sp-aperta :is(#btn-gruppo-stampa, #gruppo-stampa, #sp-filtri-chips) { display: none; }
+body.spaccato.sp-aperta #zoom-box { display: none; }
+/* navigatore e guida: nella mappa sono sempre scuri, qui seguono il tema come gli altri riquadri */
+#sp-tela .strati3d-nav { left: 12px; bottom: 12px; z-index: 3; background: var(--surface); border-color: var(--border-ui); }
+#sp-tela .strati3d-bussola { background: radial-gradient(circle, transparent 0 46%, color-mix(in srgb, var(--text) 9%, transparent) 47% 100%); border-color: var(--border-ui); }
+#sp-tela .strati3d-bussola:is(:hover, :focus-visible, .gira) { border-color: var(--accent); }
+#sp-tela .strati3d-rosa i { background: var(--text-muted); }
+#sp-tela .strati3d-rosa b { color: var(--accent-strong); }
+#sp-tela .strati3d-manopola { background: var(--surface); border-color: var(--border-ui); box-shadow: 0 2px 8px rgba(0, 0, 0, .25); }
+#sp-tela .strati3d-manopola::after { border-color: var(--border-ui); }
+#sp-tela .strati3d-manopola:is(:hover, .premuto) { border-color: var(--accent); }
+#sp-tela .strati3d-nav-colonna button { color: var(--text); border-color: var(--border-ui); }
+#sp-tela .strati3d-nav-colonna button:is(:hover, :focus-visible, .premuto) { color: var(--accent-strong); border-color: var(--accent); }
+#sp-tela .strati3d-nav-colonna :is(.strati3d-nav-centra, .strati3d-nav-guida) { color: var(--accent-strong) !important; }
+#sp-tela .strati3d-guida { background: var(--surface); color: var(--text); border-color: var(--border-ui); box-shadow: 0 20px 60px rgba(0, 0, 0, .3); }
+#sp-tela .strati3d-guida h4 { color: var(--accent-strong); }
+#sp-tela .strati3d-guida ul { color: var(--text); }
+#sp-tela .strati3d-guida kbd { color: var(--text); background: var(--accent-soft); border-color: var(--border-ui); }
+body.spaccato.sp-layer :is(.strati3d-nav, .strati3d-guida) { display: none; }
+/* la guida aperta sta da sola: le legende, sopra la pila, la coprirebbero */
+body.spaccato:has(#sp-tela .strati3d-guida:not([hidden])) #legende-box { visibility: hidden; }
+@media (max-width: 720px) {
+  #sp-tela .strati3d-nav { left: auto; top: auto; right: 8px; bottom: 128px; }
+  #sp-tela .strati3d-guida { max-height: calc(100% - 24px); z-index: 4; }
+  /* sul telefono il pannello degli strati coprirebbe il titolo della guida */
+  body.spaccato:has(#sp-tela .strati3d-guida:not([hidden])) #sp-strati { visibility: hidden; }
+}
+/* telefono: in alto c'è il pannello degli strati (42%), la legenda sta sotto */
+@media (max-width: 720px) {
+  body.spaccato.sp-aperta:not(.sp-layer) #legende-box:has(#sp-legende > :not([hidden])) { left: 8px; width: 220px; bottom: 128px; max-height: calc(58% - 150px); }
 }

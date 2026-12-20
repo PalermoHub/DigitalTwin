@@ -9,6 +9,7 @@ import { voceUsoEdificio } from './scheda-uso.js';
 import { tl, t } from '../core/i18n.js';
 import { registraGlifo, layerGlifo, espressioneGlifo, stileGlifo, simboloGlifo } from '../core/icone-mappa.js';
 import { EVENTO, combina, condizione, idAmmessi } from '../core/filtro-zona-punti.js';
+import { apriPopupScheda } from './popup-traffico.js';
 
 // Un colore per categoria (poligono dell'edificio e marker). palette.js è una copia vincolata
 // di quella di palermo_popolazione e non si tocca: questi colori sono specifici del viewer.

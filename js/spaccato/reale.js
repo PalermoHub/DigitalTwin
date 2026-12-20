@@ -7,7 +7,7 @@ import { quantileFinito } from '../layers/trasporto-fotorealistico-edifici.js';
 const LATO_LOD = 1024; // px virtuali del cerchio visto dall'alto: decide il dettaglio (e quindi la quota consumata)
 const QUOTE = [-30, 1100]; // m sul mare possibili a Palermo: il resto sono tile grossolani del globo, da ignorare
 
-export function creaCittaReale({ THREE, centro, raggio, ridisegna, suStato }) {
+export function creaCittaReale({ THREE, centro, raggio, maschera, ridisegna, suStato }) {
   const gruppo = new THREE.Group(), alzo = new THREE.Group(); // `alzo` porta la strada all'altezza del disco
   gruppo.add(alzo);
   // camera sempre più in alto delle colline, con il campo stretto quanto il cerchio: il dettaglio dipende solo dal raggio
@@ -17,14 +17,15 @@ export function creaCittaReale({ THREE, centro, raggio, ridisegna, suStato }) {
   const raycaster = new THREE.Raycaster(), giu = new THREE.Vector3(0, -1, 0), origine = new THREE.Vector3();
   let tiles = null, draco = null, avviato = false, chiuso = false, misurato = 0, attivita = 0, partito = 0;
 
-  // scarta ciò che esce dal cerchio: qui contano le coordinate del mondo, ogni tile ha le sue
+  // scarta ciò che esce dall'area: qui contano le coordinate del mondo, ogni tile ha le sue
   const ritaglia = m => {
     m.onBeforeCompile = s => {
       s.uniforms.uRaggio = { value: raggio };
+      s.uniforms.uMaschera = { value: maschera };
       s.vertexShader = `varying vec2 vMondo;\n${s.vertexShader}`
         .replace('#include <project_vertex>', 'vMondo = (modelMatrix * vec4(transformed, 1.0)).xz;\n#include <project_vertex>');
-      s.fragmentShader = `uniform float uRaggio;\nvarying vec2 vMondo;\n${s.fragmentShader}`
-        .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif (length(vMondo) > uRaggio) discard;');
+      s.fragmentShader = `uniform float uRaggio;\nuniform sampler2D uMaschera;\nvarying vec2 vMondo;\n${s.fragmentShader}`
+        .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif (max(abs(vMondo.x), abs(vMondo.y)) > uRaggio || texture2D(uMaschera, vec2(vMondo.x, -vMondo.y) / (2.0 * uRaggio) + 0.5).r < 0.5) discard;');
     };
     m.needsUpdate = true;
   };
