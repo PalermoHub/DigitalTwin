@@ -242,3 +242,30 @@ export function potaSpilli(nodo, dentro) {
   const figli = nodo.figli.map(f => potaSpilli(f, dentro)).filter(Boolean);
   return figli.length > 1 ? { ...nodo, figli } : figli[0] ?? null;
 }
+
+// Le schede fisse degli strati, fuori dalla pila: lati alternati nell'ordine di `ancore` (dall'alto della pila, così
+// non saltano mentre si gira). In ogni lato ognuna sta all'altezza del suo disco, o appena sotto la precedente.
+// `ancore`: [{ id, sx: [x, y], dx: [x, y] }] in pixel; `area`: tela, margini riservati e misura della scheda.
+export function disponiEtichette(ancore, { largo, alto, sinistra, destra, sopra, sotto, w, h, distacco }) {
+  if (largo - sinistra - destra < 3 * w) return []; // coprirebbero la pila
+  const dentro = ([x, y]) => x >= 0 && x <= largo && y >= 0 && y <= alto;
+  const voci = ancore.filter(a => dentro(a.sx) || dentro(a.dx))
+    .map((v, i) => ({ id: v.id, lato: i % 2 ? 'dx' : 'sx', a: v[i % 2 ? 'dx' : 'sx'] }));
+  const fondo = alto - sotto - h;
+  for (const lato of ['sx', 'dx']) {
+    const colonna = voci.filter(v => v.lato === lato).sort((p, q) => p.a[1] - q.a[1]);
+    const passo = h + distacco;
+    if ((colonna.length - 1) * passo > fondo - sopra) { // non ci stanno: distribuite, anche accavallate
+      colonna.forEach((v, i) => { v.y = sopra + (fondo - sopra) * i / (colonna.length - 1); });
+      continue;
+    }
+    let libera = sopra;
+    for (const v of colonna) { v.y = Math.max(libera, v.a[1] - h / 2); libera = v.y + passo; }
+    let limite = fondo;
+    for (const v of [...colonna].reverse()) { v.y = Math.min(v.y, limite); limite = v.y - passo; }
+  }
+  return voci.map(({ id, lato, y, a }) => {
+    const x = lato === 'sx' ? sinistra : largo - destra - w;
+    return { id, lato, x, y, da: [lato === 'sx' ? x + w : x, y + h / 2], a };
+  });
+}

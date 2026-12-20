@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { RAGGIO, limitaRaggio, inMetri, daMetri, zoomPer, riquadro, elementi, suTaglio, nastro, chiaveElemento, CON_DATI, areaZone, contornoCerchio, albero, anelliScelti, latoPer, uplDaZona, selettoriLegenda, azimutScena, spostaBersaglio, tingiSdf, valoreStep, potaSpilli, eGrappolo, quote, ordineDischi } from '../../js/spaccato/modello.js';
+import { RAGGIO, limitaRaggio, inMetri, daMetri, zoomPer, riquadro, elementi, suTaglio, nastro, chiaveElemento, CON_DATI, areaZone, contornoCerchio, albero, anelliScelti, latoPer, uplDaZona, selettoriLegenda, azimutScena, spostaBersaglio, tingiSdf, valoreStep, potaSpilli, eGrappolo, quote, ordineDischi, disponiEtichette } from '../../js/spaccato/modello.js';
 import { gruppiDaZone } from '../../js/core/stampa-aree.js';
 import { GERARCHIA } from '../../js/core/gerarchia.js';
 
@@ -290,4 +290,32 @@ test('quote: i piani a terra stanno a zero e gli altri si ricompattano sopra il 
 test('ordineDischi: alla stessa quota vince il piano disegnato per ultimo', () => {
   const dischi = [{ id: 'sotto', y: 0 }, { id: 'sopra', y: 0 }];
   assert.deepEqual(ordineDischi(dischi, 100, -1).map(d => d.id), ['sopra', 'sotto']);
+});
+
+const AREA = { largo: 1000, alto: 600, sinistra: 0, destra: 0, sopra: 0, sotto: 0, w: 190, h: 50, distacco: 8 };
+const ancora = (id, y) => ({ id, sx: [400, y], dx: [600, y] });
+const senzaSovrapposte = (v, h) => ['sx', 'dx'].every(l => v.filter(e => e.lato === l).map(e => e.y).sort((a, b) => a - b).every((y, i, t) => !i || y - t[i - 1] >= h));
+
+test('etichette: lati alternati nell’ordine della pila, scheda centrata sull’ancora', () => {
+  const v = disponiEtichette([ancora('a', 100), ancora('b', 200), ancora('c', 300)], AREA);
+  assert.deepEqual(v.map(e => [e.id, e.lato]), [['a', 'sx'], ['b', 'dx'], ['c', 'sx']]);
+  assert.deepEqual([v[0].x, v[0].y, v[0].da, v[0].a], [0, 75, [190, 100], [400, 100]]);
+  assert.deepEqual([v[1].x, v[1].da, v[1].a], [810, [810, 200], [600, 200]]);
+});
+
+test('etichette: alla stessa quota non si sovrappongono e restano dentro', () => {
+  const v = disponiEtichette(['a', 'b', 'c', 'd', 'e', 'f'].map(id => ancora(id, 590)), AREA);
+  assert.ok(senzaSovrapposte(v, 58));
+  assert.ok(v.every(e => e.y >= 0 && e.y + 50 <= 600));
+});
+
+test('etichette: se il lato è pieno si stringono ma restano dentro', () => {
+  const v = disponiEtichette(Array.from({ length: 30 }, (_, i) => ancora(String(i), 300)), AREA);
+  assert.equal(v.length, 30);
+  assert.ok(v.every(e => e.y >= 0 && e.y + 50 <= 600));
+});
+
+test('etichette: niente se manca spazio ai lati o il disco è fuori schermo', () => {
+  assert.deepEqual(disponiEtichette([ancora('a', 100)], { ...AREA, largo: 700, sinistra: 280 }), []);
+  assert.deepEqual(disponiEtichette([ancora('a', -500)], AREA), []);
 });
