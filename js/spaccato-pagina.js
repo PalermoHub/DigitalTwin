@@ -79,7 +79,8 @@ document.addEventListener('scheda:mostra', () => rail.mostra('scheda'));
 function margini() {
   if (matchMedia('(max-width: 720px)').matches) return { top: 70, left: 16, right: 16, bottom: $('sp-scelta').offsetHeight + 24 };
   const coperto = [...document.querySelectorAll('#sp-scelta, #rail-pannelli')].reduce((w, e) => w + e.offsetWidth, 0);
-  return { top: 40, bottom: 40, left: 60, right: coperto + 24 };
+  const sinistra = $('pannello').getBoundingClientRect().right; // con un tab aperto copre anche quello
+  return { top: 40, bottom: 40, left: Math.max(60, sinistra + 24), right: coperto + 24 };
 }
 let centro = null;
 let raggio = limitaRaggio(RAGGIO.iniziale);
@@ -523,7 +524,8 @@ $('apri-strati').addEventListener('click', () => document.body.classList.add('st
 $('chiudi-strati').addEventListener('click', () => document.body.classList.remove('strati-aperti'));
 apri.addEventListener('click', () => costruisci(false));
 
-// Arrivo dal tasto «Strati 3D» della mappa: si riapplicano layer, filtri e zona e la pila si apre da sé.
+// Arrivo dal tasto «Strati 3D» della mappa: si riapplicano layer, filtri e zona e si propone l'area; la pila si apre
+// con «Apri gli strati», dopo che l'utente ha scelto il territorio o il cerchio.
 const sessione = (() => { try { return window.sessionStorage; } catch { return null; } })();
 for (const a of document.querySelectorAll('.sp-torna')) a.addEventListener('click', () => segnaRitorno(sessione));
 pronta.then(async () => {
@@ -533,7 +535,7 @@ pronta.then(async () => {
     if (performance.getEntriesByType('navigation')[0]?.type !== 'reload') scartaRitorno(sessione);
     return;
   }
-  // un layer esterno lento o irraggiungibile non ferma la pila
+  // un layer esterno lento o irraggiungibile non blocca l'arrivo
   await Promise.race([esterni, new Promise(ok => setTimeout(ok, 8000))]);
   const { stato: arrivato, raggio: chiesto, ampia } = passaggio;
   territorio.value = arrivato.z ? 'zone' : 'cerchio';
@@ -544,10 +546,9 @@ pronta.then(async () => {
     raggio = limitaRaggio(chiesto);
     cursore.value = String(raggio);
     scegliPunto(map.getCenter());
-  }
-  await costruisci(false);
-  // a pila aperta: detto prima, l’avviso sparirebbe durante la preparazione
-  if (ampia && !inZone()) segnala(t('spaccato.vistaAmpia'));
+    map.fitBounds(riquadro(centro, raggio * 1.5), { duration: 0, padding: margini() });
+    if (ampia) segnala(t('spaccato.vistaAmpia'));
+  } else inquadra(zonaNeiFiltri());
 });
 // nella pila il pannello «Layer» dell'app si riapre sopra: con «Aggiorna la pila» si fotografano i dischi nuovi
 $('sp-modifica').addEventListener('click', () => {

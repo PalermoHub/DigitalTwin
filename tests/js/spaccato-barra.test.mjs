@@ -42,3 +42,10 @@ test('lo Spaccato riceve lo stato della mappa, segna il ritorno e non ripristina
   assert.equal(pagina.match(/barra\.ripristina\(\)/g).length, 1);
   assert.match(readFileSync(new URL('../../spaccato.html', import.meta.url), 'utf8'), /id="sp-torna"/);
 });
+
+test('arrivando dalla mappa la pila non si apre da sé: prima si sceglie zona o cerchio', () => {
+  const pagina = readFileSync(new URL('../../js/spaccato-pagina.js', import.meta.url), 'utf8');
+  const arrivo = pagina.slice(pagina.indexOf('pronta.then(async'), pagina.indexOf("$('sp-modifica')"));
+  assert.ok(arrivo.includes('leggiAndata('));
+  assert.doesNotMatch(arrivo, /costruisci\(/);
+});
