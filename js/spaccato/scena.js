@@ -253,13 +253,14 @@ export async function creaScena(contenitore, { centro, raggio, contorni = [conto
     });
   };
   // spazio preso ai lati dalle etichette: null senza
-  let margini = null;
+  let margini = null, schedeOk = true;
   // sposta e stringe l'inquadratura con la proiezione: giro, zoom e puntamento restano quelli
   const incornicia = () => {
     const { clientWidth: w, clientHeight: h } = contenitore;
     // alla distanza di partenza, così lo zoom di chi guarda non viene annullato; 1.15: il lato vicino appare più largo
     const diametro = 1.15 * h / (5.5 * Math.tan(camera.fov * Math.PI / 360));
-    const { dx, zoom } = margini ? corniceEtichette({ largo: w, ...margini, diametro }) : { dx: 0, zoom: 1 };
+    const { dx, zoom, ok } = margini ? corniceEtichette({ largo: w, ...margini, diametro }) : { dx: 0, zoom: 1, ok: true };
+    schedeOk = ok;
     camera.zoom = zoom;
     if (dx) camera.setViewOffset(w, h, -dx, 0, w, h); else camera.clearViewOffset();
     camera.updateProjectionMatrix();
@@ -426,10 +427,11 @@ export async function creaScena(contenitore, { centro, raggio, contorni = [conto
       disegna();
     },
     cornice(nuovi) {
-      if (JSON.stringify(nuovi) === JSON.stringify(margini)) return; // le etichette lo ripetono a ogni fotogramma
+      if (JSON.stringify(nuovi) === JSON.stringify(margini)) return schedeOk; // le etichette lo ripetono a ogni fotogramma
       margini = nuovi;
       incornicia();
       disegna();
+      return schedeOk;
     },
     esplodi(k) { vista.esploso = k; vista.y = 0; disegna(); },
     // appoggia a terra un disco (o lo risolleva): lo legge `quote`

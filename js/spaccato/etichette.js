@@ -7,7 +7,7 @@ const W = 190, H = 62; // come in css/spaccato.css
 const SVG = 'http://www.w3.org/2000/svg';
 const nodo = (tag, className) => Object.assign(document.createElement(tag), { className });
 
-// `nomeDi(id)` → { testo, sotto, cliccabile, attivo } o null
+// `nomeDi(id)` → { testo, sotto, cliccabile, attivo, marchio } o null; `suCornice(margini)` → false se le schede non ci stanno
 export function creaEtichette(contenitore, { nomeDi, suClic, suCornice }) {
   const radice = nodo('div', 'sp-etichette'); // i18n-ok: classe CSS
   const linee = document.createElementNS(SVG, 'svg');
@@ -40,10 +40,11 @@ export function creaEtichette(contenitore, { nomeDi, suClic, suCornice }) {
   };
   function disegna() {
     radice.hidden = !accese;
-    if (!accese) return suCornice(null);
+    // sul telefono il CSS le nasconde: la pila resta com'è, anche se l'interruttore era acceso
+    if (!accese || !radice.offsetParent) return suCornice(null);
     const qui = contenitore.getBoundingClientRect(), l = legenda?.getBoundingClientRect(), c = comandi?.getBoundingClientRect();
     const sinistra = l?.width ? Math.max(8, l.right - qui.left + 8) : 8, destra = 8;
-    suCornice({ sinistra, destra, w: W });
+    if (!suCornice({ sinistra, destra, w: W })) return void (radice.hidden = true); // non ci stanno
     const posti = disponiEtichette(ancore, {
       largo: qui.width, alto: qui.height, w: W, h: H, distacco: 8, sinistra, destra,
       sopra: 64, sotto: c?.height ? Math.max(8, qui.bottom - c.top + 8) : 8,

@@ -323,7 +323,10 @@ test('etichette: niente se manca spazio ai lati o il disco è fuori schermo', ()
 test('cornice delle etichette: la pila si sposta e si stringe fra le due colonne', () => {
   const v = corniceEtichette({ largo: 1100, sinistra: 280, destra: 8, w: 190, diametro: 500 });
   assert.equal(v.dx, 136);
+  assert.equal(v.ok, true);
   vicino(v.zoom, 416 / 500, 1e-9);
   assert.equal(corniceEtichette({ largo: 2000, sinistra: 8, destra: 8, w: 190, diametro: 500 }).zoom, 1);
-  assert.deepEqual(corniceEtichette({ largo: 700, sinistra: 280, destra: 8, w: 190, diametro: 500 }), { dx: 0, zoom: 1 });
+  assert.deepEqual(corniceEtichette({ largo: 700, sinistra: 280, destra: 8, w: 190, diametro: 500 }), { dx: 0, zoom: 1, ok: false });
+  // c'è spazio per le schede ma non per la pila, nemmeno a metà misura: niente schede
+  assert.equal(corniceEtichette({ largo: 900, sinistra: 280, destra: 8, w: 190, diametro: 500 }).ok, false);
 });

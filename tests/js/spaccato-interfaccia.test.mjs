@@ -96,3 +96,7 @@ test('Spaccato: interruttore «Etichette» spento all’avvio, nascosto sul tele
   assert.doesNotMatch(leggi('css/spaccato.css'), /\.sp-etichette svg/); // prenderebbe anche le icone delle schede
   for (const l of ['it', 'en']) for (const k of ['spaccato.etichette', 'spaccato.elementi']) assert.ok(JSON.parse(leggi(`js/locales/${l}.json`))[k], `${l} ${k}`);
 });
+
+test('etichette: se il CSS le nasconde (telefono) non toccano l’inquadratura della pila', () => {
+  assert.match(leggi('js/spaccato/etichette.js'), /offsetParent/);
+});
