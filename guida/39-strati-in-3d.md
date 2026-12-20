@@ -44,6 +44,10 @@ Comandi: **Separazione** (distanza tra i piani), **Gira**, **Dall'alto** / **In 
 
 ## Testata, pannelli e strumenti dello Spaccato
 
+Parole chiave: testata dello Spaccato, piede, pannello di destra, barra degli strumenti, Geoimage, Tema, Talia, Condividi, telefono.
+
+Domande tipiche: Come condivido lo Spaccato? Dov’è Talia nello Spaccato? Perché Tabella e Street View sono spenti?
+
 Lo Spaccato ha **testata e piede** della mappa (menu, Condividi, tema, coordinate). A destra ci sono i pannelli Strati, Scheda, RNDT, **Geoimage**, **Tema** e **Talia**; in alto la barra degli strumenti: vista iniziale, Tabella, RNDT, posizione, schermo intero, Street View, Talia e tema. A pila aperta **Tabella** e **Street View** sono spenti; vista iniziale e posizione riportano alla scelta dell'area; aprendo Geoimage si vede la mappa, dove la carta storica si sovrappone.
 
 **«Condividi»** crea un link che riapre lo Spaccato con gli stessi layer e la stessa area (cerchio o zone composte); la pila si apre con «Apri gli strati».

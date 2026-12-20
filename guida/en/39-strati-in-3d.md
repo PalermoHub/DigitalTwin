@@ -44,6 +44,10 @@ Controls: **Spacing** (distance between planes), **Rotate**, **From above** / **
 
 ## Header, panels and tools of the section view
 
+Keywords: section view header, footer, right panel, toolbar, Geoimage, Theme, Talia, Share, phone.
+
+Typical questions: How do I share the section view? Where is Talia in the section view? Why are Table and Street View disabled?
+
 The section view has the **header and footer** of the map (menu, Share, theme, coordinates). On the right are the panels Layers, Profile, RNDT, **Geoimage**, **Theme** and **Talia**; at the top the toolbar: home view, Table, RNDT, location, full screen, Street View, Talia and theme. With the stack open, **Table** and **Street View** are disabled; home view and location take you back to choosing the area; opening Geoimage shows the map, where the historical chart is overlaid.
 
 **“Share”** creates a link that reopens the section view with the same layers and the same area (circle or combined territories); the stack opens with “Open the layers”.
