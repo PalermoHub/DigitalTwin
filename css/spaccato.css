@@ -1,6 +1,5 @@
 /* Pagina «Spaccato 3D»: la scheda del luogo e gli avvisi usano gli stili di app.css. */
 html, body.spaccato { margin: 0; height: 100%; overflow: hidden; }
-body.spaccato #corpo { position: relative; width: 100%; height: 100dvh; display: block; contain: layout; }
 body.spaccato #mappa { position: absolute; inset: 0; }
 body.spaccato [hidden] { display: none !important; }
 .sp-pannello { position: absolute; z-index: 3; top: 12px; left: 12px; width: 260px; max-height: calc(100% - 24px); overflow: auto;

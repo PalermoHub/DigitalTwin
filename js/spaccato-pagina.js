@@ -5,7 +5,8 @@ import { t } from './core/i18n.js';
 import { CENTRO, LIMITI, STILE_AVVIO, impostaCatalogo } from './core/config.js';
 import { caricaCatalogo } from './core/catalogo.js';
 import { collegaBarra } from './spaccato/barra.js';
-import { collegaZoom } from './core/strumenti.js';
+import { collegaStrumenti } from './core/strumenti.js';
+import { creaMenuSito, collegaTendine, collegaMenuMobile, collegaInterruttoreTema } from './core/menu-sito.js';
 import { logoPalermoHub } from './core/logo-pahub.js';
 import { creaDifferiti } from './core/differiti.js';
 import { traduciModuli } from './core/traduci-moduli.js';
@@ -47,7 +48,21 @@ const map = new maplibregl.Map({
 // come nella mappa principale: scala, logo e cursore dello zoom
 map.addControl(new maplibregl.ScaleControl({ unit: 'metric', maxWidth: 120 }), 'bottom-right');
 map.addControl(logoPalermoHub(), 'bottom-right');
-collegaZoom(map);
+collegaStrumenti(map);
+// testata: il menu di tutte le pagine, con l'interruttore del tema che comanda il pulsante della barra strumenti
+const menu = creaMenuSito(document.getElementById('menu-info'), 'mappa.html');
+collegaMenuMobile(menu, document.getElementById('menu-info-toggle'), collegaTendine(menu));
+collegaInterruttoreTema(document.getElementById('switch-tema'), document.getElementById('btn-tema'));
+// piede: le coordinate sotto il puntatore, o al centro della mappa
+let puntatore = null;
+const aggiornaCoord = () => {
+  const c = puntatore ?? map.getCenter();
+  document.getElementById('piede-coord').textContent = `${c.lat.toFixed(4)}, ${c.lng.toFixed(4)} · zoom ${map.getZoom().toFixed(1)}`;
+};
+map.on('mousemove', e => { puntatore = e.lngLat; aggiornaCoord(); });
+map.getCanvas().addEventListener('mouseleave', () => { puntatore = null; aggiornaCoord(); });
+map.on('move', () => { if (!puntatore) aggiornaCoord(); });
+aggiornaCoord();
 // i crediti della mappa partono chiusi: MapLibre li apre da sé al primo testo, qui si richiudono quella volta sola
 new MutationObserver((_, osservatore) => {
   const crediti = map.getContainer().querySelector('.maplibregl-ctrl-attrib.maplibregl-compact-show');
@@ -532,7 +547,7 @@ apri.addEventListener('click', () => costruisci(false));
 
 // Arrivo dal tasto «Strati 3D» della mappa: si riapplicano layer, filtri e zona e si propone l'area; la pila si apre
 // con «Apri gli strati», dopo che l'utente ha scelto il territorio o il cerchio.
-for (const a of document.querySelectorAll('.sp-torna')) {
+for (const a of [...document.querySelectorAll('.sp-torna'), menu.querySelector('[data-scheda="mappa"]')]) {
   a.href = conLink('mappa.html', location.search);
   a.addEventListener('click', () => segnaRitorno(sessione));
 }
