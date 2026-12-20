@@ -30,6 +30,7 @@ import { collegaCursorePunti } from './core/cursore-punti.js';
 import { collegaStampa } from './core/stampa.js';
 import { collegaTasto3d } from './core/tasto-3d.js';
 import { leggiRitorno, scartaRitorno } from './core/passaggio-3d.js';
+import { applicaEsterni } from './core/condivisione-stato.js';
 import { collegaChipBarra } from './core/chip-barra.js';
 import { collegaZone } from './core/zone.js';
 import { impostaZona } from './core/filtro-zona-punti.js';
@@ -304,8 +305,10 @@ map.once('style.load', async () => {
   emergenza.aggiorna();
   map.once('idle', () => { emergenza.aggiorna(); aggiornaZoomMinimo(); });
   tornaAllaMappa = () => { rail.chiudi('rndt'); rail.chiudi('geoimage'); rail.chiudi('tema'); rail.chiudi('chatbot'); if (inModoEmergenza()) document.querySelector('#scheda:not([hidden]) .scheda-x')?.click(); /* in emergenza «Mappa» chiude anche la scheda */ document.getElementById('crediti').open && document.getElementById('crediti').close(); };
-  aggiungi.ripristina(); // i layer aggiunti dall'utente tornano prima, così quelli RNDT restano sopra
-  rndt.ripristina(); // i layer RNDT della sessione precedente tornano sopra tutti gli altri
+  const esterni = Promise.allSettled([
+    aggiungi.ripristina(), // i layer aggiunti dall'utente tornano prima, così quelli RNDT restano sopra
+    rndt.ripristina(), // i layer RNDT della sessione precedente tornano sopra tutti gli altri
+  ]);
   geoimage.ripristina(); // e la mappa storica di Geoimage, se c'era
   window.dt.geoimage ??= geoimage;
   const vaiParticella = collegaRicercaParticella(map, document.getElementById('cerca-foglio'), document.getElementById('cerca-numero'),
@@ -473,11 +476,12 @@ map.once('style.load', async () => {
   collegaInvito(map, document, (() => { try { return window.localStorage; } catch { return null; } })(), { url: location.search });
   collegaInstallazione(document, window, (() => { try { return window.localStorage; } catch { return null; } })());
   collegaSchermoInteroMobile(document, window);
-  // di ritorno dallo Spaccato si ritrovano layer e vista di prima; un link condiviso ha la precedenza
+  // di ritorno dallo Spaccato si ritrovano layer e vista di prima, anche se la mappa era nata da un link condiviso
   const ritorno = leggiRitorno(sessione(), performance.getEntriesByType('navigation')[0]?.type);
-  const daApplicare = condivisione.stato ?? ritorno;
+  const daApplicare = ritorno ?? condivisione.stato; // il ritorno c'è solo col suo segno o con «Indietro»
   if (daApplicare) {
     const ignorati = window.dt.condivisione.applica(daApplicare);
+    if (ritorno) esterni.then(() => applicaEsterni(ritorno.a, document));
     if (ignorati.length) segnala(t('app.link.ignorati', { elenco: ignorati.join(', ') }));
   }
   try { collegaCestoAllaMappa(document, window.sessionStorage); } catch { /* storage non disponibile */ }

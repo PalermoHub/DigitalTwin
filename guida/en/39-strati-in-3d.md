@@ -38,7 +38,7 @@ The right panel lists the layers, with the number of features found in the area:
 
 Controls: **Spacing** (distance between planes), **Rotate**, **From above** / **In 3D**. «← Change area» goes back to the choice; «Layers: add or remove» reopens the layer panel, then «Update the stack».
 
-**«Back to the map»**, or the browser's Back button, restores the map with the layers and view you had. Layer changes made in the stack do not go back to the map.
+**«Back to the map»**, or the browser's Back button, restores the map with the layers and view you had. Layers switched on or off in the stack do not go back to the map; «My layers» or catalogue layers added or removed there stay added or removed.
 
 ---
 

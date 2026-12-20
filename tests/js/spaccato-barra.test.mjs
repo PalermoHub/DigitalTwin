@@ -45,7 +45,7 @@ test('lo Spaccato riceve lo stato della mappa, segna il ritorno e non ripristina
 
 test('arrivando dalla mappa la pila non si apre da sé: prima si sceglie zona o cerchio', () => {
   const pagina = readFileSync(new URL('../../js/spaccato-pagina.js', import.meta.url), 'utf8');
-  const arrivo = pagina.slice(pagina.indexOf('pronta.then(async'), pagina.indexOf("$('sp-modifica')"));
-  assert.ok(arrivo.includes('leggiAndata('));
+  const arrivo = pagina.slice(pagina.indexOf('Promise.race([pronta,'), pagina.indexOf("$('sp-modifica')"));
+  assert.ok(arrivo.includes('= passaggio;'));
   assert.doesNotMatch(arrivo, /costruisci\(/);
 });

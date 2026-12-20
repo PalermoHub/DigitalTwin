@@ -60,6 +60,15 @@ function impostaSelect(doc, id, v) {
   return true;
 }
 
+// Al ritorno dallo Spaccato i layer aggiunti dall'utente arrivano dopo lo stato: si riallineano solo le loro caselle.
+export function applicaEsterni(accesi, doc) {
+  const voluti = new Set(accesi);
+  for (const x of doc.querySelectorAll('input[id^="strato-"]')) {
+    const id = x.id.slice(7);
+    if (ESTERNO.test(id) && x.checked !== voluti.has(id) && !x.disabled) { x.checked = voluti.has(id); evento(x, 'change'); }
+  }
+}
+
 // Restituisce le cose che non si sono potute applicare (strati o sfondi sconosciuti), per un unico avviso.
 export function applica(stato, doc, map) {
   // con una vista da ripristinare il Live Zoom sta fermo: si adatterebbe ai filtri dopo, spostando la mappa

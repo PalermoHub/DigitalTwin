@@ -1,6 +1,7 @@
 // Il passaggio tra la mappa e lo Spaccato: lo stato di «Condividi» viaggia in sessionStorage, una chiave per l'andata e
 // una per il ritorno. Solo funzioni pure: lo storage arriva da chi chiama (può mancare o rifiutare).
 import { limitaRaggio, RAGGIO } from '../spaccato/modello.js';
+import { PARAMETRO } from './condivisione-codec.js';
 
 export const CHIAVI = { andata: 'dt-3d-andata', ritorno: 'dt-3d-ritorno', segno: 'dt-3d-torna' };
 
@@ -29,12 +30,18 @@ function prendi(storage, chiave) {
 
 export function salvaPassaggio(storage, stato, vista) {
   try {
-    const { s: _preferenze, ...intero } = stato; // le preferenze stanno già nel localStorage, comune alle due pagine
+    const { s: _preferenze, ...intero } = stato; // preferenze: nel localStorage comune, o nel link (vedi conLink)
     storage.setItem(CHIAVI.andata, JSON.stringify({ stato: perPila(stato), ...vista }));
     storage.setItem(CHIAVI.ritorno, JSON.stringify(intero));
     storage.removeItem(CHIAVI.segno);
     return true;
   } catch { return false; }
+}
+
+// Le preferenze di un link «Condividi» stanno in memoria, non nel localStorage: passando di pagina il `?v=` va con sé.
+export function conLink(pagina, ricerca) {
+  const v = new URLSearchParams(ricerca).get(PARAMETRO);
+  return v ? `${pagina}?${PARAMETRO}=${encodeURIComponent(v)}` : pagina;
 }
 
 export const leggiAndata = storage => prendi(storage, CHIAVI.andata);

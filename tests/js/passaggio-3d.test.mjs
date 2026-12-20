@@ -76,3 +76,35 @@ test('il tasto conta solo gli strati: le caselle dei filtri di legenda non lo te
   const tasto = (await import('node:fs')).readFileSync(new URL('../../js/core/tasto-3d.js', import.meta.url), 'utf8');
   assert.match(tasto, /querySelectorAll\('input\[id\^="strato-"\]:checked'\)/);
 });
+
+const leggi = async f => (await import('node:fs')).readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
+
+test('un link «Condividi» resta nell’indirizzo tra mappa e Spaccato', async () => {
+  const { conLink } = await import('../../js/core/passaggio-3d.js');
+  assert.equal(conLink('spaccato.html', '?v=abc_-1&x=2'), 'spaccato.html?v=abc_-1');
+  assert.equal(conLink('mappa.html', '?scheda=1'), 'mappa.html');
+  assert.match(await leggi('js/core/tasto-3d.js'), /conLink\('spaccato\.html', location\.search\)/);
+  const pagina = await leggi('js/spaccato-pagina.js');
+  assert.match(pagina, /await preparaCondivisione\(window\)/);
+  assert.match(pagina, /conLink\('mappa\.html', location\.search\)/);
+});
+
+test('al ritorno: il ritorno vince sul link, e i layer aggiunti si riallineano quando sono arrivati', async () => {
+  const app = await leggi('js/app.js');
+  assert.match(app, /ritorno \?\? condivisione\.stato/);
+  assert.match(app, /esterni\.then\(\(\) => applicaEsterni\(ritorno\.a, document\)\)/);
+  const { applicaEsterni } = await import('../../js/core/condivisione-stato.js');
+  const eventi = [];
+  const casella = (id, checked) => ({ id: `strato-${id}`, checked, disabled: false, dataset: {}, dispatchEvent: () => eventi.push(id) });
+  const caselle = [casella('rndt-1', true), casella('miei-2', false), casella('catasto', true)];
+  applicaEsterni(['miei-2'], { querySelectorAll: () => caselle });
+  assert.deepEqual(caselle.map(c => c.checked), [false, true, true]);
+  assert.deepEqual(eventi, ['rndt-1', 'miei-2']);
+});
+
+test('arrivando dalla mappa «Apri gli strati» aspetta lo stato, e un modulo bloccato non lo ferma', async () => {
+  const pagina = await leggi('js/spaccato-pagina.js');
+  assert.match(pagina, /apri\.disabled = inArrivo;/);
+  assert.match(pagina, /apri\.disabled = inArrivo \|\| !areaPronta\(\)/);
+  assert.match(pagina, /Promise\.race\(\[pronta,/);
+});

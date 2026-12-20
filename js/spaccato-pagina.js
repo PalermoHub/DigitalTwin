@@ -1,5 +1,5 @@
 // Pagina «Spaccato 3D»: si sceglie un cerchio o una zona sulla foto aerea, poi gli strati di quell'area si aprono in una pila
-// 3D con gli elementi cliccabili. La mappa principale (mappa.html) non è coinvolta.
+// 3D con gli elementi cliccabili. Ci si arriva anche dal tasto «Strati 3D» della mappa.
 import { creaAttesa } from './core/attesa.js';
 import { t } from './core/i18n.js';
 import { CENTRO, LIMITI, STILE_AVVIO, impostaCatalogo } from './core/config.js';
@@ -23,7 +23,8 @@ import { creaTooltipPila } from './spaccato/tooltip.js';
 import { creaNavigazione } from './spaccato/navigatore.js';
 import { creaLegendePila } from './spaccato/legende.js';
 import { orientaVista } from './layers/edifici-orientamenti.js';
-import { leggiAndata, segnaRitorno, scartaRitorno } from './core/passaggio-3d.js';
+import { leggiAndata, segnaRitorno, scartaRitorno, conLink } from './core/passaggio-3d.js';
+import { preparaCondivisione } from './core/condivisione.js';
 import { applica } from './core/condivisione-stato.js';
 import { segnala } from './core/pannello.js';
 
@@ -67,6 +68,10 @@ window.dt = {
   clicRiservato: () => pila.hidden || document.body.classList.contains('sp-mappa'),
 };
 let esterni = null; // il ripristino dei layer aggiunti a mano
+// arrivo dal tasto «Strati 3D»: finché lo stato della mappa non è applicato, «Apri gli strati» resta spento
+const sessione = (() => { try { return window.sessionStorage; } catch { return null; } })();
+const passaggio = leggiAndata(sessione);
+let inArrivo = !!passaggio;
 let barra = null; // le voci della barra di sinistra: pronta insieme alla mappa
 // i pannelli di destra, uno alla volta come nella mappa principale: «Strati» di questa pagina, poi la scheda e il catalogo
 const rail = collegaRail($('rail-pannelli'), [
@@ -95,6 +100,7 @@ const disegnaCerchio = () => {
 };
 // la mappa si riempie come quella principale: stessi moduli, stesso catalogo, stesso pannello «Layer»
 const pronta = new Promise(ok => map.once('load', ok)).then(async () => {
+  await preparaCondivisione(window); // arrivando da una mappa nata da un link: le sue preferenze
   const catalogo = await caricaCatalogo().catch(() => null);
   if (catalogo) impostaCatalogo(catalogo);
   for (const m of MODULI) { if (DIFFERITI.has(m.id)) differiti.aggiungi(m); else m.aggiungiSorgenti(map); }
@@ -124,7 +130,7 @@ const crocetta = Object.assign(document.createElement('div'), { className: 'sp-c
 const segno = new maplibregl.Marker({ element: crocetta });
 function scegliPunto({ lng, lat }) {
   centro = { lng, lat };
-  apri.disabled = false;
+  apri.disabled = inArrivo;
   if (territorio.value === 'cerchio') segno.setLngLat(centro).addTo(map);
   map.off('click', segno._onMapClick); // con i clic generati dal codice andrebbe in errore (vedi core/scheda.js)
   disegnaCerchio();
@@ -185,7 +191,7 @@ function aggiornaZone() {
   $('sp-svuota').disabled = !scelte.size;
   const testo = scelte.size ? t(corrente ? 'spaccato.sommaAttesa' : 'spaccato.sommaZone', { n: scelte.size }) : t(corrente ? 'spaccato.sommaUna' : 'spaccato.sommaVuota');
   for (const p of document.querySelectorAll('.sp-somma-stato')) p.textContent = testo;
-  if (pila.hidden) apri.disabled = !areaPronta();
+  if (pila.hidden) apri.disabled = inArrivo || !areaPronta();
   mostraUpl(true);
 }
 function inquadra(zone) {
@@ -526,10 +532,12 @@ apri.addEventListener('click', () => costruisci(false));
 
 // Arrivo dal tasto «Strati 3D» della mappa: si riapplicano layer, filtri e zona e si propone l'area; la pila si apre
 // con «Apri gli strati», dopo che l'utente ha scelto il territorio o il cerchio.
-const sessione = (() => { try { return window.sessionStorage; } catch { return null; } })();
-for (const a of document.querySelectorAll('.sp-torna')) a.addEventListener('click', () => segnaRitorno(sessione));
-pronta.then(async () => {
-  const passaggio = leggiAndata(sessione);
+for (const a of document.querySelectorAll('.sp-torna')) {
+  a.href = conLink('mappa.html', location.search);
+  a.addEventListener('click', () => segnaRitorno(sessione));
+}
+// un modulo che non risponde (i suoi dati arrivano dalla rete) non tiene fermo l'arrivo
+Promise.race([pronta, new Promise(ok => setTimeout(ok, 12000))]).then(async () => {
   if (!passaggio) {
     // aperta direttamente: un ritorno rimasto da un giro precedente non vale più
     if (performance.getEntriesByType('navigation')[0]?.type !== 'reload') scartaRitorno(sessione);
@@ -549,6 +557,8 @@ pronta.then(async () => {
     map.fitBounds(riquadro(centro, raggio * 1.5), { duration: 0, padding: margini() });
     if (ampia) segnala(t('spaccato.vistaAmpia'));
   } else inquadra(zonaNeiFiltri());
+  inArrivo = false;
+  apri.disabled = inZone() ? !areaPronta() : !centro;
 });
 // nella pila il pannello «Layer» dell'app si riapre sopra: con «Aggiorna la pila» si fotografano i dischi nuovi
 $('sp-modifica').addEventListener('click', () => {

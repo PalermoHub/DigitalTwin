@@ -1,7 +1,7 @@
 // Il tasto «Strati 3D» (barra degli strumenti e, su telefono, foglio Strati): apre lo Spaccato con ciò che è acceso
 // sulla mappa. Attivo con almeno uno strato.
 import { t } from './i18n.js';
-import { salvaPassaggio, raggioDaVista } from './passaggio-3d.js';
+import { salvaPassaggio, raggioDaVista, conLink } from './passaggio-3d.js';
 
 export function collegaTasto3d(map, bottoni) {
   bottoni = bottoni.filter(Boolean);
@@ -23,7 +23,7 @@ export function collegaTasto3d(map, bottoni) {
     } catch (e) {
       console.warn('strati 3D:', e); // i18n-ok: messaggio solo per la console
     }
-    location.assign('spaccato.html'); // anche senza stato: lo Spaccato si usa da sé
+    location.assign(conLink('spaccato.html', location.search)); // anche senza stato: lo Spaccato si usa da sé
   };
   for (const b of bottoni) b.addEventListener('click', apri);
 }

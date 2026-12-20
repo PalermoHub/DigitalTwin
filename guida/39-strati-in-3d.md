@@ -38,7 +38,7 @@ Nel pannello di destra c'è l'elenco degli strati, con il numero di elementi tro
 
 Comandi: **Separazione** (distanza tra i piani), **Gira**, **Dall'alto** / **In 3D**. «← Cambia area» torna alla scelta; «Layer: aggiungi o togli» riapre il pannello dei layer, poi «Aggiorna la pila».
 
-**«Torna alla mappa»**, o il tasto Indietro del browser, riporta la mappa con i layer e la vista di prima. I cambi fatti ai layer nella pila non tornano sulla mappa.
+**«Torna alla mappa»**, o il tasto Indietro del browser, riporta la mappa con i layer e la vista di prima. Accensioni e spegnimenti fatti nella pila non tornano sulla mappa; i layer «I miei layer» o del catalogo aggiunti o rimossi lì restano aggiunti o rimossi.
 
 ---
 
