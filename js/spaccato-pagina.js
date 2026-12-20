@@ -27,7 +27,10 @@ import { creaLegendePila } from './spaccato/legende.js';
 import { orientaVista } from './layers/edifici-orientamenti.js';
 import { leggiAndata, segnaRitorno, scartaRitorno, conLink } from './core/passaggio-3d.js';
 import { preparaCondivisione } from './core/condivisione.js';
-import { applica } from './core/condivisione-stato.js';
+import { applica, raccogli } from './core/condivisione-stato.js';
+import { codifica, costruisciLink } from './core/condivisione-codec.js';
+import { collegaMenuCondivisione } from './core/condivisione-menu.js';
+import { parametriArea, leggiArea, daApplicare } from './spaccato/link.js';
 import { segnala } from './core/pannello.js';
 
 const $ = id => document.getElementById(id);
@@ -87,7 +90,10 @@ let esterni = null; // il ripristino dei layer aggiunti a mano
 // arrivo dal tasto «Strati 3D»: finché lo stato della mappa non è applicato, «Apri gli strati» resta spento
 const sessione = (() => { try { return window.sessionStorage; } catch { return null; } })();
 const passaggio = leggiAndata(sessione);
-let inArrivo = !!passaggio;
+// oppure da un link «Condividi» dello Spaccato, che porta anche l'area
+const area = leggiArea(location.search);
+let statoLink = null;
+let inArrivo = !!passaggio || area.presente;
 let barra = null; // le voci della barra di sinistra: pronta insieme alla mappa
 // i pannelli di destra, uno alla volta come nella mappa principale: «Strati» di questa pagina, poi la scheda e il catalogo
 const extra = creaPannelliExtra(map, {
@@ -166,7 +172,7 @@ const disegnaCerchio = () => {
 };
 // la mappa si riempie come quella principale: stessi moduli, stesso catalogo, stesso pannello «Layer»
 const pronta = new Promise(ok => map.once('load', ok)).then(async () => {
-  await preparaCondivisione(window); // arrivando da una mappa nata da un link: le sue preferenze
+  statoLink = (await preparaCondivisione(window)).stato; // un link porta le preferenze del mittente
   const catalogo = await caricaCatalogo().catch(() => null);
   if (catalogo) impostaCatalogo(catalogo);
   for (const m of MODULI) { if (DIFFERITI.has(m.id)) differiti.aggiungi(m); else m.aggiungiSorgenti(map); }
@@ -605,15 +611,17 @@ for (const a of [...document.querySelectorAll('.sp-torna'), menu.querySelector('
 }
 // un modulo che non risponde (i suoi dati arrivano dalla rete) non tiene fermo l'arrivo
 Promise.race([pronta, new Promise(ok => setTimeout(ok, 12000))]).then(async () => {
-  if (!passaggio) {
+  const arrivato = passaggio || area.presente ? daApplicare(passaggio, statoLink) : null;
+  if (!arrivato) {
     // aperta direttamente: un ritorno rimasto da un giro precedente non vale più
     if (performance.getEntriesByType('navigation')[0]?.type !== 'reload') scartaRitorno(sessione);
+    if (inArrivo) { segnala(t('app.link.invalido')); inArrivo = false; apri.disabled = inZone() ? !areaPronta() : !centro; }
     return;
   }
   // un layer esterno lento o irraggiungibile non blocca l'arrivo
   await Promise.race([esterni, new Promise(ok => setTimeout(ok, 8000))]);
-  const { stato: arrivato, raggio: chiesto, ampia } = passaggio;
-  territorio.value = arrivato.z ? 'zone' : 'cerchio';
+  const chiesto = passaggio ? passaggio.raggio : area.raggio;
+  territorio.value = (passaggio ? arrivato.z : area.raggio === null) ? 'zone' : 'cerchio';
   impostaTerritorio();
   const ignorati = applica(arrivato, document, map);
   if (ignorati.length) segnala(t('app.link.ignorati', { elenco: ignorati.join(', ') }));
@@ -622,11 +630,27 @@ Promise.race([pronta, new Promise(ok => setTimeout(ok, 12000))]).then(async () =
     cursore.value = String(raggio);
     scegliPunto(map.getCenter());
     map.fitBounds(riquadro(centro, raggio * 1.5), { duration: 0, padding: margini() });
-    if (ampia) segnala(t('spaccato.vistaAmpia'));
-  } else inquadra(zonaNeiFiltri());
+    if (passaggio?.ampia) segnala(t('spaccato.vistaAmpia'));
+  } else {
+    for (const nome of passaggio ? [] : area.upl) if (gruppi.upl.some(u => u.nome === nome)) scelte.add(nome);
+    aggiornaZone();
+    inquadra(scelte.size ? gruppi.upl.filter(u => scelte.has(u.nome)) : zonaNeiFiltri());
+  }
   inArrivo = false;
   apri.disabled = inZone() ? !areaPronta() : !centro;
 });
+// Condividi: la vista e i layer come sulla mappa, più l'area dello Spaccato
+async function link() {
+  const archivio = (() => { try { return window.localStorage; } catch { return null; } })();
+  const { stato: vista, scartati } = raccogli(document, map, archivio);
+  if (!inZone() && centro) { vista.c[0] = +centro.lng.toFixed(5); vista.c[1] = +centro.lat.toFixed(5); }
+  const { testo, troncato } = await codifica(vista);
+  const pagina = new URL(location.href);
+  pagina.search = parametriArea({ zone: inZone(), raggio, upl: [...scelte] });
+  return { link: costruisciLink(pagina.href, testo), troncato, scartati };
+}
+collegaMenuCondivisione($('btn-condividi'), link);
+
 // nella pila il pannello «Layer» dell'app si riapre sopra: con «Aggiorna la pila» si fotografano i dischi nuovi
 $('sp-modifica').addEventListener('click', () => {
   if (!scheda.hidden) scheda.querySelector('.scheda-x')?.click();
