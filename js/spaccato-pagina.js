@@ -134,7 +134,7 @@ new MutationObserver(() => {
     if (tabella?.aperta()) tabella.chiudi();
     if (btnSv.getAttribute('aria-pressed') === 'true') btnSv.click();
   }
-  for (const b of [btnTabella, btnSv]) b.disabled = !visibile;
+  for (const b of [btnTabella, btnSv, btnTabellaM]) b.disabled = !visibile;
 }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 // vista iniziale e posizione muovono la mappa: a pila aperta si torna prima alla scelta dell'area
 for (const id of ['btn-home', 'btn-posizione']) $(id).addEventListener('click', () => { if (!mappaVisibile()) $('sp-chiudi').click(); }, { capture: true });
@@ -144,7 +144,7 @@ btnChat.addEventListener('click', () => rail.commuta('chatbot'));
 new MutationObserver(() => btnChat.setAttribute('aria-pressed', String(!$('chatbot-pannello').hidden && !$('chatbot-pannello').classList.contains('collassato'))))
   .observe($('chatbot-pannello'), { attributes: true, attributeFilter: ['hidden', 'class'] });
 
-// Telefono: la barra degli strumenti e quella di destra non ci sono, i pannelli si aprono dal foglio «Strati»
+// Telefono: la barra di destra non c'è, i pannelli si aprono dal foglio «Strati»
 const btnTabellaM = Object.assign(document.createElement('button'), { type: 'button', id: 'btn-tabella-m', className: 'btn-pannello-mobile', title: t('html.btn.tabella') });
 btnTabellaM.innerHTML = `${btnTabella.innerHTML}<span class="et">${t('tab.tabella')}</span>`;
 btnTabellaM.addEventListener('click', () => { document.body.classList.remove('strati-aperti'); window.dt.tabella.apri(); });
@@ -685,8 +685,11 @@ $('sp-aggiorna').addEventListener('click', () => {
 $('sp-chiudi').addEventListener('click', chiudiSpaccato);
 $('sp-esplodi').addEventListener('input', e => scena?.esplodi(Number(e.target.value)));
 // Esc: prima chiude la scheda (lo fa lei), poi torna alla scelta del punto. In cattura, per leggere lo stato di prima.
+// Esc nato in un campo, un pannello, il menu o «Condividi» è loro: la pila costa tempo da ricostruire
+const escAltrove = e => !!document.querySelector('#condividi-menu:not([hidden])')
+  || !!e.target.closest?.('input:not([type=range]), textarea, select, #chatbot-pannello, #geoimage-pannello, #tema-ui-pannello, #rndt-pannello, #app-header');
 document.addEventListener('keydown', e => {
-  if (e.key !== 'Escape' || pila.hidden) return;
+  if (e.key !== 'Escape' || pila.hidden || escAltrove(e)) return;
   if (navigazione.chiudiGuida() || !scheda.hidden) return;
   if (document.body.classList.contains('sp-layer')) $('sp-aggiorna').click(); // Esc chiude il pannello «Layer», non la pila
   else chiudiSpaccato();

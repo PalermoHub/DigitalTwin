@@ -133,3 +133,7 @@ body.spaccato:has(#sp-tela .strati3d-guida:not([hidden])) #legende-box { visibil
   #sp-nav.sp-ripiegato > :not(#sp-ripiega, #sp-chiudi) { display: none; }
   body.spaccato.sp-aperta:not(.sp-mappa) #barra-strumenti { top: 196px; }
 }
+/* tablet in verticale: con «Strati» aperto a destra la barra non sta in riga */
+@media (min-width: 721px) and (max-width: 860px) {
+  body.spaccato #barra-strumenti { flex-wrap: wrap; justify-content: flex-end; width: max-content; max-width: calc(100% - var(--scheda-l) - 68px); }
+}

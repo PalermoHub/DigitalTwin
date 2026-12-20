@@ -44,3 +44,16 @@ test('telefono: menu raggiungibile, pannelli dal foglio «Strati», elenco e leg
   assert.match(html(), /id="sp-ripiega"/);
   assert.match(leggi('css/spaccato.css'), /#sp-nav\.sp-ripiegato > :not\(#sp-ripiega, #sp-chiudi\) \{ display: none; \}/);
 });
+
+test('Esc non chiude la pila mentre si scrive o si chiude un popup o un pannello', () => {
+  assert.match(pagina(), /const escAltrove = e => !!document\.querySelector\('#condividi-menu:not\(\[hidden\]\)'\)\s*\|\| !!e\.target\.closest\?\.\(/);
+  assert.match(pagina(), /if \(e\.key !== 'Escape' \|\| pila\.hidden \|\| escAltrove\(e\)\) return;/);
+});
+
+test('a pila aperta è spento anche il tasto Tabella del telefono', () => {
+  assert.match(pagina(), /for \(const b of \[btnTabella, btnSv, btnTabellaM\]\) b\.disabled = !visibile;/);
+});
+
+test('tablet in verticale: la barra degli strumenti va a capo invece di uscire dalla mappa', () => {
+  assert.match(leggi('css/spaccato.css'), /@media \(min-width: 721px\) and \(max-width: 860px\) \{\s*body\.spaccato #barra-strumenti \{ flex-wrap: wrap;/);
+});
