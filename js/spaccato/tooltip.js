@@ -38,13 +38,16 @@ function contenuto(map, moduli, livelli, elemento, lngLat) {
 
 const el = (tag, className, testo = '') => Object.assign(document.createElement(tag), { className, textContent: testo });
 
+// il marchio di uno strato: l'icona che usa in mappa, se ne ha una
+export function marchioDi(livelli = []) {
+  const marchio = el('span', 'tooltip-marchio'); // i18n-ok: classe CSS
+  marchio.style.background = 'var(--accent)'; // i18n-ok: variabile CSS
+  marchio.innerHTML = svgIcona(livelli.map(gruppoTooltipDi).find(g => g?.icona)?.icona ?? 'mappa', 14) || svgIcona('mappa', 14);
+  return marchio;
+}
+
 // l'intestazione dei tooltip della mappa: marchio colorato e nome. `marchio`: quello che il contenuto ha già, se c'è.
-export function testata(nome, marchio) {
-  if (!marchio) {
-    marchio = el('span', 'tooltip-marchio'); // i18n-ok: classe CSS
-    marchio.style.background = 'var(--accent)'; // i18n-ok: variabile CSS
-    marchio.innerHTML = svgIcona('mappa', 14);
-  }
+export function testata(nome, marchio = marchioDi()) {
   const testa = el('div', 'tooltip-testa'); // i18n-ok: classe CSS
   testa.append(marchio, el('span', 'tooltip-sezione', nome)); // i18n-ok: classe CSS
   return testa;

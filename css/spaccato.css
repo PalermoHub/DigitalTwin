@@ -34,7 +34,20 @@ body.spaccato.sp-layer .sp-pannello, body.spaccato.sp-layer .sp-comandi { displa
 .sp-pannello button:disabled { opacity: 0.55; cursor: default; }
 #sp-pila { position: absolute; inset: 0; z-index: 2; background: var(--surface); }
 #sp-tela { position: absolute; inset: 0; }
-#sp-tela .strati3d-tooltip { display: block; }
+#sp-tela .strati3d-tooltip { display: block; z-index: 2; }
+/* schede fisse degli strati: aspetto dei tooltip della mappa, ma cliccabili (misure in js/spaccato/etichette.js) */
+.sp-etichette { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+.sp-etichette > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sp-etichette line { stroke: var(--text-muted); stroke-width: 1; }
+.sp-etichette circle { fill: var(--text-muted); }
+.sp-etichetta { position: absolute; top: 0; left: 0; width: 190px; height: 62px; box-sizing: border-box; overflow: hidden; display: flex; flex-direction: column; justify-content: center; gap: 2px;
+  padding: 6px 10px; border: 1px solid var(--border-ui); border-radius: var(--r-md); background: var(--surface); color: var(--text); box-shadow: var(--ombra); font: inherit; font-size: var(--fs-xs); text-align: left; cursor: pointer; pointer-events: auto; }
+.sp-etichetta:disabled { cursor: default; }
+.sp-etichetta[aria-pressed=true] { background: var(--accent-soft); border-color: var(--accent); }
+.sp-etichetta .tooltip-testa { margin: 0; }
+.sp-etichetta .tooltip-marchio { flex: none; }
+.sp-etichetta .tooltip-sezione { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; letter-spacing: .04em; line-height: 1.25; }
+.sp-etichetta-sotto { padding-left: 30px; color: var(--text-muted); }
 .sp-credito { position: absolute; right: 8px; bottom: 6px; max-width: 60%; text-align: right; font-size: 11px; color: var(--text-muted); pointer-events: none; }
 #sp-tela canvas { display: block; touch-action: none; cursor: grab; }
 .sp-comandi { position: absolute; z-index: 3; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); box-sizing: border-box; bottom: 12px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
@@ -57,6 +70,7 @@ body.spaccato :is(.scheda-stampa, .scheda-strato) { display: none; }
 }
 @media (max-width: 720px) {
   .sp-pannello { width: auto; right: 12px; max-height: 42%; }
+  #sp-etichette, .sp-etichette { display: none !important; }
 }
 /* crocetta al centro del cerchio: tratto bianco bordato di scuro, si legge su qualsiasi foto */
 .sp-crocetta { width: 34px; height: 34px; pointer-events: none; }

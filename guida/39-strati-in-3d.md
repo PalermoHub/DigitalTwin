@@ -102,3 +102,13 @@ Parole chiave: presentazione 3D, tutti gli strati in 3D, quindici strati, modell
 Domande tipiche: C'è una demo degli strati in 3D? Dove la trovo?
 
 La pagina **Presentazione** del menu ha una sezione «Tutti gli strati, in 3D»: «I quindici strati della mappa, separati uno sopra l'altro: girali con il mouse o con il dito, tocca uno strato nell'elenco per metterlo in evidenza. Nell'app lo fai con i tuoi layer accesi, dal pulsante «Strati in 3D».» Ha i comandi Esplodi, Gira, Dall'alto / In 3D, Avvicina e Allontana. Trascinando si gira, la rotella con Ctrl fa lo zoom, le frecce da tastiera ruotano e inclinano. Serve JavaScript.
+
+---
+
+## Etichette degli strati nello Spaccato
+
+Parole chiave: etichette, nomi degli strati, schede degli strati, esploso, legenda degli strati.
+
+Domande tipiche: Come vedo il nome di tutti gli strati insieme? A cosa serve il pulsante «Etichette»?
+
+Nella pila dello Spaccato il pulsante **«Etichette»**, accanto a «Gira» e «Dall’alto», mette per ogni strato visibile una scheda con nome e numero di elementi, collegata con una linea al bordo del suo disco e alternata a sinistra e a destra. Le schede seguono rotazione, zoom e «Separazione»; un clic sulla scheda sceglie lo strato. È spento all’apertura. Sul telefono, o se la finestra è troppo stretta, le schede non compaiono.

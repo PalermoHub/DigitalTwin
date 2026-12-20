@@ -102,3 +102,13 @@ Keywords: 3D presentation, all the layers in 3D, fifteen layers, demonstration m
 Typical questions: Is there a demo of the layers in 3D? Where do I find it?
 
 The **Presentation** page of the menu has a section «All the layers, in 3D»: «The map's fifteen layers, pulled apart one above the other: turn them with the mouse or a finger, tap a layer in the list to highlight it. In the app you do it with your own active layers, from the «Layers in 3D» button.» It has the controls Explode, Rotate, From above / In 3D, Zoom in and Zoom out. Dragging turns it, the wheel with Ctrl zooms, the keyboard arrows rotate and tilt. It needs JavaScript.
+
+---
+
+## Layer labels in Palermo in layers
+
+Keywords: labels, layer names, layer cards, exploded view, layer legend.
+
+Typical questions: How do I see the names of all the layers at once? What does the «Labels» button do?
+
+In the layer stack the **«Labels»** button, next to «Rotate» and «From above», puts a card for every visible layer with its name and number of features, joined by a line to the edge of its disc and alternating left and right. The cards follow rotation, zoom and «Spacing»; click a card to select the layer. It is off when the page opens. On phones, or when the window is too narrow, the cards are not shown.

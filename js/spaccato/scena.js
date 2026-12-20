@@ -2,7 +2,7 @@
 // è puntata o scelta. Coordinate in metri dal centro dell'area: x est, z sud, y la pila.
 // `raggio` è il semilato del quadrato che contiene l'area, `contorni` gli anelli che ne fanno la forma (la loro unione; senza, un cerchio).
 // `inquadratura` è quella della pila precedente, quando si ricostruisce.
-import { daMetri, suTaglio, nastro, contornoCerchio, azimutScena, inMetri, spostaBersaglio, ordineDischi, quote, distanzaContorno } from './modello.js';
+import { daMetri, suTaglio, nastro, contornoCerchio, azimutScena, inMetri, spostaBersaglio, ordineDischi, quote, distanzaContorno, corniceEtichette } from './modello.js';
 import { dentroAnello } from '../rndt/area.js';
 import { creaCittaReale } from './reale.js';
 import { creaSpilli } from './spilli.js';
@@ -18,7 +18,7 @@ const VEL = { gira: 75, inclina: 50, zoom: 1.4, pila: 520 };
 const GRADI = Math.PI / 180;
 const VICINO = 10; // pixel dal bordo di un disco entro cui il puntatore lo accende
 
-export async function creaScena(contenitore, { centro, raggio, contorni = [contornoCerchio(raggio)], inquadratura, contesto, piani, suClic, suPunta, suBordo, suGiro, suAttiva }) {
+export async function creaScena(contenitore, { centro, raggio, contorni = [contornoCerchio(raggio)], inquadratura, contesto, piani, suClic, suPunta, suBordo, suGiro, suAttiva, suDisegno }) {
   const THREE = await import('../vendor/three.module.min.js');
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -233,8 +233,37 @@ export async function creaScena(contenitore, { centro, raggio, contorni = [conto
       if (accesa) credito.textContent = avvisoCitta ? t(avvisoCitta) : [t('foto.attribuzione'), ...citta.crediti()].join(' · ');
       segnaposti.quota(vista.distanza);
       renderer.render(scena, camera);
+      suDisegno?.(ancore());
       suGiro?.(azimutScena(vista.giro));
     });
+  };
+  // un contorno alla quota di un disco, in pixel della tela; i punti dietro la camera cadono
+  const posto = new THREE.Vector3();
+  const aSchermo = (anello, y, { width, height }) => anello.flatMap(([x, z]) => {
+    posto.set(x, y, -z).project(camera);
+    return posto.z > 1 ? [] : [[(posto.x + 1) / 2 * width, (1 - posto.y) / 2 * height]];
+  });
+  // per le etichette: di ogni disco visibile, dall'alto della pila, i punti del bordo più a sinistra e più a destra
+  const ancore = () => {
+    const r = renderer.domElement.getBoundingClientRect();
+    return [...dischi].reverse().filter(d => d.gruppo.visible).sort((a, b) => b.gruppo.position.y - a.gruppo.position.y).flatMap(d => {
+      const punti = contorni.flatMap(a => aSchermo(a, d.gruppo.position.y, r));
+      if (!punti.length) return [];
+      return [{ id: d.id, sx: punti.reduce((m, p) => (p[0] < m[0] ? p : m)), dx: punti.reduce((m, p) => (p[0] > m[0] ? p : m)) }];
+    });
+  };
+  // spazio preso ai lati dalle etichette: null senza
+  let margini = null;
+  // sposta e stringe l'inquadratura con la proiezione: giro, zoom e puntamento restano quelli
+  const incornicia = () => {
+    const { clientWidth: w, clientHeight: h } = contenitore;
+    // alla distanza di partenza, così lo zoom di chi guarda non viene annullato; 1.15: il lato vicino appare più largo
+    const diametro = 1.15 * h / (5.5 * Math.tan(camera.fov * Math.PI / 360));
+    const { dx, zoom } = margini ? corniceEtichette({ largo: w, ...margini, diametro }) : { dx: 0, zoom: 1 };
+    camera.zoom = zoom;
+    if (dx) camera.setViewOffset(w, h, -dx, 0, w, h); else camera.clearViewOffset();
+    camera.updateProjectionMatrix();
+    segnaposti.misura(h, camera.fov);
   };
   const misura = () => {
     const { clientWidth: w, clientHeight: h } = contenitore;
@@ -242,8 +271,7 @@ export async function creaScena(contenitore, { centro, raggio, contorni = [conto
     renderer.setSize(w, h);
     camera.aspect = w / h;
     camera.fov = w < h ? 55 : 35; // in verticale serve più campo per tenere il disco intero
-    camera.updateProjectionMatrix();
-    segnaposti.misura(h, camera.fov);
+    incornicia();
     disegna();
   };
   const osservatore = new ResizeObserver(misura);
@@ -270,17 +298,14 @@ export async function creaScena(contenitore, { centro, raggio, contorni = [conto
     return null;
   }
   // il disco il cui bordo passa vicino al puntatore (il più vicino sullo schermo)
-  const posto = new THREE.Vector3();
   function bordoVicino(ev) {
     const r = renderer.domElement.getBoundingClientRect();
     const punto = [ev.clientX - r.left, ev.clientY - r.top];
     let scelta = null, minima = VICINO;
     for (const d of dischi.filter(x => x.gruppo.visible)) for (const anello of contorni) {
-      const aSchermo = anello.map(([x, y]) => {
-        posto.set(x, d.gruppo.position.y, -y).project(camera);
-        return [(posto.x + 1) / 2 * r.width, (1 - posto.y) / 2 * r.height];
-      });
-      const distanza = distanzaContorno(punto, aSchermo);
+      const sullo = aSchermo(anello, d.gruppo.position.y, r);
+      if (!sullo.length) continue;
+      const distanza = distanzaContorno(punto, sullo);
       // `<=`: tra piani alla stessa quota vince quello disegnato sopra
       if (distanza < VICINO && distanza <= minima) { scelta = d; minima = distanza; }
     }
@@ -398,6 +423,12 @@ export async function creaScena(contenitore, { centro, raggio, contorni = [conto
     attiva(id) {
       deseleziona();
       attivo = id;
+      disegna();
+    },
+    cornice(nuovi) {
+      if (JSON.stringify(nuovi) === JSON.stringify(margini)) return; // le etichette lo ripetono a ogni fotogramma
+      margini = nuovi;
+      incornicia();
       disegna();
     },
     esplodi(k) { vista.esploso = k; vista.y = 0; disegna(); },

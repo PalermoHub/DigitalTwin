@@ -269,3 +269,11 @@ export function disponiEtichette(ancore, { largo, alto, sinistra, destra, sopra,
     return { id, lato, x, y, da: [lato === 'sx' ? x + w : x, y + h / 2], a };
   });
 }
+
+// Con le etichette accese la pila sta fra le due colonne: di quanti pixel spostarne il centro e quanto stringerla.
+// `diametro` è quanto è larga a schermo alla distanza di partenza.
+export function corniceEtichette({ largo, sinistra, destra, w, diametro }) {
+  if (largo - sinistra - destra < 3 * w) return { dx: 0, zoom: 1 }; // le etichette non ci sono
+  const da = sinistra + w + 8, a = largo - destra - w - 8;
+  return { dx: (da + a - largo) / 2, zoom: Math.min(1, Math.max(0.5, (a - da) / diametro)) };
+}

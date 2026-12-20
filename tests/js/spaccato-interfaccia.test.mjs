@@ -89,3 +89,10 @@ test('tooltip dello Spaccato: stile della mappa, non di «Strati in 3D»', () =>
   assert.match(js, /mappa-tooltip-sezione/);
   assert.match(js, /export function testata/);
 });
+
+test('Spaccato: interruttore «Etichette» spento all’avvio, nascosto sul telefono', () => {
+  assert.match(html(), /id="sp-etichette" aria-pressed="false" data-i18n="spaccato\.etichette"/);
+  assert.match(leggi('css/spaccato.css'), /@media \(max-width: 720px\)[\s\S]*#sp-etichette, \.sp-etichette \{ display: none/);
+  assert.doesNotMatch(leggi('css/spaccato.css'), /\.sp-etichette svg/); // prenderebbe anche le icone delle schede
+  for (const l of ['it', 'en']) for (const k of ['spaccato.etichette', 'spaccato.elementi']) assert.ok(JSON.parse(leggi(`js/locales/${l}.json`))[k], `${l} ${k}`);
+});

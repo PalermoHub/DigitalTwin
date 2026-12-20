@@ -4563,6 +4563,8 @@
   "spaccato.chiudi": "← Change area",
   "spaccato.esplodi": "Spacing",
   "spaccato.bordo": "Click the edge to select it",
+  "spaccato.etichette": "Labels",
+  "spaccato.elementi": "Features: {n}",
   "spaccato.guida.titolo": "How to move",
   "spaccato.guida.mouse": "Mouse",
   "spaccato.guida.mouse.1": "[Drag] rotates the stack",

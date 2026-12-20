@@ -4563,6 +4563,8 @@
   "spaccato.chiudi": "← Cambia area",
   "spaccato.esplodi": "Separazione",
   "spaccato.bordo": "Clic sul bordo per sceglierlo",
+  "spaccato.etichette": "Etichette",
+  "spaccato.elementi": "Elementi: {n}",
   "spaccato.guida.titolo": "Come muoversi",
   "spaccato.guida.mouse": "Mouse",
   "spaccato.guida.mouse.1": "[Trascina] gira la pila",

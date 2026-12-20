@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { RAGGIO, limitaRaggio, inMetri, daMetri, zoomPer, riquadro, elementi, suTaglio, nastro, chiaveElemento, CON_DATI, areaZone, contornoCerchio, albero, anelliScelti, latoPer, uplDaZona, selettoriLegenda, azimutScena, spostaBersaglio, tingiSdf, valoreStep, potaSpilli, eGrappolo, quote, ordineDischi, disponiEtichette } from '../../js/spaccato/modello.js';
+import { RAGGIO, limitaRaggio, inMetri, daMetri, zoomPer, riquadro, elementi, suTaglio, nastro, chiaveElemento, CON_DATI, areaZone, contornoCerchio, albero, anelliScelti, latoPer, uplDaZona, selettoriLegenda, azimutScena, spostaBersaglio, tingiSdf, valoreStep, potaSpilli, eGrappolo, quote, ordineDischi, disponiEtichette, corniceEtichette } from '../../js/spaccato/modello.js';
 import { gruppiDaZone } from '../../js/core/stampa-aree.js';
 import { GERARCHIA } from '../../js/core/gerarchia.js';
 
@@ -318,4 +318,12 @@ test('etichette: se il lato è pieno si stringono ma restano dentro', () => {
 test('etichette: niente se manca spazio ai lati o il disco è fuori schermo', () => {
   assert.deepEqual(disponiEtichette([ancora('a', 100)], { ...AREA, largo: 700, sinistra: 280 }), []);
   assert.deepEqual(disponiEtichette([ancora('a', -500)], AREA), []);
+});
+
+test('cornice delle etichette: la pila si sposta e si stringe fra le due colonne', () => {
+  const v = corniceEtichette({ largo: 1100, sinistra: 280, destra: 8, w: 190, diametro: 500 });
+  assert.equal(v.dx, 136);
+  vicino(v.zoom, 416 / 500, 1e-9);
+  assert.equal(corniceEtichette({ largo: 2000, sinistra: 8, destra: 8, w: 190, diametro: 500 }).zoom, 1);
+  assert.deepEqual(corniceEtichette({ largo: 700, sinistra: 280, destra: 8, w: 190, diametro: 500 }), { dx: 0, zoom: 1 });
 });

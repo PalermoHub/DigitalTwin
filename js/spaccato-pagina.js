@@ -21,7 +21,8 @@ import { RAGGIO, limitaRaggio, inMetri, riquadro, elementi, chiaveElemento, CON_
 import { MODULI, DIFFERITI } from './spaccato/moduli.js';
 import { creaSonda, ripiegoFoto } from './spaccato/sonda.js';
 import { creaScena } from './spaccato/scena.js';
-import { creaTooltipPila } from './spaccato/tooltip.js';
+import { creaTooltipPila, marchioDi } from './spaccato/tooltip.js';
+import { creaEtichette } from './spaccato/etichette.js';
 import { creaNavigazione } from './spaccato/navigatore.js';
 import { creaLegendePila } from './spaccato/legende.js';
 import { orientaVista } from './layers/edifici-orientamenti.js';
@@ -77,6 +78,21 @@ new MutationObserver((_, osservatore) => {
 }).observe(map.getContainer(), { subtree: true, attributes: true, attributeFilter: ['class'] });
 const sonda = creaSonda(map);
 const tooltip = creaTooltipPila($('sp-tela'), map, MODULI);
+// le schede fisse degli strati: l'interruttore vale finché la pagina resta aperta, anche se la pila si ricostruisce
+let pianiInScena = [];
+const etichette = creaEtichette($('sp-tela'), {
+  nomeDi: id => {
+    const p = pianiInScena.find(x => x.id === id), n = p?.elementi.length;
+    return p && { testo: p.nome, sotto: n ? t('spaccato.elementi', { n }) : '', cliccabile: !!n, attivo: attivo === id, marchio: marchioDi(p.livelli) };
+  },
+  suClic: id => attivaStrato(id),
+  suCornice: margini => scena?.cornice(margini),
+});
+$('sp-etichette').addEventListener('click', e => {
+  const si = e.currentTarget.getAttribute('aria-pressed') !== 'true';
+  e.currentTarget.setAttribute('aria-pressed', String(si));
+  etichette.accendi(si);
+});
 traduciModuli(MODULI);
 usaFotoRegione();
 const differiti = creaDifferiti(map, {});
@@ -447,8 +463,10 @@ async function preparaPiani(area, gruppi) {
 }
 
 async function montaScena(inquadratura) {
+  pianiInScena = piani;
   scena = await creaScena($('sp-tela'), {
     ...areaPila, piani, inquadratura, contesto,
+    suDisegno: ancore => etichette.aggiorna(ancore),
     // rosa degli orientamenti e bussola seguono la pila
     suGiro: azimut => { $('sp-legende').dataset.azimut = azimut; orientaVista($('sp-legende'), azimut); navigazione.orienta(-azimut); },
     suAttiva: id => attivaStrato(id),
@@ -465,6 +483,7 @@ async function montaScena(inquadratura) {
 function smontaScena() {
   richiesta++;
   tooltip.nascondi();
+  etichette.svuota();
   if (!scheda.hidden) scheda.querySelector('.scheda-x')?.click(); // toglie anche il punto dall'indirizzo
   navigazione.ferma();
   scena?.distruggi();
