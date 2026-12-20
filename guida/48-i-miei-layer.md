@@ -10,7 +10,7 @@ Il tab **I miei layer** (da smartphone nel tab «Aggiungi») funziona come il Br
 
 Le descrizioni del gruppo: «File caricati dal computer e servizi XYZ, WMS e WFS aggiunti per indirizzo, anche richiamati dal salvataggio.»
 
-I layer aggiunti compaiono anche nella tabella dei dati (vedi `40-tabella-dei-dati-ed-esportazione.md`) e nella pila degli strati in 3D come «Altri layer». Nel link di «Condividi» entrano solo quelli riaprendibili da un indirizzo pubblico (vedi `43-condividi.md`).
+I layer aggiunti compaiono anche nella tabella dei dati (vedi `40-tabella-dei-dati-ed-esportazione.md`) e nella pila degli strati in 3D. Nel link di «Condividi» entrano solo quelli riaprendibili da un indirizzo pubblico (vedi `43-condividi.md`).
 
 ---
 

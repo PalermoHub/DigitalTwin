@@ -15,7 +15,7 @@ The **Basemap** tab (left-hand bar) chooses the map that lies under the layers. 
 - **Technical cartography**: CSG 1989 (Municipal Technical Map CSG 2k, 1989/91), CTC 2k (Municipal Technical Map, 2007/09), CTR 10k (Regional Technical Map, 2012/13).
 - **Neutral background**: Grey (Esri Light Gray Canvas) and White.
 
-The chosen base is included in the link of «Share this view». The button with the moon switches the light/dark theme and the basemap changes accordingly (see `38-tema-dell-interfaccia.md`). In the «3D layers» view the base always takes the lowest plane.
+The chosen base is included in the link of «Share this view». The button with the moon switches the light/dark theme and the basemap changes accordingly (see `38-tema-dell-interfaccia.md`). In «Layers in 3D» the chosen base is replaced by the aerial photo.
 
 ---
 

@@ -7,7 +7,7 @@ export function collegaTasto3d(map, bottoni) {
   bottoni = bottoni.filter(Boolean);
   if (!bottoni.length) return;
   const aggiorna = () => {
-    const n = document.querySelectorAll('#pannello input[type=checkbox]:checked:not([data-filtro])').length;
+    const n = document.querySelectorAll('input[id^="strato-"]:checked').length;
     for (const b of bottoni) {
       b.disabled = n === 0;
       b.title = b.ariaLabel = n ? t('html.btn.strati3d') : t('strati3d.nessuno');

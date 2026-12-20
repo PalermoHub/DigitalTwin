@@ -15,7 +15,7 @@ Il tab **Base cartografica** (barra di sinistra) sceglie la mappa che sta sotto 
 - **Cartografia tecnica**: CSG 1989 (Carta Tecnica Comunale CSG 2k, 1989/91), CTC 2k (Carta Tecnica Comunale, 2007/09), CTR 10k (Carta Tecnica Regionale, 2012/13).
 - **Sfondo neutro**: Grigio (Esri Light Gray Canvas) e Bianco.
 
-La base scelta entra nel link di «Condividi». Il pulsante con la luna cambia tema chiaro/scuro e la mappa di base cambia di conseguenza (vedi `38-tema-dell-interfaccia.md`). Nella vista «Strati in 3D» la base occupa sempre il piano più basso.
+La base scelta entra nel link di «Condividi». Il pulsante con la luna cambia tema chiaro/scuro e la mappa di base cambia di conseguenza (vedi `38-tema-dell-interfaccia.md`). In «Strati in 3D» la base scelta è sostituita dalla foto aerea.
 
 ---
 

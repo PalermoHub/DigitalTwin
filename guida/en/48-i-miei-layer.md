@@ -10,7 +10,7 @@ The **My layers** tab (on a smartphone, in the «Add» tab) works like the QGIS 
 
 The description of the group: «Files loaded from your computer and XYZ, WMS and WFS services added by address, also restored from the saved state.»
 
-The layers that were added also appear in the data table (see `40-tabella-dei-dati-ed-esportazione.md`) and in the stack of layers in 3D as «Other layers». Only the ones that can be reopened from a public address go into the «Share this view» link (see `43-condividi.md`).
+The layers that were added also appear in the data table (see `40-tabella-dei-dati-ed-esportazione.md`) and in the stack of layers in 3D. Only the ones that can be reopened from a public address go into the «Share this view» link (see `43-condividi.md`).
 
 ---
 

@@ -1,83 +1,54 @@
-# Layers in 3D and the 3D view of the map
+# Layers in 3D and 3D view of the map
 
 ## What «Layers in 3D» is
 
-Keywords: layers in 3D, stack, separate layers, explode, 3D view of the layers, in development, beta, overlapping layers, 3D layers.
+Keywords: layers in 3D, stack, separated layers, Palermo in layers, 3D view of the layers, in development, beta, stacked layers.
 
-Typical questions: What does the «Layers in 3D» button do? Can I see the layers separately, one above the other? Why is it «In development»?
+Typical questions: What does the «Layers in 3D» button do? Can I see the layers separated one above the other? Why is it in development?
 
-«Layers in 3D» takes the layers that are **on** in the map, "photographs" them one by one in the current view and separates them into a **stack** of overlapping planes, which you turn with the mouse or with a finger. The images come from the map itself: styles, filters and colours are those of the app. The feature carries the label **«In development»**: «Feature in development: it may change and have some rough edges».
+The **«Layers in 3D»** button opens the page **«Palermo in layers»** with the map's **active** layers, together with their opacity and filters. There you choose a portion of the city and the layers become a **stack** of planes above the aerial photo, to be turned with the mouse or a finger. The feature is in development (β badge).
 
-The «Layers in 3D» button is in the toolbar (on a smartphone, in the «Layers» sheet). It is off until at least one layer is on; in that case the tooltip says «Turn on at least one layer to see it in 3D». While it prepares the stack, «Preparing the 3D layers… [n] of [tot]» appears. If something goes wrong it says «The 3D layer view did not open: try again».
-
----
-
-## Which layers end up in the stack
-
-Keywords: planes, maximum number of layers, too many layers on, 3D terrain, base map, other layers.
-
-Typical questions: Why do I not see all my layers? How many layers can I put in? What are «Base map» and «Other layers»?
-
-- One plane for each **layer that is on**, in the drawing order of the map (the first is at the bottom).
-- The **base map** is always under everything.
-- **«Other layers»**: the visible layers that do not belong to a module of the app, such as those from the RNDT catalogue, from «My layers» or the maps added.
-- The **3D relief** and the **elevation** become a single **«3D terrain»** plane at the bottom of the stack, because the coloured elevation has to rest on the relief.
-- A plane with nothing to show (a layer outside the view, a service layer) does not enter the stack.
-
-**Limit**: at most **14 planes on a computer and 8 on a smartphone**. If more layers are on, the base, the terrain and those highest in the drawing order remain, and the app warns: «Too many active layers: the 3D view shows the top [n]».
+The button is in the toolbar (on a smartphone in the «Layers» sheet). It is off until at least one layer is on; the hint then says «Turn on at least one layer to see it in 3D».
 
 ---
 
-## The «Layers in 3D» screen: list and controls
+## Choosing the area: territory or circle
 
-Keywords: stack list, eye, hide in the stack, explode, rotate, from above, in 3D, back to the map, point profile.
+Keywords: choose the territory, circle, radius, administrative area, district, neighbourhood, UPL, open the layers.
 
-Typical questions: How do I hide a layer in the stack? What do Explode, Rotate and From above do? How do I go back to the map?
+Typical questions: How do I choose the area to see in 3D? How large can the circle be? Why does the stack not open straight away?
 
-When the screen opens, the stack rises above the map at the same scale (it looks as if the map itself lifts up). At the top there are the title «Layers in 3D», the «In development» label and the **«Back to the map»** button. You can also leave with **Esc**.
+The stack does not open by itself: first choose the area, then press **«Open the layers»**.
 
-**List of the layers in the stack**: a row of numbered chips, with the last layer at the top as in the stack. Each chip has:
-- an **eye** to hide or show the layer **only in the stack** («Hide [name] in the stack» / «Show [name] in the stack again»); while the screen is open a hidden layer is also hidden on the map underneath, so it gives neither a speech bubble nor a profile; on closing it goes back as it was;
-- the **name**: one click highlights it.
-
-**Controls** under the list:
-- **Explode**: a slider that adjusts the distance between the planes (from 0 to 1.6; it starts at 1).
-- **Rotate**: turns the automatic rotation on or off. It starts on, unless the system asks to reduce animations; it stops when you use the stack and resumes after about two and a half seconds without gestures.
-- **From above** / **In 3D**: brings the stack to a view from above (flat) and then tilted again; the button changes name accordingly.
-- **Step between layers** / **Leave the stack**: see below.
-
-At the bottom the tooltip appears: «Drag to turn, scroll to zoom, right-click to move. Or use the compass and joystick at the bottom left, or the W A S D keys. Press ? for the guide.» The **«How to move» guide** opens by itself only the first time; after that you call it up with the «How to move (?)» button or with the ? key. It closes with «Got it» or Esc.
+- **Circle**: coming from the map it is proposed at the centre of the view. The crosshair marks the centre: drag the circle to move it (or click on the photo) and set the **radius**, from 50 to 1000 metres. With a wider view a notice says the circle shown has a 1 km radius.
+- **Administrative area**: choose district, neighbourhood or UPL in «Filters», or click the area on the map. With «+ Add» and «− Remove» you build an area made of several zones. A zone already set in the map filters arrives selected.
 
 ---
 
-## Profile and speech bubbles inside the stack
+## The stack: list and controls
 
-Keywords: click on a point, profile inside the stack, tooltip, edge of a layer, pin, everything under a point.
+Keywords: stack list, eye, lay on the ground, spacing, rotate, from above, update the stack, change area, back to the map.
 
-Typical questions: Can I open the profile of a point from the stack? What do I see when I hover with the mouse? How do I choose a layer?
+Typical questions: How do I hide a layer in the stack? What does Spacing do? How do I go back to the map?
 
-- A **click on a point** of a layer opens the profile of that point, above the scene, staying in 3D. The layers are queried in order: the one touched, then those below, then those above. The profile opens on the tab of the layer touched.
-- A **click on the edge of a layer** chooses it («[name]: click to pick it, again to step in (from inside: to go there)»).
-- On the point clicked a **pin** appears that crosses the stack, with a dot on each layer.
-- When you hover with the mouse a **speech bubble** appears as on the 2D map, with the same tooltip templates of the app: for each layer that has something at that point, the title and the attributes. It shows at most 3 items per layer and then «+ [n] more». The layer under the mouse is on top and highlighted. For cadastral parcels it writes «Sheet [n], parcel [n]».
+The right panel lists the layers, with the number of features found in the area:
+- the **eye** hides or shows the layer («Show all», «Hide all»);
+- **«Lay on the ground»** brings the layer down to the photo, «Lift» puts it back;
+- the **name** chooses the layer to click on.
+
+Controls: **Spacing** (distance between planes), **Rotate**, **From above** / **In 3D**. «← Change area» goes back to the choice; «Layers: add or remove» reopens the layer panel, then «Update the stack».
+
+**«Back to the map»**, or the browser's Back button, restores the map with the layers and view you had. Layer changes made in the stack do not go back to the map.
 
 ---
 
-## Stepping between layers and walking
+## What you see and the profile of a point
 
-Keywords: step between layers, gap, walk, on the layer, look up, look down, go down one layer, go up one layer, Page Up Page Down.
+Keywords: click on a feature, profile in the stack, tooltip, image not clickable, aerial photo, surroundings.
 
-Typical questions: What does «Step between layers» mean? How do I move from one layer to another? How do I walk on the layer?
+Typical questions: Can I open the profile of a point from the stack? Why is a layer only an image? What happens to the basemap?
 
-With **«Step between layers»** the eye goes into a **gap** between two planes and you can look down, up and around. The label says where you are: «Between [layer below] and [layer above]».
-
-Controls from inside:
-- **Go down one layer** / **Go up one layer** (also Page Down and Page Up).
-- **Look down** / **Look up**.
-- **Walk**: «Walk on the layer below you, looking ahead». You stand on the plane («On layer [n]») and with the controls **Go down to the layer below** / **Go up to the layer above** you change plane.
-- The Esc key or **«Leave the stack»** take you back out.
-
-The app's tooltips: «You are between two layers: drag sideways to turn the model, up or down to look above or below. Joystick or W/S to move, scroll to zoom, Page Up and Page Down to change gap.» and, while walking: «You are walking on the layer: hold W/S (or the joystick) to go forward and back, A/D to turn, Q/E to side-step. Drag to look around, scroll to zoom.»
+Hovering a feature shows a speech bubble; a **click** chooses its layer and opens the profile. Layers with no readable features (raster, historical maps) appear as **image only** and cannot be clicked. The chosen basemap is replaced by the **aerial photo**.
 
 ---
 
@@ -85,25 +56,13 @@ The app's tooltips: «You are between two layers: drag sideways to turn the mode
 
 Keywords: 3D controls, W A S D, wheel, right button, compass, joystick, zoom, tilt, touch, two fingers.
 
-Typical questions: Which keys do I use to move? How do I move the stack? How do I use 3D on a phone?
+Typical questions: Which keys move me in the stack? How do I shift the stack? How do I use the stack on a phone?
 
-**Mouse**
-- Drag: turns the model; while walking, you look around.
-- Right button, or Shift + drag: move.
-- Wheel: zoom; from inside, backwards until you leave.
-- Click on a point: its profile; on the edge of a layer: chooses it.
+**Mouse**: drag turns the stack; right button or Shift + drag shifts it; wheel zooms; click on a feature chooses its layer and opens the profile.
 
-**Keyboard**
-- W S or ↑ ↓: forward and back, while held.
-- A D or ← →: turn; Q E: side-step.
-- R F or Shift + ↑ ↓: tilt; + and −: zoom.
-- Page Up / Page Down: layer above or below; ? guide; Esc leaves.
+**Keyboard**: W S or ↑ ↓ forward and back; A D or ← → turn; Q E sideways; R F or Shift + ↑ ↓ tilt; + and − zoom; ? guide; Esc closes.
 
-**Touch and navigator**
-- One finger turns; two fingers zoom and move.
-- **Compass** (bottom left): drag the ring to turn, one click goes back to north.
-- **Joystick**: drag the knob to move, the farther from the centre the faster.
-- **+ / −** buttons (zoom in and out) and tilt up/down: hold them down. «Back to the centre» resets the view. «How to move (?)» opens the guide.
+**Touch and navigator**: one finger turns; two fingers zoom and shift. With the **compass** drag the ring to turn and tap for north; the **joystick** moves; hold + and − and tilt.
 
 ---
 

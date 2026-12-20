@@ -1,7 +1,7 @@
 import { creaNavigatore, creaGuida } from './strati-3d-navigatore.js';
 import { creaOmbre } from './ombre.js';
 
-// Navigatore della vista 3D della mappa: lo stesso di «Strati in 3D» (bussola, joystick, zoom, inclinazione, centra, guida)
+// Navigatore della vista 3D della mappa: lo stesso della pila dello Spaccato (bussola, joystick, zoom, inclinazione, centra, guida)
 // ma pilota MapLibre. Compare in basso a sinistra, accanto al pannello, solo quando la vista è 3D (evento `vista3d`).
 
 export const PITCH_MAX = 65;
@@ -82,7 +82,6 @@ export function collegaNavigatoreMappa(map) {
 
   document.addEventListener('keydown', ev => {
     if (nav.radice.hidden || inCampo(ev) || ev.ctrlKey || ev.metaKey || ev.altKey) return;
-    if (document.querySelector('.strati3d.aperta')) return; // la scena «Strati in 3D» ha i suoi tasti
     if (ev.key === '?') { guida.hidden = !guida.hidden; return; }
     if (ev.key === 'Escape' && !guida.hidden) { guida.hidden = true; return; }
     if (ev.code in TASTI) { ev.preventDefault(); premuti.add(ev.code); }

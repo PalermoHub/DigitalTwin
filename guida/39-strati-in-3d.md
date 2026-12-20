@@ -2,82 +2,53 @@
 
 ## Cos'è «Strati in 3D»
 
-Parole chiave: strati in 3D, pila, layer separati, esplodi, vista 3D degli strati, in sviluppo, beta, strati sovrapposti.
+Parole chiave: strati in 3D, pila, layer separati, Palermo a strati, vista 3D degli strati, in sviluppo, beta, strati sovrapposti.
 
 Domande tipiche: Cosa fa il pulsante «Strati in 3D»? Posso vedere i layer separati uno sopra l'altro? Perché è «In sviluppo»?
 
-«Strati in 3D» prende i layer **accesi** della mappa, li "fotografa" uno per uno nell'inquadratura corrente e li separa in una **pila** di piani sovrapposti, che si gira con il mouse o con il dito. Le immagini vengono dalla mappa stessa: stili, filtri e colori sono quelli dell'app. La funzione porta l'etichetta **«In sviluppo»**: «Funzione in fase di sviluppo: può cambiare e avere qualche imperfezione».
+Il pulsante **«Strati in 3D»** apre la pagina **«Palermo a strati»** con i layer **accesi** della mappa, insieme a opacità e filtri. Lì si sceglie la porzione di città e i layer diventano una **pila** di piani sovrapposti sopra la foto aerea, da girare con il mouse o con il dito. La funzione è in sviluppo (bollino β).
 
-Il pulsante «Strati in 3D» è nella barra degli strumenti (da smartphone nel foglio «Strati»). È spento finché non c'è almeno un layer acceso; in quel caso il suggerimento dice «Accendi almeno un layer per vederlo in 3D». Mentre prepara la pila compare «Preparo gli strati in 3D… [n] di [tot]». Se qualcosa non va dice «La vista 3D degli strati non si è aperta: riprova».
-
----
-
-## Quali strati finiscono nella pila
-
-Parole chiave: piani, numero massimo di strati, troppi layer accesi, terreno 3D, mappa di base, altri layer.
-
-Domande tipiche: Perché non vedo tutti i miei layer? Quanti strati posso mettere? Cosa sono «Mappa di base» e «Altri layer»?
-
-- Un piano per ogni **strato acceso**, nell'ordine di disegno della mappa (il primo sta sotto).
-- La **mappa di base** sta sempre sotto a tutto.
-- **«Altri layer»**: i layer visibili che non appartengono a un modulo dell'app, come quelli del catalogo RNDT, di «I miei layer» o le mappe aggiunte.
-- Il **rilievo 3D** e l'**elevazione** diventano un solo piano **«Terreno 3D»** in fondo alla pila, perché l'elevazione colorata va appoggiata sul rilievo.
-- Un piano senza nulla da mostrare (strato fuori inquadratura, layer di servizio) non entra nella pila.
-
-**Limite**: al massimo **14 piani da computer e 8 da smartphone**. Se i layer accesi sono di più, restano la base, il terreno e quelli più in alto nell'ordine di disegno, e l'app avvisa: «Troppi layer accesi: in 3D si vedono i [n] più in alto».
+Il pulsante è nella barra degli strumenti (da smartphone nel foglio «Strati»). È spento finché non c'è almeno un layer acceso; in quel caso il suggerimento dice «Accendi almeno un layer per vederlo in 3D».
 
 ---
 
-## La schermata «Strati in 3D»: elenco e comandi
+## Scegliere l'area: zona o cerchio
 
-Parole chiave: elenco della pila, occhio, spegni nella pila, esplodi, gira, dall'alto, in 3D, torna alla mappa, scheda del punto.
+Parole chiave: scegli il territorio, cerchio, raggio, zona amministrativa, circoscrizione, quartiere, UPL, apri gli strati.
 
-Domande tipiche: Come spengo uno strato nella pila? Cosa fanno Esplodi, Gira e Dall'alto? Come torno alla mappa?
+Domande tipiche: Come scelgo l'area da vedere in 3D? Quanto può essere grande il cerchio? Perché la pila non si apre subito?
 
-Quando si apre la schermata, la pila nasce sopra la mappa alla stessa scala (sembra che sia la mappa a sollevarsi). In alto ci sono il titolo «Strati in 3D», l'etichetta «In sviluppo» e il pulsante **«Torna alla mappa»**. Si esce anche con **Esc**.
+La pila non si apre da sola: prima si sceglie l'area, poi si preme **«Apri gli strati»**.
 
-**Elenco degli strati della pila**: una fila di chip numerati, in cima l'ultimo strato come nella pila. Ogni chip ha:
-- un **occhio** per spegnere o riaccendere lo strato **solo nella pila** («Spegni [nome] nella pila» / «Riaccendi [nome] nella pila»); finché la schermata è aperta lo strato spento è nascosto anche sulla mappa sotto, quindi non dà né fumetto né scheda; alla chiusura torna com'era;
-- il **nome**: un clic lo mette in evidenza.
-
-**Comandi** sotto l'elenco:
-- **Esplodi**: cursore che regola la distanza tra i piani (da 0 a 1,6; parte da 1).
-- **Gira**: accende o spegne la rotazione automatica. Parte accesa, salvo che il sistema chieda di ridurre le animazioni; si ferma quando si usa la pila e riprende dopo circa due secondi e mezzo senza gesti.
-- **Dall'alto** / **In 3D**: porta la pila vista dall'alto (piatta) e poi di nuovo inclinata; il pulsante cambia nome di conseguenza.
-- **Entra tra gli strati** / **Esci dalla pila**: vedi sotto.
-
-In basso compare il suggerimento: «Trascina per girare, rotella per lo zoom, tasto destro per spostare. Oppure usa bussola e joystick in basso a sinistra, o i tasti W A S D. Premi ? per la guida.» La **guida «Come muoversi»** si apre da sola solo la prima volta; poi si richiama con il pulsante «Come muoversi (?)» o con il tasto ?. Si chiude con «Ho capito» o Esc.
+- **Cerchio**: arrivando dalla mappa è proposto al centro della vista. La crocetta segna il centro: si trascina il cerchio per spostarlo (o si clicca sulla foto) e si regola il **raggio**, da 50 a 1000 metri. Con una vista più ampia compare l'avviso che il cerchio mostrato ha 1 km di raggio.
+- **Zona amministrativa**: si sceglie circoscrizione, quartiere o UPL nei «Filtri», o si clicca la zona sulla mappa. Con «+ Aggiungi» e «− Togli» si compone un'area di più zone. Una zona già impostata nei filtri della mappa arriva scelta.
 
 ---
 
-## Scheda e fumetti dentro la pila
+## La pila: elenco e comandi
 
-Parole chiave: clic su un punto, scheda dentro la pila, tooltip, bordo di uno strato, spillo, tutto quello che c'è sotto un punto.
+Parole chiave: elenco della pila, occhio, appoggia a terra, separazione, gira, dall'alto, aggiorna la pila, cambia area, torna alla mappa.
 
-Domande tipiche: Posso aprire la scheda di un punto dalla pila? Cosa si vede passando il mouse? Come scelgo uno strato?
+Domande tipiche: Come nascondo uno strato nella pila? Cosa fa Separazione? Come torno alla mappa?
 
-- Un **clic su un punto** di uno strato apre la scheda di quel punto, sopra la scena, restando nel 3D. Gli strati vengono interrogati in ordine: quello toccato, poi quelli sotto, poi quelli sopra. La scheda si apre sul tab dello strato toccato.
-- Un **clic sul bordo di uno strato** lo sceglie («[nome]: clic per sceglierlo, di nuovo per entrarci (da dentro: per andarci)»).
-- Sul punto cliccato compare uno **spillo** che attraversa la pila, con un pallino su ogni strato.
-- Passando il mouse compare un **fumetto** come sulla mappa 2D, con gli stessi modelli di tooltip dell'app: per ogni strato che ha qualcosa in quel punto il titolo e gli attributi. Mostra al massimo 3 voci per strato e poi «+ altri [n]». Lo strato sotto il mouse è in cima ed evidenziato. Per le particelle catastali scrive «Foglio [n], particella [n]».
+Nel pannello di destra c'è l'elenco degli strati, con il numero di elementi trovati nell'area:
+- l'**occhio** nasconde o mostra lo strato («Mostra tutti», «Nascondi tutti»);
+- **«Appoggia a terra»** porta lo strato al livello della foto, «Solleva» lo rimette al suo posto;
+- il **nome** sceglie lo strato su cui cliccare.
+
+Comandi: **Separazione** (distanza tra i piani), **Gira**, **Dall'alto** / **In 3D**. «← Cambia area» torna alla scelta; «Layer: aggiungi o togli» riapre il pannello dei layer, poi «Aggiorna la pila».
+
+**«Torna alla mappa»**, o il tasto Indietro del browser, riporta la mappa con i layer e la vista di prima. I cambi fatti ai layer nella pila non tornano sulla mappa.
 
 ---
 
-## Entrare tra gli strati e camminare
+## Cosa si vede e scheda del punto
 
-Parole chiave: entra tra gli strati, varco, camminare, sul piano, guarda su, guarda giù, scendi di uno strato, sali di uno strato, PagSu PagGiù.
+Parole chiave: clic su un elemento, scheda nella pila, tooltip, immagine non cliccabile, foto aerea, contesto attorno.
 
-Domande tipiche: Cosa vuol dire «Entra tra gli strati»? Come passo da uno strato all'altro? Come cammino sul piano?
+Domande tipiche: Posso aprire la scheda di un punto dalla pila? Perché uno strato è solo un'immagine? Che fine fa la mappa di base?
 
-Con **«Entra tra gli strati»** l'occhio va in un **varco** tra due piani e si può guardare in giù, in su e attorno. L'etichetta dice dove si è: «Tra [strato sotto] e [strato sopra]».
-
-Comandi da dentro:
-- **Scendi di uno strato** / **Sali di uno strato** (anche PagGiù e PagSu).
-- **Guarda giù** / **Guarda su**.
-- **Cammina**: «Cammina sul piano sotto di te, con lo sguardo in avanti». Si sta sul piano («Sul piano [n]») e con i comandi **Scendi sul piano sotto** / **Sali sul piano sopra** si cambia piano.
-- Il tasto Esc o **«Esci dalla pila»** riportano fuori.
-
-I suggerimenti dell'app: «Sei tra due strati: trascina di lato per girare il modello, in su o in giù per guardare sopra o sotto. Joystick o W/S per muoverti, rotella per lo zoom, PagSu e PagGiù per cambiare varco.» e, camminando: «Cammini sul piano: tieni premuti W/S (o il joystick) per andare avanti e indietro, A/D per girarti, Q/E di lato. Trascina per guardarti attorno, rotella per lo zoom.»
+Passando il mouse su un elemento compare il fumetto; un **clic** sceglie il suo strato e apre la scheda. Gli strati senza elementi da leggere (raster, mappe storiche) compaiono come **solo immagine** e non si cliccano. La mappa di base scelta è sostituita dalla **foto aerea**.
 
 ---
 
@@ -85,25 +56,13 @@ I suggerimenti dell'app: «Sei tra due strati: trascina di lato per girare il mo
 
 Parole chiave: comandi 3D, W A S D, rotella, tasto destro, bussola, joystick, zoom, inclina, tocco, due dita.
 
-Domande tipiche: Con quali tasti mi muovo? Come sposto la pila? Come uso il 3D col telefono?
+Domande tipiche: Con quali tasti mi muovo nella pila? Come sposto la pila? Come uso la pila col telefono?
 
-**Mouse**
-- Trascinare: gira il modello; camminando ci si guarda attorno.
-- Tasto destro, o Maiusc + trascinamento: sposta.
-- Rotella: zoom; da dentro, indietro fino a uscire.
-- Clic su un punto: la sua scheda; sul bordo di uno strato: lo sceglie.
+**Mouse**: trascina gira la pila; tasto destro o Maiusc + trascina sposta; rotella avvicina e allontana; clic su un oggetto sceglie il suo strato e apre la scheda.
 
-**Tastiera**
-- W S o ↑ ↓: avanti e indietro, finché sono premuti.
-- A D o ← →: girano; Q E: di lato.
-- R F o Maiusc + ↑ ↓: inclinano; + e −: zoom.
-- PagSu / PagGiù: strato sopra o sotto; ? guida; Esc esce.
+**Tastiera**: W S o ↑ ↓ avanti e indietro; A D o ← → girano; Q E di lato; R F o Maiusc + ↑ ↓ inclinano; + e − zoom; ? guida; Esc chiude.
 
-**Tocco e navigatore**
-- Un dito gira; due dita zoom e spostamento.
-- **Bussola** (in basso a sinistra): si trascina l'anello per girare, un clic riporta a nord.
-- **Joystick**: si trascina la manopola per muoversi, più lontano dal centro più veloce.
-- Pulsanti **+ / −** (avvicina e allontana) e inclinazione su/giù: si tengono premuti. «Rimetti al centro» ripristina la vista. «Come muoversi (?)» apre la guida.
+**Tocco e navigatore**: un dito gira; due dita zoom e spostamento. Con la **bussola** si trascina l'anello per girare e si tocca per il nord; il **joystick** muove; + e − e inclinazione si tengono premuti.
 
 ---
 
@@ -113,7 +72,7 @@ Parole chiave: vista 3D, inclinare la mappa, navigatore 3D, bussola, joystick, W
 
 Domande tipiche: Come inclino la mappa? Cosa cambia con la vista 3D? Come mi muovo?
 
-Il pulsante **«Vista 3D»** della barra degli strumenti inclina la mappa vera (non la pila). Solo in questa vista compare in basso a sinistra il **navigatore** con bussola, joystick, zoom e inclinazione, gli stessi della pila. L'inclinazione arriva fino a 65°.
+Il pulsante **«Vista 3D»** della barra degli strumenti inclina la mappa vera (non è la pila dello Spaccato). Solo in questa vista compare in basso a sinistra il **navigatore** con bussola, joystick, zoom e inclinazione, gli stessi della pila. L'inclinazione arriva fino a 65°.
 
 Comandi della guida «Come muoversi nella vista 3D»:
 - **Mouse**: trascinare sposta la mappa; tasto destro + trascinamento gira e inclina; rotella zoom; clic su un elemento apre la sua scheda.

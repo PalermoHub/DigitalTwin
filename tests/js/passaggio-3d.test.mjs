@@ -71,3 +71,8 @@ test('riapplicando uno stato con la vista, il Live Zoom resta fermo: non deve sp
     assert.equal(liveZoomAttivo(), true);
   } finally { globalThis.document = prima; }
 });
+
+test('il tasto conta solo gli strati: le caselle dei filtri di legenda non lo tengono acceso', async () => {
+  const tasto = (await import('node:fs')).readFileSync(new URL('../../js/core/tasto-3d.js', import.meta.url), 'utf8');
+  assert.match(tasto, /querySelectorAll\('input\[id\^="strato-"\]:checked'\)/);
+});

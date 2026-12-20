@@ -63,7 +63,6 @@ Regole d'uso:
 | Opacità | Opacity | `pannello.opacita` |
 | Legenda | Legend | `legenda.pannello.titolo` |
 | Ordine layer in mappa | Layer order on the map | `riordino.titolo` |
-| Mappa di base | Base map | `strati3d.base` |
 | Percorsi guidati | Guided paths | `home.percorsi.titolo` |
 | I miei layer | My layers | `gruppo.miei` |
 | Aggiungi | Add | `aggiungi.aggiungi` |

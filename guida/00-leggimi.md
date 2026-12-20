@@ -52,7 +52,7 @@ Parti dinamiche e comandi della scheda:
 | `36-grafici-colonnine-isole-calore-peba.md` | Grafici colonnine, grafico isole di calore, barra/criticità/foto/visore del PEBA |
 | `37-intestazione-e-comandi-della-scheda.md` | Intestazione, grafo dei dati, copia, stampa, personalizza, chiudi, dati mancanti, disclaimer |
 | `38-tema-dell-interfaccia.md` | Pannello Tema (temi pronti, colori, testo, file) e colori degli strati (riempimento, bordo, per attributo) |
-| `39-strati-in-3d.md` | Strati in 3D (pila, varchi, comandi), vista 3D della mappa, demo nella presentazione |
+| `39-strati-in-3d.md` | Strati in 3D (scelta dell'area, pila, comandi), vista 3D della mappa, demo nella presentazione |
 | `40-tabella-dei-dati-ed-esportazione.md` | Tabella dei dati: selezione, colonne, filtro, esportazione CSV e GeoJSON |
 | `41-street-view.md` | Street View |
 | `42-stampa.md` | Stampa della mappa (formati, scala) e della scheda |
