@@ -36,3 +36,11 @@ test('barra degli strumenti senza 3D e Strati 3D; a pila aperta Street View e Ta
   assert.match(pagina(), /const mappaVisibile = \(\) => !document\.body\.classList\.contains\('sp-aperta'\) \|\| document\.body\.classList\.contains\('sp-mappa'\)/);
   assert.match(pagina(), /import\('\.\/core\/tabella\/index\.js'\)/);
 });
+
+test('telefono: menu raggiungibile, pannelli dal foglio «Strati», elenco e legenda ripiegati a pila aperta', () => {
+  assert.match(leggi('css/spaccato.css'), /body\.spaccato #menu-info-toggle \{ display: flex; \}/);
+  assert.match(pagina(), /pulsantiPannelliTelefono\(rail\)/);
+  assert.match(pagina(), /btn-tabella-m/);
+  assert.match(html(), /id="sp-ripiega"/);
+  assert.match(leggi('css/spaccato.css'), /#sp-nav\.sp-ripiegato > :not\(#sp-ripiega, #sp-chiudi\) \{ display: none; \}/);
+});

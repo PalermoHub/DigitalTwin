@@ -16,7 +16,7 @@ import { mostraCerchio, nascondiCerchio } from './core/cerchio-raggio.js';
 import { caricaAree } from './core/stampa-aree.js';
 import { collegaScheda } from './core/scheda.js';
 import { collegaRail } from './core/rail.js';
-import { creaPannelliExtra } from './core/pannelli-destra.js';
+import { creaPannelliExtra, pulsantiPannelliTelefono } from './core/pannelli-destra.js';
 import { RAGGIO, limitaRaggio, inMetri, riquadro, elementi, chiaveElemento, CON_DATI, areaZone, contornoCerchio, anelliScelti, uplDaZona } from './spaccato/modello.js';
 import { MODULI, DIFFERITI } from './spaccato/moduli.js';
 import { creaSonda, ripiegoFoto } from './spaccato/sonda.js';
@@ -144,6 +144,25 @@ btnChat.addEventListener('click', () => rail.commuta('chatbot'));
 new MutationObserver(() => btnChat.setAttribute('aria-pressed', String(!$('chatbot-pannello').hidden && !$('chatbot-pannello').classList.contains('collassato'))))
   .observe($('chatbot-pannello'), { attributes: true, attributeFilter: ['hidden', 'class'] });
 
+// Telefono: la barra degli strumenti e quella di destra non ci sono, i pannelli si aprono dal foglio «Strati»
+const btnTabellaM = Object.assign(document.createElement('button'), { type: 'button', id: 'btn-tabella-m', className: 'btn-pannello-mobile', title: t('html.btn.tabella') });
+btnTabellaM.innerHTML = `${btnTabella.innerHTML}<span class="et">${t('tab.tabella')}</span>`;
+btnTabellaM.addEventListener('click', () => { document.body.classList.remove('strati-aperti'); window.dt.tabella.apri(); });
+const ripiega = si => {
+  $('sp-nav').classList.toggle('sp-ripiegato', si);
+  $('sp-ripiega').setAttribute('aria-expanded', String(!si));
+};
+$('sp-ripiega').addEventListener('click', () => ripiega(!$('sp-nav').classList.contains('sp-ripiegato')));
+let eraAperta = false;
+new MutationObserver(() => {
+  const aperta = document.body.classList.contains('sp-aperta');
+  if (aperta && !eraAperta && matchMedia('(max-width: 720px)').matches) {
+    ripiega(true);
+    if (!$('legende-box').classList.contains('ridotta')) $('legende-riduci').click();
+  }
+  eraAperta = aperta;
+}).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+
 // Geoimage lavora sulla mappa: aperto a pila aperta la mostra, chiuso restituisce la pila
 let mappaPerGeoimage = false;
 const pannelloGeo = $('geoimage-pannello');
@@ -194,6 +213,7 @@ const pronta = new Promise(ok => map.once('load', ok)).then(async () => {
   const esiti = await Promise.allSettled(MODULI.filter(m => m.avvia && !DIFFERITI.has(m.id)).map(m => m.avvia(map)));
   for (const e of esiti) if (e.status === 'rejected') console.warn(e.reason);
   barra.collegaLinea();
+  $('barra-gruppi').append(...pulsantiPannelliTelefono(rail), btnTabellaM);
   extra.geoimage.ripristina(); // la mappa storica di Geoimage, se c'era
 });
 

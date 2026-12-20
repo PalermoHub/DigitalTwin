@@ -125,3 +125,11 @@ body.spaccato:has(#sp-tela .strati3d-guida:not([hidden])) #legende-box { visibil
 @media (max-width: 720px) {
   body.spaccato.sp-aperta:not(.sp-layer) #legende-box:has(#sp-legende > :not([hidden])) { left: 8px; width: 220px; bottom: 128px; max-height: calc(58% - 150px); }
 }
+/* telefono: senza la barra in basso il menu si apre dalla testata; a pila aperta l'elenco parte ripiegato */
+#sp-ripiega { display: none; }
+@media (max-width: 720px) {
+  body.spaccato #menu-info-toggle { display: flex; }
+  #sp-nav #sp-ripiega { display: block; }
+  #sp-nav.sp-ripiegato > :not(#sp-ripiega, #sp-chiudi) { display: none; }
+  body.spaccato.sp-aperta:not(.sp-mappa) #barra-strumenti { top: 196px; }
+}
