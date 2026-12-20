@@ -46,8 +46,22 @@ export function conLink(pagina, ricerca) {
 
 export const leggiAndata = storage => prendi(storage, CHIAVI.andata);
 
-export function segnaRitorno(storage) {
-  try { storage.setItem(CHIAVI.segno, '1'); } catch { /* storage bloccato: la mappa riparte come sempre */ }
+// Arrivo nello Spaccato: l'andata si legge una volta dallo storage e resta nella voce di cronologia insieme al ritorno,
+// così ricaricando o tornando indietro non si perde. { passaggio, ritorno } oppure null.
+export function leggiArrivo(storage, cronologia) {
+  const passaggio = leggiAndata(storage);
+  if (!passaggio) return cronologia?.state?.dt3d ?? null;
+  let ritorno = null;
+  try { ritorno = storage.getItem(CHIAVI.ritorno); } catch { /* storage bloccato */ }
+  const arrivo = { passaggio, ritorno };
+  try { cronologia.replaceState({ ...cronologia.state, dt3d: arrivo }, ''); } catch { /* cronologia non scrivibile */ }
+  return arrivo;
+}
+
+// `ritorno`: la copia dell'arrivo, se la mappa ha già consumato la sua.
+export function segnaRitorno(storage, ritorno) {
+  try {
+    if (ritorno && !storage.getItem(CHIAVI.ritorno)) storage.setItem(CHIAVI.ritorno, ritorno); storage.setItem(CHIAVI.segno, '1'); } catch { /* storage bloccato: la mappa riparte come sempre */ }
 }
 
 export function scartaRitorno(storage) {

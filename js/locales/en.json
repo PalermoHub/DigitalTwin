@@ -106,6 +106,7 @@
   "app.tabella.errore": "Table unavailable: {msg}",
   "app.pagine.errore": "Page unavailable: {msg}",
   "app.legenda.apri": "▸ Legend",
+  "app.passaggio.ignorati": "Some items cannot be restored: {elenco}",
   "app.link.ignorati": "Some items in the link no longer exist: {elenco}",
   "app.link.invalido": "The shared link is not valid: opening the default map",
   "app.rail.geoimage": "Geoimage",
@@ -4593,6 +4594,7 @@
   "spaccato.errore": "The layers could not be opened.",
   "spaccato.nessuno": "Turn on at least one layer from the «Layers» panel.",
   "spaccato.immagine": "{nome}: image only",
+  "spaccato.passaggioPerso": "Layers and filters from the map did not arrive: the browser does not allow saving them. Switch them on here.",
   "spaccato.vistaAmpia": "Wide view: showing a circle of 1 km radius. For a larger area choose a territory.",
   "spaccato.vuoto": "{nome}: nothing here"
 }

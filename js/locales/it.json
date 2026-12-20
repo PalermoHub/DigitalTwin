@@ -106,6 +106,7 @@
   "app.tabella.errore": "Tabella non disponibile: {msg}",
   "app.pagine.errore": "Pagina non disponibile: {msg}",
   "app.legenda.apri": "▸ Legenda",
+  "app.passaggio.ignorati": "Alcuni elementi non si possono ripristinare: {elenco}",
   "app.link.ignorati": "Alcuni elementi del link non esistono più: {elenco}",
   "app.link.invalido": "Il link condiviso non è valido: si apre la mappa predefinita",
   "app.rail.geoimage": "Geoimage",
@@ -4593,6 +4594,7 @@
   "spaccato.errore": "Non è stato possibile aprire gli strati.",
   "spaccato.nessuno": "Accendi almeno un layer dal pannello «Layer».",
   "spaccato.immagine": "{nome}: solo immagine",
+  "spaccato.passaggioPerso": "Layer e filtri della mappa non sono arrivati: il browser non permette di salvarli. Accendili qui.",
   "spaccato.vistaAmpia": "Vista ampia: mostrato un cerchio di 1 km di raggio. Per un’area più grande scegli un territorio.",
   "spaccato.vuoto": "{nome}: nessun elemento qui"
 }

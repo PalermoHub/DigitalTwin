@@ -390,7 +390,7 @@ map.once('style.load', async () => {
   if (daApplicare) {
     const ignorati = window.dt.condivisione.applica(daApplicare);
     if (ritorno) esterni.then(() => applicaEsterni(ritorno.a, document));
-    if (ignorati.length) segnala(t('app.link.ignorati', { elenco: ignorati.join(', ') }));
+    if (ignorati.length) segnala(t(ritorno ? 'app.passaggio.ignorati' : 'app.link.ignorati', { elenco: ignorati.join(', ') }));
   }
   try { collegaCestoAllaMappa(document, window.sessionStorage); } catch { /* storage non disponibile */ }
   window.dt.pronto = true;

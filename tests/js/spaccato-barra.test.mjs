@@ -38,7 +38,7 @@ test('ripristina dei layer aggiunti si può attendere, anche se uno dei due fall
 
 test('lo Spaccato riceve lo stato della mappa, segna il ritorno e non ripristina due volte', () => {
   const pagina = readFileSync(new URL('../../js/spaccato-pagina.js', import.meta.url), 'utf8');
-  for (const nome of ['leggiAndata', 'segnaRitorno', 'scartaRitorno', 'applica']) assert.match(pagina, new RegExp(`\\b${nome}\\(`), nome);
+  for (const nome of ['leggiArrivo', 'segnaRitorno', 'scartaRitorno', 'applica']) assert.match(pagina, new RegExp(`\\b${nome}\\(`), nome);
   assert.equal(pagina.match(/barra\.ripristina\(\)/g).length, 1);
   assert.match(readFileSync(new URL('../../spaccato.html', import.meta.url), 'utf8'), /id="sp-torna"/);
 });

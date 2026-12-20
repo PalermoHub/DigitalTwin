@@ -108,3 +108,37 @@ test('arrivando dalla mappa «Apri gli strati» aspetta lo stato, e un modulo bl
   assert.match(pagina, /apri\.disabled = inArrivo \|\| !areaPronta\(\)/);
   assert.match(pagina, /Promise\.race\(\[pronta,/);
 });
+
+const nuovaMemoria = () => { const m = new Map(); return { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k) }; };
+const cronologia = () => ({ state: null, replaceState(s) { this.state = s; } });
+
+test('ricaricando lo Spaccato, o tornandoci, arrivo e ritorno restano nella voce di cronologia', async () => {
+  const { leggiArrivo } = await import('../../js/core/passaggio-3d.js');
+  const s = nuovaMemoria(), h = cronologia();
+  salvaPassaggio(s, { a: ['catasto'], c: [13, 38, 17, 0, 0] }, { raggio: 200, ampia: false });
+  const primo = leggiArrivo(s, h);
+  assert.deepEqual(primo.passaggio.stato.a, ['catasto']);
+  const dopo = leggiArrivo(s, h); // ricarica: lo storage dell'andata è già consumato
+  assert.deepEqual(dopo.passaggio.stato.a, ['catasto']);
+  // la mappa consuma il ritorno; un secondo «Torna alla mappa» lo ritrova
+  segnaRitorno(s, dopo.ritorno);
+  assert.deepEqual(leggiRitorno(s, 'navigate').a, ['catasto']);
+  segnaRitorno(s, dopo.ritorno);
+  assert.deepEqual(leggiRitorno(s, 'navigate').a, ['catasto']);
+});
+
+test('aperto senza passaggio, o con lo storage bloccato: niente arrivo e niente eccezioni', async () => {
+  const { leggiArrivo } = await import('../../js/core/passaggio-3d.js');
+  assert.equal(leggiArrivo(nuovaMemoria(), cronologia()), null);
+  assert.equal(leggiArrivo(null, null), null);
+  segnaRitorno(null, '{}');
+});
+
+test('se il salvataggio fallisce lo Spaccato lo dice, e l’avviso dalla mappa non parla di «link»', async () => {
+  assert.match(await leggi('js/core/tasto-3d.js'), /perso=1/);
+  const pagina = await leggi('js/spaccato-pagina.js');
+  assert.match(pagina, /spaccato\.passaggioPerso/);
+  assert.match(pagina, /passaggio \? 'app\.passaggio\.ignorati' : 'app\.link\.ignorati'/);
+  assert.match(await leggi('js/app.js'), /ritorno \? 'app\.passaggio\.ignorati' : 'app\.link\.ignorati'/);
+  assert.match(pagina, /history\.replaceState\(history\.state, '', url\)/);
+});

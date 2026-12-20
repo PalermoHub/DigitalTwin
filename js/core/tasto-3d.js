@@ -16,14 +16,17 @@ export function collegaTasto3d(map, bottoni) {
   document.addEventListener('change', e => { if (e.target.matches?.('input[type=checkbox]')) aggiorna(); });
   aggiorna();
   const apri = () => {
+    let salvato = false;
     try {
       const riquadro = map.getContainer();
       const vista = raggioDaVista({ lat: map.getCenter().lat, zoom: map.getZoom(), larghezza: riquadro.clientWidth, altezza: riquadro.clientHeight });
-      salvaPassaggio(window.sessionStorage, window.dt.condivisione.stato().stato, vista);
+      salvato = salvaPassaggio(window.sessionStorage, window.dt.condivisione.stato().stato, vista);
     } catch (e) {
       console.warn('strati 3D:', e); // i18n-ok: messaggio solo per la console
     }
-    location.assign(conLink('spaccato.html', location.search)); // anche senza stato: lo Spaccato si usa da sé
+    // anche senza stato lo Spaccato si usa da sé, ma avvisa che layer e filtri non sono arrivati
+    const pagina = conLink('spaccato.html', location.search);
+    location.assign(salvato ? pagina : `${pagina}${pagina.includes('?') ? '&' : '?'}perso=1`);
   };
   for (const b of bottoni) b.addEventListener('click', apri);
 }

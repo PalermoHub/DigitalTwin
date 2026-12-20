@@ -25,7 +25,7 @@ import { creaTooltipPila } from './spaccato/tooltip.js';
 import { creaNavigazione } from './spaccato/navigatore.js';
 import { creaLegendePila } from './spaccato/legende.js';
 import { orientaVista } from './layers/edifici-orientamenti.js';
-import { leggiAndata, segnaRitorno, scartaRitorno, conLink } from './core/passaggio-3d.js';
+import { leggiArrivo, segnaRitorno, scartaRitorno, conLink } from './core/passaggio-3d.js';
 import { preparaCondivisione } from './core/condivisione.js';
 import { applica, raccogli } from './core/condivisione-stato.js';
 import { codifica, costruisciLink } from './core/condivisione-codec.js';
@@ -39,10 +39,10 @@ const cursore = $('sp-raggio'), metri = $('sp-metri'), scheda = $('scheda'), vel
 // un punto lasciato nell'indirizzo da una scheda precedente riaprirebbe la scheda da sola
 const territorio = $('sp-territorio');
 const url = new URL(location.href);
-if (url.searchParams.has('scheda')) {
-  url.searchParams.delete('scheda');
-  url.searchParams.delete('tab');
-  history.replaceState(null, '', url);
+const perso = url.searchParams.has('perso'); // la mappa non è riuscita a passare layer e filtri
+if (url.searchParams.has('scheda') || perso) {
+  for (const k of ['scheda', 'tab', 'perso']) url.searchParams.delete(k);
+  history.replaceState(history.state, '', url);
 }
 
 maplibregl.addProtocol('pmtiles', new pmtiles.Protocol().tile);
@@ -89,7 +89,8 @@ window.dt = {
 let esterni = null; // il ripristino dei layer aggiunti a mano
 // arrivo dal tasto «Strati 3D»: finché lo stato della mappa non è applicato, «Apri gli strati» resta spento
 const sessione = (() => { try { return window.sessionStorage; } catch { return null; } })();
-const passaggio = leggiAndata(sessione);
+const arrivo = leggiArrivo(sessione, window.history);
+const passaggio = arrivo?.passaggio ?? null;
 // oppure da un link «Condividi» dello Spaccato, che porta anche l'area
 const area = leggiArea(location.search);
 let statoLink = null;
@@ -637,13 +638,14 @@ apri.addEventListener('click', () => costruisci(false));
 // con «Apri gli strati», dopo che l'utente ha scelto il territorio o il cerchio.
 for (const a of [...document.querySelectorAll('.sp-torna'), menu.querySelector('[data-scheda="mappa"]')]) {
   a.href = conLink('mappa.html', location.search);
-  a.addEventListener('click', () => segnaRitorno(sessione));
+  a.addEventListener('click', () => segnaRitorno(sessione, arrivo?.ritorno));
 }
 // un modulo che non risponde (i suoi dati arrivano dalla rete) non tiene fermo l'arrivo
 Promise.race([pronta, new Promise(ok => setTimeout(ok, 12000))]).then(async () => {
   const arrivato = passaggio || area.presente ? daApplicare(passaggio, statoLink) : null;
   // aperta direttamente o da un link: un ritorno rimasto da un giro precedente non vale più
   if (!passaggio && performance.getEntriesByType('navigation')[0]?.type !== 'reload') scartaRitorno(sessione);
+  if (perso) segnala(t('spaccato.passaggioPerso'));
   if (!arrivato) {
     if (inArrivo) { segnala(t('app.link.invalido')); inArrivo = false; apri.disabled = inZone() ? !areaPronta() : !centro; }
     return;
@@ -654,7 +656,7 @@ Promise.race([pronta, new Promise(ok => setTimeout(ok, 12000))]).then(async () =
   territorio.value = (passaggio ? arrivato.z : area.raggio === null) ? 'zone' : 'cerchio';
   impostaTerritorio();
   const ignorati = applica(arrivato, document, map);
-  if (ignorati.length) segnala(t('app.link.ignorati', { elenco: ignorati.join(', ') }));
+  if (ignorati.length) segnala(t(passaggio ? 'app.passaggio.ignorati' : 'app.link.ignorati', { elenco: ignorati.join(', ') }));
   if (!inZone()) {
     raggio = limitaRaggio(chiesto);
     cursore.value = String(raggio);
