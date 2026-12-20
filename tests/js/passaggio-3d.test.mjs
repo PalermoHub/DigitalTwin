@@ -47,3 +47,11 @@ test('sessionStorage bloccato o assente: niente eccezioni', () => {
     segnaRitorno(s);
   }
 });
+
+test('la mappa collega il tasto allo Spaccato e non più la scena di «Strati in 3D»', async () => {
+  const app = (await import('node:fs')).readFileSync(new URL('../../js/app.js', import.meta.url), 'utf8');
+  assert.match(app, /collegaTasto3d\(map, \[/);
+  assert.doesNotMatch(app, /collegaStrati3d/);
+  assert.match(app, /leggiRitorno\(/);
+  assert.match(app, /scartaRitorno\(/);
+});

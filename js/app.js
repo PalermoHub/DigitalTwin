@@ -28,7 +28,8 @@ import { collegaNavigatoreMappa } from './core/mappa-navigatore.js';
 import { collegaStrumenti, collegaPannelloFiltri } from './core/strumenti.js';
 import { collegaCursorePunti } from './core/cursore-punti.js';
 import { collegaStampa } from './core/stampa.js';
-import { collegaStrati3d } from './core/strati-3d.js';
+import { collegaTasto3d } from './core/tasto-3d.js';
+import { leggiRitorno, scartaRitorno } from './core/passaggio-3d.js';
 import { collegaChipBarra } from './core/chip-barra.js';
 import { collegaZone } from './core/zone.js';
 import { impostaZona } from './core/filtro-zona-punti.js';
@@ -121,6 +122,10 @@ const MODULI = [base, terreno, popolazione, territorio, mefImmobili, peba, pnrr,
 traduciModuli(MODULI); // in inglese: titoli, etichette e descrizioni dei layer dai dizionari (lbl.*)
 
 const catalogoPromessa = caricaCatalogo().catch(() => null);
+// la sola lettura di sessionStorage può lanciare (storage bloccato): non deve fermare l'avvio
+const sessione = () => { try { return window.sessionStorage; } catch { return null; } };
+// «Indietro» che riprende la pagina dalla memoria: la mappa è già com'era
+window.addEventListener('pageshow', e => { if (e.persisted) scartaRitorno(sessione()); });
 const condivisionePromessa = preparaCondivisione(window); // un link condiviso porta le preferenze del mittente: va letto prima dei pannelli
 
 // Gli strati puntuali nascono spenti, ma la scheda li interroga anche da spenti: i loro dati (GeoJSON) non bloccano l'avvio.
@@ -364,12 +369,12 @@ map.once('style.load', async () => {
   btnTabella.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/></svg><span class="et">${t('tab.tabella')}</span>`;
   btnTabella.addEventListener('click', () => { tab.imposta(null); window.dt.tabella.apri(); });
   document.getElementById('barra-gruppi').append(btnTabella);
-  // strati in 3D: dalla barra strumenti e, su mobile, dal foglio Strati (il foglio si chiude prima di aprire la scena)
+  // strati in 3D: dalla barra strumenti e, su mobile, dal foglio Strati; aprono lo Spaccato
   const btnStrati3d = Object.assign(document.createElement('button'), { type: 'button', id: 'btn-strati3d-m', className: 'btn-pannello-mobile' });
   btnStrati3d.innerHTML = `${document.getElementById('btn-strati3d').querySelector('svg').outerHTML.replace(/width="\d+" height="\d+"/, 'width="22" height="22"')}<span class="et">${t('tab.strati3d')} <span class="strati3d-beta strati3d-beta--mini">β</span></span>`;
   btnStrati3d.addEventListener('click', () => tab.imposta(null), { capture: true });
   document.getElementById('barra-gruppi').append(btnStrati3d);
-  collegaStrati3d(map, MODULI, [document.getElementById('btn-strati3d'), btnStrati3d]);
+  collegaTasto3d(map, [document.getElementById('btn-strati3d'), btnStrati3d]);
   collegaCursorePunti(map);
   // «Stampa» è un tab del pannello di sinistra, subito dopo «Mappe di base»; il contenuto si crea al primo clic sul tab (nessun pulsante nella barra strumenti)
   const sezioneStampa = pannelloStrati.tab('stampa', t('app.rail.stampa'), { dopo: 'base' });
@@ -468,8 +473,11 @@ map.once('style.load', async () => {
   collegaInvito(map, document, (() => { try { return window.localStorage; } catch { return null; } })(), { url: location.search });
   collegaInstallazione(document, window, (() => { try { return window.localStorage; } catch { return null; } })());
   collegaSchermoInteroMobile(document, window);
-  if (condivisione.stato) {
-    const ignorati = window.dt.condivisione.applica(condivisione.stato);
+  // di ritorno dallo Spaccato si ritrovano layer e vista di prima; un link condiviso ha la precedenza
+  const ritorno = leggiRitorno(sessione(), performance.getEntriesByType('navigation')[0]?.type);
+  const daApplicare = condivisione.stato ?? ritorno;
+  if (daApplicare) {
+    const ignorati = window.dt.condivisione.applica(daApplicare);
     if (ignorati.length) segnala(t('app.link.ignorati', { elenco: ignorati.join(', ') }));
   }
   try { collegaCestoAllaMappa(document, window.sessionStorage); } catch { /* storage non disponibile */ }
