@@ -55,3 +55,19 @@ test('la mappa collega il tasto allo Spaccato e non più la scena di «Strati in
   assert.match(app, /leggiRitorno\(/);
   assert.match(app, /scartaRitorno\(/);
 });
+
+test('riapplicando uno stato con la vista, il Live Zoom resta fermo: non deve spostare la mappa', async () => {
+  const { applica } = await import('../../js/core/condivisione-stato.js');
+  const { liveZoomAttivo, impostaLiveZoom } = await import('../../js/core/live-zoom.js');
+  const prima = globalThis.document;
+  globalThis.document = { dispatchEvent() {} };
+  try {
+    impostaLiveZoom(true);
+    const visti = [];
+    const casella = { id: 'strato-edifici3d', checked: true, disabled: false, dataset: {}, dispatchEvent: () => visti.push(liveZoomAttivo()) };
+    const doc = { getElementById: () => null, querySelectorAll: s => (s.startsWith('input[id^="strato-"]') ? [casella] : []), querySelector: () => null, documentElement: { dataset: {} } };
+    applica({ a: [], c: [13.36, 38.11, 17, 30, 45] }, doc, { jumpTo() {} });
+    assert.deepEqual(visti, [false]);
+    assert.equal(liveZoomAttivo(), true);
+  } finally { globalThis.document = prima; }
+});

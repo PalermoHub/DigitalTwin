@@ -2,6 +2,7 @@
 // così ogni modulo reagisce come se l'utente avesse cliccato, senza che i moduli sappiano della condivisione.
 import { CHIAVI_STORAGE } from './condivisione-codec.js';
 import { condivisibili } from './condivisione-esterni.js';
+import { liveZoomAttivo, impostaLiveZoom } from './live-zoom.js';
 import { t as tr } from './i18n.js';
 
 // layer aggiunti dall'utente: la loro casella nasce solo quando l'archivio viene ripristinato
@@ -61,6 +62,9 @@ function impostaSelect(doc, id, v) {
 
 // Restituisce le cose che non si sono potute applicare (strati o sfondi sconosciuti), per un unico avviso.
 export function applica(stato, doc, map) {
+  // con una vista da ripristinare il Live Zoom sta fermo: si adatterebbe ai filtri dopo, spostando la mappa
+  const live = !!stato.c && liveZoomAttivo();
+  if (live) impostaLiveZoom(false);
   const ignorati = [];
   if (stato.b) {
     const r = doc.getElementById(`base-${stato.b}`);
@@ -95,5 +99,6 @@ export function applica(stato, doc, map) {
     const [lng, lat, zoom, bearing, pitch] = stato.c;
     map.jumpTo({ center: [lng, lat], zoom, bearing, pitch });
   }
+  if (live) impostaLiveZoom(true);
   return ignorati;
 }
