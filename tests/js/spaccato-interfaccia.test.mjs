@@ -27,3 +27,12 @@ test('il pannello di destra ha anche Geoimage, Tema e Talia', () => {
   assert.match(leggi('js/spaccato/barra.js'), /filtraParole: creaFiltraParole\(filtroIncidenti\)/);
   assert.match(leggi('js/app.js'), /filtraDaTalia = creaFiltraParole\(filtroIncidenti\)/);
 });
+
+test('barra degli strumenti senza 3D e Strati 3D; a pila aperta Street View e Tabella si spengono', () => {
+  for (const id of ['btn-home', 'btn-tabella', 'btn-rndt', 'btn-posizione', 'btn-fs', 'btn-streetview', 'btn-chatbot', 'btn-tema']) assert.match(html(), new RegExp(`id="${id}"`));
+  assert.doesNotMatch(html(), /id="btn-3d"|id="btn-strati3d"/);
+  assert.match(pagina(), /collegaStrumenti\(map\)/);
+  assert.doesNotMatch(pagina(), /collegaZoom\(/);
+  assert.match(pagina(), /const mappaVisibile = \(\) => !document\.body\.classList\.contains\('sp-aperta'\) \|\| document\.body\.classList\.contains\('sp-mappa'\)/);
+  assert.match(pagina(), /import\('\.\/core\/tabella\/index\.js'\)/);
+});

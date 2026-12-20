@@ -112,6 +112,32 @@ document.addEventListener('talia:racconta', async e => {
 });
 // le guide citate da Talia sono pagine a sé: si aprono senza lasciare lo Spaccato
 document.addEventListener('guida:apri', ({ detail: { scheda: nome, sezione } }) => window.open(`${nome}.html${sezione ? `#${sezione}` : ''}`, '_blank', 'noopener'));
+// Barra degli strumenti: i tasti che usano la mappa valgono solo quando la si vede
+const mappaVisibile = () => !document.body.classList.contains('sp-aperta') || document.body.classList.contains('sp-mappa');
+const btnTabella = $('btn-tabella'), btnSv = $('btn-streetview'), btnChat = $('btn-chatbot');
+// la Tabella (circa 80 KB di moduli) si carica al primo clic, che poi la comanda da sé
+let tabella = null, tabellaPronta = null;
+const caricaTabella = () => tabellaPronta ??= import('./core/tabella/index.js')
+  .then(({ collegaTabella }) => (tabella = collegaTabella(map, { pulsante: btnTabella })))
+  .catch(e => { tabellaPronta = null; segnala(t('app.tabella.errore', { msg: e.message })); });
+window.dt.tabella = { apri: () => caricaTabella().then(() => tabella?.apri()) };
+btnTabella.addEventListener('click', () => { if (!tabellaPronta) window.dt.tabella.apri(); }, { capture: true });
+new MutationObserver(() => {
+  const visibile = mappaVisibile();
+  if (!visibile) {
+    if (tabella?.aperta()) tabella.chiudi();
+    if (btnSv.getAttribute('aria-pressed') === 'true') btnSv.click();
+  }
+  for (const b of [btnTabella, btnSv]) b.disabled = !visibile;
+}).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+// vista iniziale e posizione muovono la mappa: a pila aperta si torna prima alla scelta dell'area
+for (const id of ['btn-home', 'btn-posizione']) $(id).addEventListener('click', () => { if (!mappaVisibile()) $('sp-chiudi').click(); }, { capture: true });
+// il catalogo sta con i «Layer» aperti: nella pila si aprono insieme
+$('btn-rndt').addEventListener('click', () => { if (!mappaVisibile()) $('sp-modifica').click(); rail.commuta('rndt'); });
+btnChat.addEventListener('click', () => rail.commuta('chatbot'));
+new MutationObserver(() => btnChat.setAttribute('aria-pressed', String(!$('chatbot-pannello').hidden && !$('chatbot-pannello').classList.contains('collassato'))))
+  .observe($('chatbot-pannello'), { attributes: true, attributeFilter: ['hidden', 'class'] });
+
 // Geoimage lavora sulla mappa: aperto a pila aperta la mostra, chiuso restituisce la pila
 let mappaPerGeoimage = false;
 const pannelloGeo = $('geoimage-pannello');
