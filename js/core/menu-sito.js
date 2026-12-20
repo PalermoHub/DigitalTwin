@@ -57,3 +57,33 @@ export function duplicaPrincipale(tendina) {
   copia.classList.add('menu-solo-stretto');
   tendina.querySelector('.menu-tendina-lista').prepend(copia);
 }
+
+// Le tendine del menu (una aperta alla volta). Restituisce la funzione che le chiude, tranne `salvo`.
+export function collegaTendine(menu) {
+  const tendine = [...menu.querySelectorAll('.menu-tendina')];
+  tendine.forEach(duplicaPrincipale);
+  const chiudi = salvo => tendine.forEach(el => {
+    if (el === salvo) return;
+    el.classList.remove('aperta'); el.querySelector('.menu-tendina-toggle').setAttribute('aria-expanded', 'false');
+  });
+  tendine.forEach(el => el.querySelector('.menu-tendina-toggle').addEventListener('click', () => {
+    chiudi(el);
+    el.querySelector('.menu-tendina-toggle').setAttribute('aria-expanded', String(el.classList.toggle('aperta')));
+  }));
+  document.addEventListener('click', e => chiudi(e.target.closest('.menu-tendina')));
+  return chiudi;
+}
+
+// Il pulsante del menu dove le voci non stanno in riga. Restituisce la funzione che lo chiude.
+export function collegaMenuMobile(menu, toggle, chiudiTendine) {
+  toggle.addEventListener('click', () => toggle.setAttribute('aria-expanded', String(menu.classList.toggle('aperto'))));
+  return () => { menu.classList.remove('aperto'); toggle.setAttribute('aria-expanded', 'false'); chiudiTendine(); };
+}
+
+// L'interruttore del tema nella testata comanda il pulsante della barra strumenti e ne segue lo stato.
+export function collegaInterruttoreTema(interruttore, bottoneTema) {
+  const mostra = scuro => interruttore.setAttribute('aria-checked', String(scuro));
+  mostra(document.documentElement.dataset.tema === 'scuro');
+  interruttore.addEventListener('click', () => bottoneTema.click());
+  document.addEventListener('tema', e => mostra(e.detail));
+}

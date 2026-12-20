@@ -2,7 +2,7 @@
 // Va chiamata dopo caricaDizionari() e applicaDom().
 import { creaInterruttoreLingua, t as tr } from './i18n.js';
 import { svgIcona } from './icone.js';
-import { creaMenuSito, duplicaPrincipale } from './menu-sito.js';
+import { creaMenuSito, collegaTendine } from './menu-sito.js';
 import { collegaMenuCondivisione } from './condivisione-menu.js';
 import { avviaImpostazioni } from './impostazioni-mobile.js';
 
@@ -36,19 +36,8 @@ export async function avviaTestata() {
     mostraTema();
   });
   const menu = creaMenuSito(); // le voci stanno in menu-sito.js, uguali per tutte le pagine
-  const tendine = [...menu.querySelectorAll('.menu-tendina')];
-  tendine.forEach(duplicaPrincipale);
-  const chiudiTendine = salvo => tendine.forEach(t => {
-    if (t === salvo) return;
-    t.classList.remove('aperta');
-    t.querySelector('.menu-tendina-toggle').setAttribute('aria-expanded', 'false');
-  });
+  const chiudiTendine = collegaTendine(menu);
   const chiudiMenu = () => { document.body.classList.remove('info-aperto'); chiudiTendine(); };
-  tendine.forEach(t => t.querySelector('.menu-tendina-toggle').addEventListener('click', () => {
-    chiudiTendine(t); // una sola tendina aperta alla volta
-    t.querySelector('.menu-tendina-toggle').setAttribute('aria-expanded', String(t.classList.toggle('aperta')));
-  }));
-  document.addEventListener('click', e => chiudiTendine(e.target.closest('.menu-tendina')));
   document.addEventListener('keydown', e => { if (e.key === 'Escape') chiudiMenu(); });
 
   // Telefono: la stessa barra a tab dell'app (Mappa, Strati, Aggiungi, Menu); il CSS la mostra solo fino a 720 px.

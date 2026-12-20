@@ -1,5 +1,6 @@
 import { creaMappa } from './core/mappa.js';
-import { duplicaPrincipale } from './core/menu-sito.js';
+import { collegaTendine, collegaMenuMobile, collegaInterruttoreTema } from './core/menu-sito.js';
+import { creaPannelliExtra, pulsantiPannelliTelefono } from './core/pannelli-destra.js';
 import { impostaCatalogo, urlDati, CENTRO, ZOOM } from './core/config.js';
 import { costruisciPannello, disattivaStrato, segnala } from './core/pannello.js';
 import { collegaInvito } from './core/invito.js';
@@ -7,7 +8,6 @@ import { collegaInstallazione } from './core/installa.js';
 import { collegaSchermoInteroMobile } from './core/schermo-intero.js';
 import { caricaCatalogo, commutaCrediti } from './core/catalogo.js';
 import { collegaRail, ICONE_RAIL } from './core/rail.js';
-import { creaPannelloInterfaccia } from './core/pannello-interfaccia.js';
 import { collegaScheda } from './core/scheda.js';
 import { collegaPaddingMappa } from './core/padding-mappa.js';
 import { collegaTooltipScheda } from './core/tooltip-scheda.js';
@@ -18,10 +18,7 @@ import { collegaLegendeEsterne } from './rndt/legenda-ui.js';
 import { collegaTooltipLayerEsterni } from './rndt/tooltip.js';
 import { collegaTooltipRemoto } from './rndt/tooltip-remoto.js';
 import { migraFileLocali } from './aggiungi/migrazione.js';
-import { CHIAVE as CHIAVE_GEOIMAGE } from './geoimage/archivio.js';
-import { collegaRicerca, collegaRicercaParticella, cercaOggetti, luoghiPreparati } from './core/ricerca.js';
-import { collegaSunto } from './core/chat-bot-sunto.js';
-import { creaAzioni, posizioneBrowser, stratiAccesi } from './core/chat-bot-azioni.js';
+import { collegaRicerca, collegaRicercaParticella, cercaOggetti } from './core/ricerca.js';
 import { EVENTO_IMPORTO } from './core/filtri-parole.js';
 import { creaRicercaMappa } from './core/ricerca-mappa.js';
 import { collegaNavigatoreMappa } from './core/mappa-navigatore.js';
@@ -202,77 +199,18 @@ map.once('style.load', async () => {
   const interrogazione = creaInterrogazione([rndt.host, aggiungi.host]); // la scheda interroga i layer RNDT e i «miei layer»
   collegaTooltipRemoto(map, interrogazione); // lo stesso vale per il tooltip dei WMS e degli ArcGIS a immagine, a mouse fermo
   collegaScheda(map, MODULI, document.getElementById('scheda'), { rndt: interrogazione });
-  // Geoimage (circa 100 KB di moduli) si carica al primo clic sul suo tab, o all'avvio solo se c'è un progetto da ripristinare.
-  const pannelloGeo = document.getElementById('geoimage-pannello');
-  let geoPronto = null;
-  const caricaGeoimage = () => geoPronto ??= import('./geoimage/index.js').then(({ collegaGeoimage }) => {
-    const g = collegaGeoimage(map, pannelloGeo);
-    window.dt.geoimage = g;
-    return g;
+  const extra = creaPannelliExtra(map, {
+    segnala,
+    filtra: f => filtraDaTalia(f),
+    cercaOggetti: async testo => [...await cercaOggetti(testo), ...(await ricercaMappa?.(testo) ?? [])].slice(0, 4),
   });
-  const geoimage = {
-    async apri() { // il pannello si apre subito, con un segnaposto che il modulo sostituisce appena caricato
-      if (!geoPronto) pannelloGeo.textContent = t('app.caricamento');
-      pannelloGeo.hidden = false;
-      try { await caricaGeoimage(); } catch (e) { geoPronto = null; pannelloGeo.hidden = true; segnala(t('app.geoimage.errore', { msg: e.message })); }
-    },
-    chiudi() { pannelloGeo.hidden = true; },
-    async ripristina() {
-      let salvato = null;
-      try { salvato = window.localStorage.getItem(CHIAVE_GEOIMAGE); } catch { /* storage bloccato: niente da ripristinare */ }
-      if (salvato) (await caricaGeoimage().catch(() => null))?.ripristina();
-    },
-  };
-  // Tema dell'interfaccia: il pannello si costruisce al primo clic sul suo tab; un tema salvato è già applicato dallo script in <head>
-  const pannelloTema = document.getElementById('tema-ui-pannello');
-  const temaUi = {
-    apri() {
-      if (!pannelloTema.childElementCount) creaPannelloInterfaccia(pannelloTema, { storage: window.localStorage, bottoneTema: document.getElementById('btn-tema'), segnala });
-      pannelloTema.hidden = false;
-    },
-    chiudi() { pannelloTema.hidden = true; },
-  };
-  collegaSunto(); // il riassunto della scheda si ricorda anche prima che il Chat bot sia aperto
-  // Chat bot: il pannello si costruisce al primo clic sul suo tab o sulla sua icona
-  const pannelloChat = document.getElementById('chatbot-pannello');
-  const chatBot = {
-    async apri() {
-      if (!pannelloChat.childElementCount) {
-        const { creaChatBot } = await import('./core/chat-bot.js');
-        // le ricerche che usano la mappa (zone, incendi, PAI, particelle) si collegano più sotto: qui si legge il valore al momento della domanda
-        let classifica = null; // il file si scarica alla prima domanda che lo usa
-        const azioni = creaAzioni({
-          voci: luoghiPreparati, posizione: posizioneBrowser, attivi: () => stratiAccesi(document), filtra: filtraDaTalia,
-          classifica: () => (classifica ??= fetch(urlDati('popolazione/classifica.json')).then(r => { if (!r.ok) throw new Error('classifica'); return r.json(); }).catch(err => { classifica = null; throw err; })),
-        });
-        creaChatBot(pannelloChat, { azioni, cercaOggetti: async testo => [...await cercaOggetti(testo), ...(await ricercaMappa?.(testo) ?? [])].slice(0, 4) });
-      }
-      pannelloChat.hidden = false;
-    },
-    chiudi() { pannelloChat.hidden = true; },
-  };
+  const { geoimage, chatBot, pannelloChat } = extra;
   const rail = collegaRail(document.getElementById('rail-pannelli'), [
     { id: 'scheda', etichetta: t('app.rail.scheda'), pannello: document.getElementById('scheda') },
     { id: 'rndt', etichetta: 'RNDT', pannello: document.getElementById('rndt-pannello'), apri: rndt.apri, chiudi: rndt.chiudi },
-    { id: 'geoimage', etichetta: t('app.rail.geoimage'), pannello: pannelloGeo, apri: geoimage.apri, chiudi: geoimage.chiudi },
-    { id: 'tema', etichetta: t('app.rail.tema'), pannello: pannelloTema, apri: temaUi.apri, chiudi: temaUi.chiudi },
-    { id: 'chatbot', etichetta: t('app.rail.chatbot'), pannello: pannelloChat, apri: chatBot.apri, chiudi: chatBot.chiudi },
+    ...extra.voci,
   ]);
-  // su mobile la barra laterale non c'è: Geoimage si apre dal pannello Strati
-  const btnGeo = Object.assign(document.createElement('button'), { type: 'button', id: 'btn-geoimage-m', className: 'btn-pannello-mobile', title: t('html.geoimage.aria') });
-  btnGeo.innerHTML = `${ICONE_RAIL.geoimage}<span class="et">Geoimage</span>`;
-  btnGeo.addEventListener('click', () => { tab.imposta(null); rail.commuta('geoimage'); });
-  const btnTema = Object.assign(document.createElement('button'), { type: 'button', id: 'btn-tema-ui-m', className: 'btn-pannello-mobile', title: t('html.temaUi.aria') });
-  btnTema.innerHTML = `${ICONE_RAIL.tema}<span class="et">${t('app.rail.tema')}</span>`;
-  btnTema.addEventListener('click', () => { tab.imposta(null); rail.commuta('tema'); });
-  const btnChat = Object.assign(document.createElement('button'), { type: 'button', id: 'btn-chatbot-m', className: 'btn-pannello-mobile', title: t('html.chatbot.aria') });
-  btnChat.innerHTML = `${ICONE_RAIL.chatbot}<span class="et">${t('app.rail.chatbot')}</span>`;
-  btnChat.addEventListener('click', () => { tab.imposta(null); rail.commuta('chatbot'); });
-  // il catalogo RNDT sta tra i riquadri di «Aggiungi»; l'elenco dei layer RNDT aggiunti è in cima al suo pannello
-  const btnCatalogo = Object.assign(document.createElement('button'), { type: 'button', id: 'btn-rndt-m', className: 'btn-pannello-mobile', title: t('html.btn.rndt') });
-  btnCatalogo.innerHTML = `${ICONE_RAIL.rndt}<span class="et">${t('html.btn.rndt.aria')}</span>`;
-  btnCatalogo.addEventListener('click', () => { tab.imposta(null); rail.commuta('rndt'); });
-  document.getElementById('barra-gruppi').append(btnCatalogo, btnGeo, btnTema, btnChat);
+  document.getElementById('barra-gruppi').append(...pulsantiPannelliTelefono(rail, tab));
   document.getElementById('btn-rndt').addEventListener('click', () => rail.commuta('rndt'));
   const btnChatBarra = document.getElementById('btn-chatbot');
   btnChatBarra.addEventListener('click', () => rail.commuta('chatbot'));
@@ -422,17 +360,8 @@ map.once('style.load', async () => {
   const menu = document.getElementById('menu-info');
   const toggle = document.getElementById('menu-info-toggle');
   const tendine = [...menu.querySelectorAll('.menu-tendina')];
-  tendine.forEach(duplicaPrincipale);
-  const chiudiTendine = salvo => tendine.forEach(t => {
-    if (t === salvo) return;
-    t.classList.remove('aperta'); t.querySelector('.menu-tendina-toggle').setAttribute('aria-expanded', 'false');
-  });
-  const chiudiMenu = () => { menu.classList.remove('aperto'); toggle.setAttribute('aria-expanded', 'false'); chiudiTendine(); };
-  tendine.forEach(t => t.querySelector('.menu-tendina-toggle').addEventListener('click', () => {
-    chiudiTendine(t); // una sola tendina aperta alla volta
-    t.querySelector('.menu-tendina-toggle').setAttribute('aria-expanded', String(t.classList.toggle('aperta')));
-  }));
-  document.addEventListener('click', e => chiudiTendine(e.target.closest('.menu-tendina')));
+  const chiudiTendine = collegaTendine(menu);
+  const chiudiMenu = collegaMenuMobile(menu, toggle, chiudiTendine);
   const commuta = tab => {
     if (tab === 'mappa') return foglio.open && foglio.close();
     if (catalogo) Promise.resolve(commutaCrediti(foglio, catalogo, [...MODULI, gruppoRndt.modulo, gruppoMiei.modulo], tab)).catch(e => segnala(t('app.pagine.errore', { msg: e.message })));
@@ -450,15 +379,7 @@ map.once('style.load', async () => {
     tab.imposta(null); // sul telefono la pagina scelta si apre sopra la mappa e il foglio Info si chiude
   });
   // interruttore del tema scuro nell'header (sul telefono il pulsante della barra strumenti non c'è): segue lo stesso pulsante
-  const interruttoreTema = document.getElementById('switch-tema');
-  const mostraInterruttore = scuro => interruttoreTema.setAttribute('aria-checked', String(scuro));
-  mostraInterruttore(document.documentElement.dataset.tema === 'scuro');
-  interruttoreTema.addEventListener('click', () => document.getElementById('btn-tema').click());
-  document.addEventListener('tema', e => mostraInterruttore(e.detail));
-  toggle.addEventListener('click', () => {
-    const aperto = menu.classList.toggle('aperto');
-    toggle.setAttribute('aria-expanded', String(aperto));
-  });
+  collegaInterruttoreTema(document.getElementById('switch-tema'), document.getElementById('btn-tema'));
   // ogni sezione ha il suo indirizzo (#fonti, #guida…): si può condividere e si riapre al caricamento
   const indirizzo = id => history.replaceState(null, '', id ? `#${id}` : location.pathname + location.search);
   foglio.addEventListener('scheda', e => { segna(e.detail); indirizzo(e.detail); });

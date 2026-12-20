@@ -21,36 +21,39 @@ export function collegaZoom(map) {
 
 // Barra degli strumenti: vista iniziale, schermo intero, slider dello zoom sincronizzato con la mappa.
 export function collegaStrumenti(map) {
-  collegaTema(document.getElementById('btn-tema'));
+  const btnTema = document.getElementById('btn-tema');
+  if (btnTema) collegaTema(btnTema);
   const btnSv = document.getElementById('btn-streetview');
   if (btnSv) collegaStreetView(map, btnSv);
   const btnPos = document.getElementById('btn-posizione');
   if (btnPos) collegaGeolocalizzazione(map, btnPos, segnala);
   collegaZoom(map);
 
-  document.getElementById('btn-home').addEventListener('click', () => {
+  document.getElementById('btn-home')?.addEventListener('click', () => {
     map.flyTo({ center: CENTRO, zoom: ZOOM, bearing: 0, pitch: 0 });
   });
-  document.getElementById('btn-fs').addEventListener('click', () => {
+  document.getElementById('btn-fs')?.addEventListener('click', () => {
     if (document.fullscreenElement) document.exitFullscreen();
     else document.documentElement.requestFullscreen?.();
   });
   const btn3d = document.getElementById('btn-3d');
-  const segna3d = attivo => {
-    btn3d.setAttribute('aria-pressed', String(attivo));
-    btn3d.title = attivo ? t('strumenti.vista2d') : t('html.btn.3d');
-  };
-  document.addEventListener('vista3d', e => segna3d(e.detail));
-  btn3d.addEventListener('click', () => {
-    const casella = document.getElementById('strato-edifici3d');
-    casella.checked = !btn3d.getAttribute('aria-pressed').includes('true');
-    casella.dispatchEvent(new Event('change'));
-  });
-  // un permalink con inclinazione riapre direttamente in 3D
-  if (map.getPitch() > 0) {
-    const casella = document.getElementById('strato-edifici3d');
-    casella.checked = true;
-    casella.dispatchEvent(new Event('change'));
+  if (btn3d) {
+    const segna3d = attivo => {
+      btn3d.setAttribute('aria-pressed', String(attivo));
+      btn3d.title = attivo ? t('strumenti.vista2d') : t('html.btn.3d');
+    };
+    document.addEventListener('vista3d', e => segna3d(e.detail));
+    btn3d.addEventListener('click', () => {
+      const casella = document.getElementById('strato-edifici3d');
+      casella.checked = !btn3d.getAttribute('aria-pressed').includes('true');
+      casella.dispatchEvent(new Event('change'));
+    });
+    // un permalink con inclinazione riapre direttamente in 3D
+    if (map.getPitch() > 0) {
+      const casella = document.getElementById('strato-edifici3d');
+      casella.checked = true;
+      casella.dispatchEvent(new Event('change'));
+    }
   }
 }
 
