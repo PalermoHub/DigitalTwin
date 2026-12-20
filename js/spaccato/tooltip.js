@@ -4,6 +4,7 @@ import { gruppoTooltipDi, disegnaVoceTooltip, tooltipAttivi } from '../core/tool
 import { modelliDaVoci, disegnaModelliScheda } from '../core/tooltip-scheda.js';
 import { etichettaFeature } from '../core/strati-3d-modello.js';
 import { t } from '../core/i18n.js';
+import { svgIcona } from '../core/icone.js';
 
 const DISTANZA = 14;
 
@@ -35,20 +36,36 @@ function contenuto(map, moduli, livelli, elemento, lngLat) {
   return disegnaVoceTooltip(e.foglio ? { titolo: t('strati3d.particella', e) } : { titolo: e.titolo, sottotitolo: e.sotto });
 }
 
-// in testa il nome dello strato, come nel tooltip della vista «Strati in 3D»
-function conStrato(nome, nodo) {
-  const el = (tag, classe, testo = '') => Object.assign(document.createElement(tag), { className: classe, textContent: testo });
-  const corpo = el('div', 'strati3d-tip'), sezione = el('div', 'strati3d-tip-sez qui'), testa = el('div', 'strati3d-tip-testa');
-  testa.append(el('b', '', nome));
-  sezione.append(testa);
-  if (nodo) sezione.append(nodo);
-  corpo.append(sezione);
-  return corpo;
+const el = (tag, className, testo = '') => Object.assign(document.createElement(tag), { className, textContent: testo });
+
+// l'intestazione dei tooltip della mappa: marchio colorato e nome. `marchio`: quello che il contenuto ha già, se c'è.
+export function testata(nome, marchio) {
+  if (!marchio) {
+    marchio = el('span', 'tooltip-marchio'); // i18n-ok: classe CSS
+    marchio.style.background = 'var(--accent)'; // i18n-ok: variabile CSS
+    marchio.innerHTML = svgIcona('mappa', 14);
+  }
+  const testa = el('div', 'tooltip-testa'); // i18n-ok: classe CSS
+  testa.append(marchio, el('span', 'tooltip-sezione', nome)); // i18n-ok: classe CSS
+  return testa;
+}
+
+// stessa ossatura della mappa (`contenutoTooltip`): in testa il nome dello strato, una volta sola
+function sezione(nome, nodo) {
+  const voce = el('div', 'mappa-tooltip-sezione'); // i18n-ok: classe CSS
+  if (nome) {
+    const sua = nodo?.querySelector('.tooltip-testa');
+    const marchio = sua?.querySelector('.tooltip-marchio');
+    sua?.remove();
+    voce.append(testata(nome, marchio));
+  }
+  if (nodo) voce.append(nodo);
+  return voce;
 }
 
 export function creaTooltipPila(contenitore, map, moduli) {
   const box = Object.assign(document.createElement('div'), { className: 'maplibregl-popup mappa-tooltip strati3d-tooltip', hidden: true }); // i18n-ok: classi CSS
-  const corpo = Object.assign(document.createElement('div'), { className: 'maplibregl-popup-content mappa-tooltip-corpo strati-tooltip-corpo' }); // i18n-ok: classi CSS
+  const corpo = Object.assign(document.createElement('div'), { className: 'maplibregl-popup-content mappa-tooltip-corpo' }); // i18n-ok: classi CSS
   box.append(corpo);
   contenitore.append(box);
   let mostrato = null; // l'elemento di cui il riquadro ha già il contenuto
@@ -69,7 +86,7 @@ export function creaTooltipPila(contenitore, map, moduli) {
       if (elemento !== mostrato) {
         const nodo = contenuto(map, moduli, livelli, elemento, lngLat);
         if (!nodo && !strato) return nascondi();
-        corpo.replaceChildren(strato ? conStrato(strato, nodo) : nodo);
+        corpo.replaceChildren(sezione(strato, nodo));
         mostrato = elemento;
       }
       accanto(punto);
@@ -78,7 +95,7 @@ export function creaTooltipPila(contenitore, map, moduli) {
     nomina(nome, invito, punto) {
       if (!nome || !tooltipAttivi()) return nascondi();
       const nota = invito ? Object.assign(document.createElement('div'), { textContent: invito }) : null;
-      corpo.replaceChildren(conStrato(nome, nota));
+      corpo.replaceChildren(sezione(nome, nota));
       mostrato = null;
       accanto(punto);
     },

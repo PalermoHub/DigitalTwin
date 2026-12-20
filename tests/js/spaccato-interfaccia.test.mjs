@@ -82,3 +82,10 @@ test('telefono a pila aperta: barra in riga, e nascosta con la guida aperta', ()
 test('aprire un link non lascia in giro il ritorno di un giro precedente', () => {
   assert.match(pagina(), /if \(!passaggio && performance\.getEntriesByType\('navigation'\)\[0\]\?\.type !== 'reload'\) scartaRitorno\(sessione\);/);
 });
+
+test('tooltip dello Spaccato: stile della mappa, non di «Strati in 3D»', () => {
+  const js = readFileSync(new URL('../../js/spaccato/tooltip.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(js, /strati3d-tip|strati-tooltip-corpo/);
+  assert.match(js, /mappa-tooltip-sezione/);
+  assert.match(js, /export function testata/);
+});
