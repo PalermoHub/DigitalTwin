@@ -1,4 +1,4 @@
-// I chip degli strati accesi (in alto a sinistra) non devono finire sotto la barra degli strumenti: se uno la tocca,
+// Le card in alto sulla mappa (core/card-statistiche.js) non devono finire sotto la barra degli strumenti: se uno la tocca,
 // tutta la fila scende a 10 px sotto il bordo inferiore delle icone della barra (e si allarga fino al bordo destro);
 // altrimenti resta al suo posto.
 

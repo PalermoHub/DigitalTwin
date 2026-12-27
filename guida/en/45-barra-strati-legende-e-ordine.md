@@ -60,13 +60,13 @@ The legends of the **theme by attribute**, of the **selection on the map** and o
 
 ---
 
-## Chips of the active layers and counter
+## Cards of the active layers and counter
 
-Keywords: chip, active layers, turn off from the chip, layer counter, dot on the tab.
+Keywords: cards, figures, statistics, active layers, turn off from the card, layer counter, dot on the tab.
 
-Typical questions: How do I see which layers are on? How do I quickly turn one off?
+Typical questions: How do I see which layers are on? How do I quickly turn one off? What are the numbers at the top of the map?
 
-At the top of the map the **chips** of the layers that are on appear (at most 4, then «+[n]»): a click on a chip turns the layer off («Turn off: [name]»). On a smartphone the number of layers that are on appears on the «Layers» button and a dot on the tab.
+On a computer, the **figures panel** appears at the top right of the map, with one row for each layer that is on, with the number of items **visible on screen** (and inside the chosen area, if any): the figures change as you move or zoom the map. Depending on the layer the card gives a count, the visible hectares or kilometres split by class (PAI, zoning plan, streets) or a mean (heat islands, walkability). Residents and foreign residents for part of a UPL are an estimate in proportion to the visible buildings; layers where a count makes no sense (for example radar or traffic) show their name only. When there are many rows, scroll the list with the wheel, by dragging it or with the arrows at the top and bottom. The button next to the area name lays the panel out horizontally, as a strip at the top, or vertically again: the choice is remembered. The «×» on a card turns the layer off; «Hide figures» collapses everything into one button. The layer cards are always preceded by the general figures for the area (residents, foreign residents, buildings, schools, monuments, charging points). On a smartphone the number of layers that are on appears on the «Layers» button and a dot on the tab.
 
 ---
 

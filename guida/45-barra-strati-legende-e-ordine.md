@@ -59,13 +59,13 @@ Le legende del **tema per attributo**, della **selezione in mappa** e dei **serv
 
 ---
 
-## Chip degli strati accesi e contatore
+## Card degli strati accesi e contatore
 
-Parole chiave: chip, strati attivi, spegni dal chip, contatore strati, pallino sul tab.
+Parole chiave: card, numeri, statistiche, strati attivi, spegni dalla card, contatore strati, pallino sul tab.
 
-Domande tipiche: Come vedo quali strati sono accesi? Come ne spengo uno rapidamente?
+Domande tipiche: Come vedo quali strati sono accesi? Come ne spengo uno rapidamente? Cosa sono i numeri in alto sulla mappa?
 
-In alto sulla mappa compaiono i **chip** degli strati accesi (al massimo 4, poi «+[n]»): un clic su un chip spegne lo strato («Spegni: [nome]»). Su smartphone il numero degli strati accesi compare sul pulsante «Strati» e un pallino sul tab.
+Su computer, in alto a destra sulla mappa, c'è il **pannello dei numeri**, con una riga per ogni strato acceso, con il numero degli elementi **visibili sullo schermo** (e nella zona scelta, se ne hai scelta una): spostando o ingrandendo la mappa i numeri cambiano. Secondo lo strato la card dà un conteggio, gli ettari o i chilometri visibili divisi per classe (PAI, PRG, strade) oppure una media (isole di calore, camminabilità). Residenti e stranieri di una parte di UPL sono una stima in proporzione agli edifici visibili; gli strati per cui un conteggio non ha senso (per esempio radar o traffico) mostrano solo il nome. Se le righe sono tante l'elenco si scorre con la rotella, trascinandolo col mouse o con le frecce in alto e in basso. Il pulsante accanto al nome della zona mette il pannello in orizzontale, come un nastro in alto, o di nuovo in verticale: la scelta resta memorizzata. La «×» della card spegne lo strato; «Nascondi i numeri» riduce tutto a un pulsante. Prima delle card degli strati ci sono sempre i numeri generali della zona (residenti, stranieri, edifici, scuole, monumenti, colonnine). Su smartphone il numero degli strati accesi compare sul pulsante «Strati» e un pallino sul tab.
 
 ---
 

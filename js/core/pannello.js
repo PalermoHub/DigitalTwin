@@ -76,33 +76,18 @@ function aggiornaConteggio() {
     tabLayer.dataset.attivo = String(n > 0);
     tabLayer.dataset.n = String(n);
   }
-  // chip degli strati accesi: si spengono con un clic
-  const chip = document.getElementById('strati-chip');
-  if (!chip) return;
-  const MAX = 4;
-  const voci = caselle.slice(0, MAX).map(c => {
-    const nome = c.closest('label')?.textContent.replace(/\s+/g, ' ').trim() || c.id;
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'strato-chip';
-    b.title = t('pannello.spegniChip', { nome });
-    b.setAttribute('aria-label', t('pannello.spegni', { nome }));
-    const etichettaEl = document.createElement('span');
-    etichettaEl.textContent = nome;
-    const x = document.createElement('i');
-    x.textContent = '\u00d7';
-    x.setAttribute('aria-hidden', 'true');
-    b.append(etichettaEl, x);
-    b.addEventListener('click', () => { c.checked = false; c.dispatchEvent(new Event('change', { bubbles: true })); });
-    return b;
-  });
-  if (caselle.length > MAX) {
-    const altri = document.createElement('span');
-    altri.className = 'strato-chip strato-chip--altri';
-    altri.textContent = `+${caselle.length - MAX}`;
-    voci.push(altri);
-  }
-  chip.replaceChildren(...voci);
+  document.dispatchEvent(new Event(STRATI_CAMBIATI)); // le card in mappa (core/card-statistiche.js)
+}
+
+export const STRATI_CAMBIATI = 'strati:cambio';
+
+// Gli strati accesi nel pannello, per le card in mappa: spegni() passa dalla casella, come un clic nel pannello.
+export function stratiAccesi() {
+  return [...document.querySelectorAll('#pannello label.strato input[type=checkbox]:checked[id^="strato-"]')].map(c => ({
+    id: c.id.slice('strato-'.length),
+    nome: c.closest('label').textContent.replace(/\s+/g, ' ').trim().replace(/\s*\((da|from) zoom \d+\)$/i, ''),
+    spegni: () => { c.checked = false; c.dispatchEvent(new Event('change', { bubbles: true })); },
+  }));
 }
 
 function bottoneGruppo(id, titolo) {

@@ -2,7 +2,7 @@ import { creaMappa } from './core/mappa.js';
 import { collegaTendine, collegaMenuMobile, collegaInterruttoreTema } from './core/menu-sito.js';
 import { creaPannelliExtra, pulsantiPannelliTelefono, creaFiltraParole } from './core/pannelli-destra.js';
 import { impostaCatalogo, urlDati, CENTRO, ZOOM } from './core/config.js';
-import { costruisciPannello, disattivaStrato, segnala } from './core/pannello.js';
+import { costruisciPannello, disattivaStrato, segnala, stratiAccesi, STRATI_CAMBIATI } from './core/pannello.js';
 import { collegaInvito } from './core/invito.js';
 import { collegaInstallazione } from './core/installa.js';
 import { collegaSchermoInteroMobile } from './core/schermo-intero.js';
@@ -31,6 +31,7 @@ import { collegaChipBarra } from './core/chip-barra.js';
 import { collegaZone } from './core/zone.js';
 import { impostaZona } from './core/filtro-zona-punti.js';
 import { collegaAnalisiTerritorio } from './core/analisi-territorio.js';
+import { collegaCardStatistiche } from './core/card-statistiche.js';
 import { collegaMirino } from './core/mirino-cad.js';
 import { collegaRipristino, collegaTastoDestro } from './core/ripristino.js';
 import { preparaCondivisione, collegaCondivisione } from './core/condivisione.js';
@@ -253,15 +254,34 @@ map.once('style.load', async () => {
   // «Mappa» nella scheda della particella: porta alla particella e ne evidenzia i bordi, come la ricerca per foglio e particella
   document.addEventListener('scheda:vai-particella', e => vaiParticella(e.detail.foglio, e.detail.numero));
   let analisi = null; // collegata subito dopo: collegaZone chiama suCambio già alla creazione
+  let cardStatistiche = null;
   const zone = collegaZone(map, {
     selezioni: { circ: document.getElementById('f-circ'), quart: document.getElementById('f-quart'), upl: document.getElementById('f-upl') },
     chips: document.getElementById('filtri-chips'),
-    suCambio: z => { impostaZona(z); analisi?.suCambioZona(z); },
+    suCambio: z => { impostaZona(z); analisi?.suCambioZona(z); cardStatistiche?.suCambioZona(z); },
   });
   analisi = collegaAnalisiTerritorio(map, {
     zone, interruttore: document.getElementById('analisi-switch'), pannello: document.getElementById('analisi-pannello'),
   });
   window.dt.clicRiservatoZona = e => analisi.clicRiservato(e);
+  cardStatistiche = collegaCardStatistiche({
+    contenitore: document.getElementById('card-statistiche'), zona: zone.corrente(),
+    storage: (() => { try { return window.localStorage; } catch { return null; } })(),
+    accesi: stratiAccesi,
+    visibile: (lon, lat) => {
+      if (!map.getBounds().contains([lon, lat])) return false; // scarto rapido; poi lo schermo vero (rotazione, inclinazione)
+      const { x, y } = map.project([lon, lat]);
+      const tela = map.getCanvas();
+      return x >= 0 && y >= 0 && x <= tela.clientWidth && y <= tela.clientHeight;
+    },
+    carica: async percorso => {
+      const r = await fetch(urlDati(percorso));
+      if (!r.ok) throw new Error(percorso);
+      return r.json();
+    },
+  });
+  document.addEventListener(STRATI_CAMBIATI, () => cardStatistiche.aggiorna());
+  map.on('moveend', () => cardStatistiche.aggiorna());
   const filtroIncidenti = collegaFiltroIncidenti(map, {
     annoSelect: document.getElementById('sicurezza-anno'), gravitaSelect: document.getElementById('sicurezza-gravita'),
     chips: document.getElementById('filtri-incidenti-chips'), layers: STRATI_INCIDENTI, strato: 'sicurezza-incidenti',
@@ -283,7 +303,7 @@ map.once('style.load', async () => {
     collegaRicercaGuide(apriGuida, ricercaTerritorio));
   collegaPannelloFiltri(document.getElementById('cerca-filtri'), document.getElementById('cerca-particella-esito'));
   collegaStrumenti(map);
-  collegaChipBarra(document.getElementById('strati-chip'), document.getElementById('barra-strumenti')); // i chip scendono sotto la barra se la toccano
+  collegaChipBarra(document.getElementById('card-statistiche'), document.getElementById('barra-strumenti')); // le card lasciano posto alla barra se la toccano
   // La Tabella (circa 80 KB di moduli) si carica al primo clic sul suo pulsante, che poi la comanda da sé.
   const pulsanteTabella = document.getElementById('btn-tabella');
   let tabellaPronta = null;
