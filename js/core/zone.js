@@ -22,6 +22,16 @@ const figliDi = (livello, chiave) => Object.keys(GERARCHIA[livello]).filter(k =>
 
 const ROMANI = Object.keys(NOMI_CIRC);
 
+// I passi del percorso scelto, dalla circoscrizione in giù; una UPL col nome del quartiere si distingue dal prefisso.
+export function vociPercorso(sel) {
+  return LIVELLI.filter(l => sel[l]).map(livello => {
+    const chiave = sel[livello];
+    const nome = nomeBreve(livello, chiave);
+    const omonima = livello === 'upl' && nome === parti(chiave)[1];
+    return { livello, chiave, etichetta: omonima ? `UPL ${nome}` : nome };
+  });
+}
+
 // Zone il cui nome contiene il testo, senza bisogno della mappa (la usano la barra della mappa e quella della home).
 // Da sole bastano il numero della circoscrizione («1», «I», «circ 1»); per quartieri e UPL servono 3 lettere.
 export function trovaZone(testo, max = 6) {
@@ -95,21 +105,31 @@ export function collegaZone(map, { selezioni, chips, suCambio = () => {} }) {
     applica(zoom);
   }
 
+  // un solo chip: i passi del percorso si scelgono, «✕» toglie il più profondo
   function disegnaChips(attivi) {
     chips.hidden = !attivi.length;
-    chips.replaceChildren(...attivi.map(l => {
-      const c = document.createElement('span');
-      c.className = 'chip-zona';
-      c.append(`${TIPI[l]}: ${nomeBreve(l, sel[l])} `);
-      const x = document.createElement('button');
-      x.type = 'button';
-      x.textContent = '✕';
-      x.setAttribute('aria-label', `Rimuovi filtro ${TIPI[l]}`);
-      // togliere un livello toglie anche quelli sotto; il genitore resta
-      x.addEventListener('click', () => scegli(l, '', false));
-      c.append(x);
-      return c;
-    }));
+    if (!attivi.length) { chips.replaceChildren(); return; }
+    const chip = document.createElement('span');
+    chip.className = 'chip-zona';
+    const voci = vociPercorso(sel);
+    voci.forEach((v, i) => {
+      const passo = document.createElement('button');
+      passo.type = 'button';
+      passo.className = 'chip-passo';
+      passo.textContent = v.etichetta;
+      passo.addEventListener('click', () => scegli(v.livello, v.chiave));
+      if (i) chip.append(' › ');
+      chip.append(passo);
+    });
+    const ultimo = voci.at(-1);
+    const x = document.createElement('button');
+    x.type = 'button';
+    x.className = 'chip-togli';
+    x.textContent = '✕';
+    x.setAttribute('aria-label', t('zone.togli', { nome: ultimo.etichetta }));
+    x.addEventListener('click', () => scegli(ultimo.livello, '', false));
+    chip.append(x);
+    chips.replaceChildren(chip);
   }
 
   LIVELLI.forEach(l => selezioni[l].addEventListener('change', () => scegli(l, selezioni[l].value)));

@@ -4598,6 +4598,7 @@
   "analisi.riga.elementi": "Elementi",
   "lbl.Sede dell'istituto": "Sede dell'istituto",
   "html.analisi.interruttore": "Analizza il territorio",
+  "zone.togli": "Togli il filtro {nome}",
   "zone.interruttore": "Selezione automatica del territorio",
   "opzioni.zone.desc": "Clic sui poligoni di circoscrizioni, quartieri e UPL per filtrare la zona",
   "html.zone.interruttore": "Selezione automatica del territorio",

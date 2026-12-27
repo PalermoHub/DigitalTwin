@@ -4598,6 +4598,7 @@
   "analisi.riga.elementi": "Items",
   "lbl.Sede dell'istituto": "Institute seat",
   "html.analisi.interruttore": "Analyse the territory",
+  "zone.togli": "Remove the {nome} filter",
   "zone.interruttore": "Automatic territory selection",
   "opzioni.zone.desc": "Click the polygons of districts, neighbourhoods and UPLs to filter the area",
   "html.zone.interruttore": "Automatic territory selection",
