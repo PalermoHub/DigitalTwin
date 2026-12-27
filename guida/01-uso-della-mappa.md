@@ -20,7 +20,7 @@ Domande tipiche: Dove trovo i comandi? Cosa c'è nel menu in alto? Cosa sono le 
 - **Al centro** la mappa. Il campo di **ricerca** e il pulsante «Ripristina» (vedi `44-ricerca-e-filtri.md`).
 - **A sinistra** la barra degli strati con cinque tab: «Base cartografica», «Layer», «RNDT», «I miei layer», «Filtri» (vedi `45-barra-strati-legende-e-ordine.md`).
 - **A destra** la barra dei pannelli: «Scheda» (si apre con un clic sulla mappa), «RNDT», «Geoimage», «Tema».
-- **In alto a destra** la barra degli strumenti: vista iniziale, tabella dei dati, vista 3D, strati in 3D, catalogo RNDT, schermo intero, stampa, condividi, Street View, tema chiaro/scuro.
+- **In alto a destra** la barra degli strumenti, verticale: vista iniziale, posizione, vista 3D, Street View, strati in 3D, tabella dei dati, catalogo RNDT, schermo intero, Talia, tema chiaro/scuro. La freccia in cima la allarga e mostra il nome di ogni pulsante.
 - **In basso** le legende degli strati accesi e il piè di pagina con l'avviso sul valore legale; sulla mappa c'è anche il cursore dello zoom.
 - **Su smartphone** una barra di quattro tab in basso (Mappa, Strati, Aggiungi, Menu).
 

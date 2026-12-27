@@ -54,10 +54,6 @@ test('a pila aperta è spento anche il tasto Tabella del telefono', () => {
   assert.match(pagina(), /for \(const b of \[btnTabella, btnSv, btnTabellaM\]\) b\.disabled = !visibile;/);
 });
 
-test('tablet in verticale: la barra degli strumenti va a capo invece di uscire dalla mappa', () => {
-  assert.match(leggi('css/spaccato.css'), /@media \(min-width: 721px\) and \(max-width: 860px\) \{\s*body\.spaccato #barra-strumenti \{ flex-wrap: wrap;/);
-});
-
 test('«apri questo luogo» di Talia: chiude la pila, apre la scheda e non tocca cerchio e zone', () => {
   assert.match(leggi('js/core/scheda.js'), /map\.fire\('click', \{ point: map\.project\(lngLat\), lngLat, luogo: true \}\)/);
   assert.match(leggi('js/core/analisi-territorio.js'), /!cliccabile\(e\)/);

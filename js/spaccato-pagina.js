@@ -168,7 +168,7 @@ new MutationObserver(() => btnChat.setAttribute('aria-pressed', String(!$('chatb
 
 // Telefono: la barra di destra non c'è, i pannelli si aprono dal foglio «Strati»
 const btnTabellaM = Object.assign(document.createElement('button'), { type: 'button', id: 'btn-tabella-m', className: 'btn-pannello-mobile', title: t('html.btn.tabella') });
-btnTabellaM.innerHTML = `${btnTabella.innerHTML}<span class="et">${t('tab.tabella')}</span>`;
+btnTabellaM.innerHTML = `${btnTabella.querySelector('svg').outerHTML}<span class="et">${t('tab.tabella')}</span>`;
 btnTabellaM.addEventListener('click', () => { document.body.classList.remove('strati-aperti'); window.dt.tabella.apri(); });
 const ripiega = si => {
   $('sp-nav').classList.toggle('sp-ripiegato', si);

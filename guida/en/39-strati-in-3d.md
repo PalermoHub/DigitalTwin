@@ -2,11 +2,11 @@
 
 ## What «Layers in 3D» is
 
-Keywords: layers in 3D, stack, separated layers, Palermo in layers, 3D view of the layers, in development, beta, stacked layers.
+Keywords: layers in 3D, stack, separated layers, Palermo in layers, 3D view of the layers, stacked layers.
 
-Typical questions: What does the «Layers in 3D» button do? Can I see the layers separated one above the other? Why is it in development?
+Typical questions: What does the «Layers in 3D» button do? Can I see the layers separated one above the other?
 
-The **«Layers in 3D»** button opens the page **«Palermo in layers»** with the map's **active** layers, together with their opacity and filters. There you choose a portion of the city and the layers become a **stack** of planes above the aerial photo, to be turned with the mouse or a finger. The feature is in development (β badge).
+The **«Layers in 3D»** button opens the page **«Palermo in layers»** with the map's **active** layers, together with their opacity and filters. There you choose a portion of the city and the layers become a **stack** of planes above the aerial photo, to be turned with the mouse or a finger.
 
 The button is in the toolbar (on a smartphone in the «Layers» sheet). It is off until at least one layer is on; the hint then says «Turn on at least one layer to see it in 3D».
 

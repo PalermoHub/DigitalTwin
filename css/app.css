@@ -677,8 +677,6 @@ dialog li { margin: 4px 0; }
   body { --scheda-l: var(--rail-w); }
   body:has(#scheda:not([hidden]):not(.collassato), #rndt-pannello:not([hidden]):not(.collassato), #geoimage-pannello:not([hidden]):not(.collassato), #tema-ui-pannello:not([hidden]):not(.collassato), #chatbot-pannello:not([hidden]):not(.collassato)) { --scheda-l: calc(var(--scheda-w) + var(--rail-w)); }
   #barra-strumenti, #area-ricerca, #pannello { left: calc((100% - var(--scheda-l)) / 2); transition: left var(--t-media) ease; }
-  /* la barra non esce mai dalla mappa visibile: se non ci sta, scorre di lato */
-  #barra-strumenti { max-width: calc(100% - var(--scheda-l) - 16px); overflow-x: auto; scrollbar-width: none; }
 }
 /* schermi medi: lo slider (che il badge già ripete) lascia posto alla barra; con la scheda aperta la legenda sale sopra la ricerca */
 @media (min-width: 721px) and (max-width: 1180px) { .zoom-wrap { display: none; } }
@@ -692,12 +690,7 @@ dialog li { margin: 4px 0; }
   .scheda-espandi { display: flex; }
   #area-ricerca { bottom: calc(8px + env(safe-area-inset-bottom, 0px)); width: calc(100% - 16px); }
   #legende { bottom: 120px; left: 64px; }
-  #barra-strumenti {
-    top: 8px; bottom: auto; left: 8px; transform: none; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px;
-    max-height: calc(100% - 72px); overflow-y: auto; border-radius: var(--r-md);
-  }
-  #barra-strumenti > button, #barra-gruppi button { width: 56px; height: auto; min-height: 44px; padding: 4px 0; flex-direction: column; gap: 2px; border-radius: var(--r-md); }
-  #barra-strumenti .et { display: block; font-size: var(--fs-2xs); font-weight: 600; line-height: 1; }
+  #barra-gruppi button { width: 56px; height: auto; min-height: 44px; padding: 4px 0; flex-direction: column; gap: 2px; border-radius: var(--r-md); }
   #barra-gruppi { flex-direction: column; gap: 4px; }
   .barra-sep { width: 26px; height: 1px; }
   .zoom-wrap, #zoom-badge { display: none; }
@@ -924,15 +917,69 @@ dialog li { margin: 4px 0; }
   background: var(--text); color: var(--surface); font-size: var(--fs-2xs); font-weight: 700; line-height: 18px; text-align: center;
 }
 
+/* Barra verticale «a vetro» (stile preso da «Catasto dei soprassuoli percorsi dal fuoco»): chiusa mostra le icone e il
+   suggerimento a sinistra; estesa (.esteso) anche le etichette e i titoli delle sezioni. Colori dai token del tema. */
 #barra-strumenti {
   position: fixed; z-index: var(--z-barra); top: 12px; left: auto; right: calc(var(--scheda-l) + 12px); transform: none; max-width: none; overflow: visible;
-  display: flex; align-items: center; gap: 4px; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none;
+  isolation: isolate; display: flex; flex-direction: column; align-items: stretch; gap: 2px; width: 48px; padding: 5px; border-radius: 24px;
+  background: color-mix(in srgb, var(--surface) 62%, transparent); border: 1px solid color-mix(in srgb, var(--surface) 70%, var(--border-ui));
+  -webkit-backdrop-filter: blur(14px) saturate(1.9) brightness(1.05); backdrop-filter: blur(14px) saturate(1.9) brightness(1.05);
+  box-shadow: inset 0 1.5px 0 rgb(255 255 255 / calc(.95 * var(--lv))), inset 1.5px 0 0 rgb(255 255 255 / calc(.55 * var(--lv))), inset 0 -1px 0 rgb(255 255 255 / calc(.4 * var(--lv))),
+    inset 0 18px 26px -14px rgb(255 255 255 / calc(.55 * var(--lv))), var(--ombra);
+  --lv: 1; --bx: 50%; --by: 50%;
 }
-/* stessi pulsanti tondi della scheda: 36 px, filo sottile, icone da 18 px, hover ambra */
-#barra-strumenti button { width: 36px; height: 36px; border: 1px solid var(--border); background: var(--surface); box-shadow: var(--ombra); transition: background var(--t-rapida), border-color var(--t-rapida), color var(--t-rapida); }
-#barra-strumenti button svg { width: 18px; height: 18px; }
-#barra-strumenti button:hover { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-strong); }
-#barra-strumenti button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+:root[data-tema="scuro"] #barra-strumenti { --lv: .2; }
+#barra-strumenti::after { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; background: linear-gradient(158deg, rgb(255 255 255 / calc(.6 * var(--lv))) 0, rgb(255 255 255 / 0) 26%); }
+@supports not (backdrop-filter: blur(1px)) { #barra-strumenti { background: var(--surface); } }
+#barra-strumenti.esteso { width: 208px; }
+#barra-strumenti button {
+  position: relative; display: flex; align-items: center; justify-content: center; gap: 12px; flex: none; width: 100%; height: 36px; padding: 0;
+  border: 0; border-radius: 18px; background: none; box-shadow: none; color: var(--text); font: inherit; font-size: var(--fs-xs); font-weight: 600; white-space: nowrap; cursor: pointer;
+  --mx: 50%; --my: 50%; transition: background-color var(--t-rapida), color var(--t-rapida);
+}
+#barra-strumenti.esteso button { justify-content: flex-start; padding: 0 9px; }
+#barra-strumenti button svg, #barra-strumenti .bm-ico { flex: none; width: 18px; height: 18px; }
+#barra-strumenti .bm-ico { font-size: var(--fs-2xs); font-weight: 700; line-height: 18px; text-align: center; }
+#barra-strumenti .bm-et { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; text-align: left; }
+#barra-strumenti:not(.esteso) .bm-et { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+/* hover ambra trasparente, voce attiva ambra piena */
+#barra-strumenti button:not(:disabled):hover { background-color: var(--accent-soft); color: var(--text); }
+#barra-strumenti button[aria-pressed="true"] { background-color: var(--accent); color: var(--accent-ink); }
+#barra-strumenti button:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+@media (hover: hover) and (pointer: fine) {
+  #barra-strumenti:hover { background-image: radial-gradient(9rem circle at var(--bx) var(--by), var(--accent-soft), transparent 75%); }
+  #barra-strumenti button:not([aria-pressed="true"]):not(:disabled):hover { background-image: radial-gradient(3.5rem circle at var(--mx) var(--my), var(--accent-soft), transparent 80%); }
+  #barra-strumenti:not(.esteso) button[data-tip]:hover::before, #barra-strumenti:not(.esteso) button[data-tip]:focus-visible::before {
+    content: attr(data-tip); position: absolute; right: calc(100% + 10px); top: 50%; transform: translateY(-50%); width: max-content; max-width: 240px; padding: 4px 10px;
+    border-radius: 8px; background: var(--text); color: var(--surface); box-shadow: var(--ombra); font-size: var(--fs-2xs); font-weight: 600; line-height: 1.35; white-space: normal; text-align: left; pointer-events: none; }
+}
+#barra-strumenti:not(.esteso) button[aria-pressed="true"]::after { content: ''; position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--text); border: 1.5px solid var(--surface); }
+/* sezioni: filo sottile a barra chiusa, anche il titolo a barra estesa */
+#barra-strumenti .bm-sez { margin-top: 3px; padding-top: 3px; border-top: 1px solid color-mix(in srgb, var(--text) 13%, transparent); }
+#barra-strumenti .bm-sez-t { display: none; margin: 2px 9px; font-size: var(--fs-2xs); font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--text-muted); white-space: nowrap; }
+#barra-strumenti.esteso .bm-sez-t { display: block; }
+#barra-strumenti .bm-lato svg { transition: transform var(--t-rapida); }
+#barra-strumenti.esteso .bm-lato svg { transform: rotate(180deg); }
+/* schermi bassi: pulsanti più piccoli e zoom ridotto al numero, così la colonna non tocca il riquadro dello zoom */
+@media (min-width: 721px) and (max-height: 820px) {
+  #barra-strumenti { gap: 1px; }
+  #barra-strumenti button { height: 30px; }
+  #barra-strumenti .bm-sez { margin-top: 1px; padding-top: 1px; }
+  #barra-strumenti.esteso .bm-sez-t { display: none; }
+  body #zoom-box .zoom-wrap { display: none; }
+}
+@media (min-width: 721px) and (max-height: 880px) { body:has(#barra-strumenti.esteso) #zoom-box .zoom-wrap { display: none; } }
+/* tabella aperta: la colonna finisce sopra la tabella e scorre; lo zoom (che salirebbe contro la barra) si fa da parte */
+@media (min-width: 721px) {
+  body:has(#tabella-dati:not([hidden])) #barra-strumenti { max-height: calc(100dvh - var(--tabella-h) - 124px); overflow-y: auto; scrollbar-width: none; }
+  body:has(#tabella-dati:not([hidden])) #zoom-box { display: none; }
+}
+/* finestre molto basse (telefono in orizzontale): la colonna scorre, senza suggerimenti (verrebbero tagliati) né zoom */
+@media (min-width: 721px) and (max-height: 600px) {
+  #barra-strumenti { max-height: calc(100dvh - 120px); overflow-y: auto; scrollbar-width: none; }
+  #barra-strumenti button::before { display: none !important; }
+  body #zoom-box { display: none; }
+}
 
 #legende-box { position: fixed; z-index: var(--z-mappa-ui); left: calc(var(--sx) + 12px); bottom: 28px; width: 260px; max-width: calc(100% - var(--sx) - 20px); background: var(--surface); border: 1px solid var(--border-ui); border-radius: var(--r-md); box-shadow: var(--ombra); }
 #legende-box:not(:has(#legende > :not([hidden]):not(.legenda-vuota))) { display: none; }
@@ -996,9 +1043,6 @@ details.scheda-sez > summary { display: flex; align-items: center; gap: 6px; min
     background: var(--surface); border: 1px solid var(--border-ui); border-radius: var(--r-pill); box-shadow: var(--ombra); color: var(--text); font-weight: 600; font-size: var(--fs-sm);
   }
   #pannello { top: 64px; bottom: auto; left: 8px; right: 8px; width: auto; transform: none; max-height: 45%; z-index: calc(var(--z-foglio) + 1); }
-  #barra-strumenti { top: 12px; right: 12px; left: auto; max-height: none; flex-direction: row; align-items: center; gap: 8px; padding: 0; overflow: visible; background: none; border: 0; border-radius: 0; box-shadow: none; }
-  #barra-strumenti > button { width: 44px; height: 44px; min-height: 44px; padding: 0; flex-direction: row; background: var(--surface); border: 1px solid var(--border-ui); border-radius: 50%; box-shadow: var(--ombra); }
-  #barra-strumenti .et { display: none; }
   #legende-box { --legende-bottom: 72px; --legende-alto: 112px; left: 8px; bottom: 72px; width: 220px; }
 
   #scheda { top: auto; bottom: 64px; left: 0; right: 0; width: auto; max-height: none; border-width: 1px 0 0; border-radius: var(--r-lg) var(--r-lg) 0 0; box-shadow: 0 -8px 32px rgba(0, 0, 0, .2); }
@@ -1058,7 +1102,6 @@ details.scheda-sez > summary { display: flex; align-items: center; gap: 6px; min
   #avvisi button { width: 44px; height: 44px; }
   #cerca-filtri { height: 44px; margin-right: 2px; }
   #cerca-ripristina { width: 44px; height: 44px; }
-  #barra-strumenti button { width: 44px; height: 44px; }
   .sotto-pannello label, #pannello-filtri label { min-height: 36px; display: flex; align-items: center; gap: 8px; }
   #pannello-filtri label > span { flex: 0 0 8.5em; } /* etichette della stessa larghezza: le tendine partono dallo stesso punto e hanno la stessa lunghezza */
   #pannello-filtri label select { flex: 1; min-width: 0; width: auto; }
@@ -1134,7 +1177,7 @@ label.sotto-voce:has(input:checked) .occhio { box-shadow: none; }
 .tema-azioni { display: flex; flex-wrap: wrap; gap: 6px; }
 .tema-msg { margin: 0; min-height: 1em; font-size: var(--fs-xs); color: var(--text-muted); }
 .strato-opacita output { text-align: right; font-variant-numeric: tabular-nums; }
-#strati-chip { position: fixed; z-index: var(--z-mappa-ui); top: 14px; left: calc(var(--sx) + 12px); right: calc(var(--scheda-l) + 240px); display: flex; flex-wrap: nowrap; gap: 6px; overflow: hidden; pointer-events: none; }
+#strati-chip { position: fixed; z-index: var(--z-mappa-ui); top: 14px; left: calc(var(--sx) + 12px); right: calc(var(--scheda-l) + 72px); display: flex; flex-wrap: nowrap; gap: 6px; overflow: hidden; pointer-events: none; }
 #strati-chip:empty { display: none; }
 .strato-chip { pointer-events: auto; flex: none; max-width: 180px; height: 32px; padding: 0 8px 0 12px; display: inline-flex; align-items: center; gap: 6px; background: var(--surface); border: 1px solid var(--border-ui); border-radius: var(--r-pill); box-shadow: var(--ombra); color: var(--text); font-size: var(--fs-sm); font-weight: 600; white-space: nowrap; }
 .strato-chip span { overflow: hidden; text-overflow: ellipsis; }
@@ -1934,7 +1977,11 @@ body:has(#rndt-pannello:not([hidden]):not(.collassato), #geoimage-pannello:not([
   .invito-clic p { text-align: center; }
 
   /* strumenti della mappa: colonna a destra sotto la ricerca; tema scuro e catalogo RNDT stanno nei tab */
-  #barra-strumenti { top: 68px; right: 12px; left: auto; flex-direction: column; align-items: center; gap: 8px; }
+  #barra-strumenti, #barra-strumenti.esteso { top: 68px; right: 12px; left: auto; width: 56px; max-height: none; border-radius: 28px; }
+  #barra-strumenti button, #barra-strumenti.esteso button { width: 44px; height: 44px; justify-content: center; padding: 0; border-radius: 22px; }
+  #barra-strumenti .bm-lato, #barra-strumenti .bm-lato + .bm-sez { display: none; }
+  #barra-strumenti .bm-et, #barra-strumenti.esteso .bm-et { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+  #barra-strumenti.esteso .bm-sez-t { display: none; }
   #barra-strumenti > #btn-rndt, #barra-strumenti > #btn-tema { display: none; }
 
   /* modalità emergenza (Piano di emergenza acceso): barra con Mappa, Home, GPS, Talia ed Esci, nessuno strumento sulla mappa, solo la scheda dell'area */
@@ -2399,10 +2446,6 @@ body.nav3d #legende-box { bottom: calc(var(--footer-h, 36px) + 182px); }
 
 /* la scheda del luogo (e il rail per riaprirla) si aprono sopra la scena 3D */
 
-/* «in sviluppo»: targhetta nella scena, bollino β sul pulsante */
-.strati3d-beta { padding: 3px 9px; border-radius: var(--r-pill); border: 1px solid var(--accent); color: var(--accent); font-size: var(--fs-3xs); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; pointer-events: auto; cursor: help; }
-.strati3d-beta--mini { padding: 0 5px; text-transform: none; font-size: var(--fs-3xs); line-height: 1.4; cursor: inherit; }
-#barra-strumenti #btn-strati3d .strati3d-bollino { position: absolute; top: -5px; right: -6px; min-width: 15px; height: 15px; padding: 0 3px; border-radius: 8px; background: var(--accent); color: var(--accent-ink); font-size: 10px; font-weight: 700; line-height: 15px; text-align: center; }
 #barra-strumenti #btn-strati3d { background: var(--tre-d); border-color: var(--tre-d); color: var(--tre-d-ink); }
 #barra-strumenti #btn-strati3d:hover:not(:disabled) { background: color-mix(in srgb, var(--tre-d) 85%, #000); color: var(--tre-d-ink); }
 #barra-strumenti #btn-strati3d[aria-pressed="true"] { box-shadow: 0 0 0 3px color-mix(in srgb, var(--tre-d) 35%, transparent); }

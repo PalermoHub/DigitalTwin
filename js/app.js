@@ -226,7 +226,7 @@ map.once('style.load', async () => {
   // telefono con il Piano di emergenza acceso: barra con soli Mappa e Talia (il resto lo nasconde il CSS)
   apriTalia = () => { tab.imposta(null); rail.commuta('chatbot'); };
   const foglioPs = creaFoglioPs(document, { leggi: elencoPs, aggiorna: () => leggiPronto() });
-  const iconeEmergenza = { ps: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v15M2 21h20M12 9v6M9 12h6"/></svg>', home: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M8 8.5h5v4H8z"/></svg>', gps: document.getElementById('btn-posizione').innerHTML, condividi: document.getElementById('btn-condividi').innerHTML, talia: ICONE_RAIL.chatbot, esci: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>' };
+  const iconeEmergenza = { ps: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v15M2 21h20M12 9v6M9 12h6"/></svg>', home: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M8 8.5h5v4H8z"/></svg>', gps: document.querySelector('#btn-posizione svg').outerHTML, condividi: document.getElementById('btn-condividi').innerHTML, talia: ICONE_RAIL.chatbot, esci: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>' };
   const zoomMinimoNormale = map.getMinZoom();
   const rischiAccesi = () => map.getStyle().layers.some(l => l.id.startsWith('pai-') && !l.id.endsWith('-hit') && map.getLayoutProperty(l.id, 'visibility') === 'visible');
   const aggiornaZoomMinimo = () => map.setMinZoom(inModoEmergenza() ? zoomMinimoEmergenza(rischiAccesi()) : zoomMinimoNormale);
@@ -299,7 +299,7 @@ map.once('style.load', async () => {
   document.getElementById('barra-gruppi').append(btnTabella);
   // strati in 3D: dalla barra strumenti e, su mobile, dal foglio Strati; aprono lo Spaccato
   const btnStrati3d = Object.assign(document.createElement('button'), { type: 'button', id: 'btn-strati3d-m', className: 'btn-pannello-mobile' });
-  btnStrati3d.innerHTML = `${document.getElementById('btn-strati3d').querySelector('svg').outerHTML.replace(/width="\d+" height="\d+"/, 'width="22" height="22"')}<span class="et">${t('tab.strati3d')} <span class="strati3d-beta strati3d-beta--mini">β</span></span>`;
+  btnStrati3d.innerHTML = `${document.getElementById('btn-strati3d').querySelector('svg').outerHTML.replace(/width="\d+" height="\d+"/, 'width="22" height="22"')}<span class="et">${t('tab.strati3d')}</span>`;
   btnStrati3d.addEventListener('click', () => tab.imposta(null), { capture: true });
   document.getElementById('barra-gruppi').append(btnStrati3d);
   collegaTasto3d(map, [document.getElementById('btn-strati3d'), btnStrati3d]);

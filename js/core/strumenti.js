@@ -19,8 +19,46 @@ export function collegaZoom(map) {
   mostra(map.getZoom());
 }
 
+// Aspetto della barra: apri/chiudi (ricordato nel browser), riflesso che segue il cursore e suggerimento laterale.
+function collegaBarra(barra) {
+  if (!barra) return;
+  const lato = document.getElementById('btn-barra');
+  const estendi = on => {
+    barra.classList.toggle('esteso', on);
+    if (!lato) return;
+    lato.setAttribute('aria-expanded', String(on));
+    lato.title = lato.ariaLabel = on ? t('barra.comprimi') : t('barra.espandi');
+    lato.querySelector('.bm-et').textContent = on ? t('barra.riduci') : '';
+  };
+  let aperta = false;
+  try { aperta = localStorage.getItem('dt-barra') === 'estesa'; } catch { /* storage non disponibile */ }
+  estendi(aperta);
+  lato?.addEventListener('click', () => {
+    const on = !barra.classList.contains('esteso');
+    estendi(on);
+    try { localStorage.setItem('dt-barra', on ? 'estesa' : 'chiusa'); } catch { /* storage non disponibile */ }
+  });
+  // il title nativo diventa il suggerimento disegnato dal CSS; altri moduli lo riscrivono (3D, tema, Street View): si osserva
+  const suggerimento = b => {
+    if (!b.title) return;
+    b.dataset.tip = b.title;
+    b.removeAttribute('title');
+  };
+  barra.querySelectorAll('button').forEach(suggerimento);
+  new MutationObserver(voci => voci.forEach(v => suggerimento(v.target))).observe(barra, { subtree: true, attributeFilter: ['title'] });
+  barra.addEventListener('pointermove', e => {
+    for (const [el, x, y] of [[barra, '--bx', '--by'], [e.target.closest('button'), '--mx', '--my']]) {
+      if (!el) continue;
+      const r = el.getBoundingClientRect();
+      el.style.setProperty(x, `${e.clientX - r.left}px`);
+      el.style.setProperty(y, `${e.clientY - r.top}px`);
+    }
+  }, { passive: true });
+}
+
 // Barra degli strumenti: vista iniziale, schermo intero, slider dello zoom sincronizzato con la mappa.
 export function collegaStrumenti(map) {
+  collegaBarra(document.getElementById('barra-strumenti'));
   const btnTema = document.getElementById('btn-tema');
   if (btnTema) collegaTema(btnTema);
   const btnSv = document.getElementById('btn-streetview');

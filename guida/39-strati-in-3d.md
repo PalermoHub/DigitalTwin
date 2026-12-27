@@ -2,11 +2,11 @@
 
 ## Cos'è «Strati in 3D»
 
-Parole chiave: strati in 3D, pila, layer separati, Palermo a strati, vista 3D degli strati, in sviluppo, beta, strati sovrapposti.
+Parole chiave: strati in 3D, pila, layer separati, Palermo a strati, vista 3D degli strati, strati sovrapposti.
 
-Domande tipiche: Cosa fa il pulsante «Strati in 3D»? Posso vedere i layer separati uno sopra l'altro? Perché è «In sviluppo»?
+Domande tipiche: Cosa fa il pulsante «Strati in 3D»? Posso vedere i layer separati uno sopra l'altro?
 
-Il pulsante **«Strati in 3D»** apre la pagina **«Palermo a strati»** con i layer **accesi** della mappa, insieme a opacità e filtri. Lì si sceglie la porzione di città e i layer diventano una **pila** di piani sovrapposti sopra la foto aerea, da girare con il mouse o con il dito. La funzione è in sviluppo (bollino β).
+Il pulsante **«Strati in 3D»** apre la pagina **«Palermo a strati»** con i layer **accesi** della mappa, insieme a opacità e filtri. Lì si sceglie la porzione di città e i layer diventano una **pila** di piani sovrapposti sopra la foto aerea, da girare con il mouse o con il dito.
 
 Il pulsante è nella barra degli strumenti (da smartphone nel foglio «Strati»). È spento finché non c'è almeno un layer acceso; in quel caso il suggerimento dice «Accendi almeno un layer per vederlo in 3D».
 

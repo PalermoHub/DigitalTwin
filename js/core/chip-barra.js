@@ -17,6 +17,12 @@ export function evitaBarra(fila, barra) {
   const icone = [...barra.querySelectorAll('button')].filter(b => !b.hidden && b.offsetParent).map(b => b.getBoundingClientRect());
   const chip = [...fila.children].map(c => c.getBoundingClientRect());
   if (!icone.length || !sovrapposti(chip, icone)) return;
+  // barra verticale: la fila le lascia posto di lato; scendere sotto la colonna la porterebbe a metà mappa
+  const riquadro = barra.getBoundingClientRect();
+  if (riquadro.height > riquadro.width) {
+    fila.style.right = `calc(var(--scheda-l) + ${Math.round(riquadro.width) + 24}px)`; // i18n-ok: CSS
+    return;
+  }
   const sotto = Math.max(...icone.map(r => r.bottom));
   const ora = fila.getBoundingClientRect().top;
   fila.style.top = `${parseFloat(getComputedStyle(fila).top) + sotto + DISTANZA - ora}px`;
