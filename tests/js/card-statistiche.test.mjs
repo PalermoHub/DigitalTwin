@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { modelloCard, datiZona, inVista, conDivieto, senzaDoppioni, contaAree, asse } from '../../js/core/card-statistiche.js';
+import { modelloCard, datiZona, inVista, conDivieto, senzaDoppioni, contaAree, asse, senzaConfini } from '../../js/core/card-statistiche.js';
 
 const zona = {
   popolazione: { res23: 1000, res21: 1008, str23: 40 },
@@ -96,4 +96,9 @@ test('distinti contati una volta sola; media pesata, senza dati nessun numero', 
 test('il verso dell\'elenco sceglie l\'asse di scorrimento', () => {
   assert.equal(asse(true).pos, 'scrollLeft');
   assert.equal(asse(false).pos, 'scrollTop');
+});
+
+test('i confini accesi non fanno card', () => {
+  const s = [{ id: 'circoscrizioni' }, { id: 'quartieri' }, { id: 'upl' }, { id: 'scuole' }];
+  assert.deepEqual(senzaConfini(s).map(x => x.id), ['scuole']);
 });

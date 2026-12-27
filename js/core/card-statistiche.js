@@ -26,6 +26,8 @@ const CARD = {
 export const datiZona = (dati, { livello, chiave }) => (livello === '' ? dati.zone.citta : dati.zone[livello]?.[chiave]);
 
 const CONFINI = { circoscrizioni: 1, quartieri: 2, upl: 3 }; // parti della chiave UPL «Circ|Quartiere|UPL»
+// i confini non hanno un numero utile («Circoscrizioni 1»): niente card
+export const senzaConfini = strati => strati.filter(s => !(s.id in CONFINI));
 const POPOLAZIONE = ['coropletico', 'trend-popolazione'];
 const EDIFICI = ['edificato', 'edifici3d', 'edifici-foto'];
 const TERRE = 'terre-bruciate';
@@ -295,9 +297,7 @@ export function collegaCardStatistiche({ contenitore, zona, accesi, visibile, ca
   function riepilogo(vista, strati) {
     if (!vista) return [];
     return senzaDoppioni(modelloCard(vista.numeri), strati.map(x => x.id))
-      .map(c => corpo('card-stat', t(`card.${c.id}`), c.valore, {
-        unita: vista.stima && ['residenti', 'stranieri'].includes(c.id) ? t('card.stima') : '', dettaglio: c.nota ? testoNota(c.nota) : '',
-      }));
+      .map(c => corpo('card-stat', t(`card.${c.id}`), c.valore, { dettaglio: c.nota ? testoNota(c.nota) : '' }));
   }
 
   const lista = el('ul', 'card-stat-lista');
@@ -323,7 +323,7 @@ export function collegaCardStatistiche({ contenitore, zona, accesi, visibile, ca
       contenitore.hidden = false;
       return;
     }
-    const strati = accesi();
+    const strati = senzaConfini(accesi());
     richiedi('statistiche');
     richiedi('vista');
     const vista = dati.statistiche && dati.vista ? inVista(dati.vista, dati.statistiche, corrente, visibile) : null;
@@ -333,7 +333,7 @@ export function collegaCardStatistiche({ contenitore, zona, accesi, visibile, ca
     const nascondi = pulsante('card-stat-nascondi', '', t('card.chiudi'), () => imposta(true));
     nascondi.innerHTML = ICONE.nascondi;
     const testi = el('div', 'card-stat-testi');
-    testi.append(el('strong', null, nome), el('span', 'card-stat-nota', t('card.vista')));
+    testi.append(el('strong', null, nome), el('span', 'card-stat-ambito', t(vista?.stima ? 'card.vista.stima' : 'card.vista')));
     const gira = pulsante('card-stat-nascondi', '', t(orizzontale ? 'card.verticale' : 'card.orizzontale'), cambiaVerso);
     gira.innerHTML = orizzontale ? ICONE.inColonna : ICONE.inRiga;
     zonaEl.append(testi, gira, nascondi);
