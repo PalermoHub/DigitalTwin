@@ -28,7 +28,7 @@ Descrizione: «Cosa appare sopra la mappa». Contiene **cinque interruttori**, o
 - **«Mirino CAD»** («Due assi che seguono il mouse, come in AutoCAD»). **Acceso all'inizio.** Acceso, sulla mappa il puntatore del mouse diventa due assi a tutto schermo (rossi col tema chiaro, verdi con lo scuro), limitati alla parte di mappa libera dai pannelli. Mentre si trascina, si ruota o si inclina la mappa gli assi spariscono e torna il cursore. Col dito non compare. È diverso dal mirino nero che segna il punto cliccato.
 - **«Selezione automatica del territorio»** («Clic sui poligoni di circoscrizioni, quartieri e UPL per filtrare la zona»). **Spento all'inizio**, così il primo clic apre la scheda del luogo. Acceso, circoscrizioni, quartieri e UPL si evidenziano al passaggio del mouse (il cursore diventa un mirino) e un clic le sceglie come filtro di zona, accendendo il confine del livello successivo; spento, i poligoni non reagiscono. È lo stesso interruttore del tab Filtri (vedi `44-ricerca-e-filtri.md`).
 
-Il riepilogo a destra del titolo conta gli interruttori accesi su cinque: all'inizio **«4/5»**. Questa sezione non ha il pulsante «Ripristina predefiniti».
+Il riepilogo a destra del titolo conta gli interruttori accesi su cinque: all'inizio **«3/5»**. Questa sezione non ha il pulsante «Ripristina predefiniti».
 
 ---
 

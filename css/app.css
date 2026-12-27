@@ -330,7 +330,7 @@ dialog li { margin: 4px 0; }
 .chip-zona button { display: flex; align-items: center; justify-content: center; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--accent-ink) 18%, transparent); color: var(--accent-ink); font-size: var(--fs-2xs); }
 .chip-zona button:hover { background: color-mix(in srgb, var(--accent-ink) 35%, transparent); }
 .chip-zona .chip-passo { width: auto; height: auto; min-height: 24px; padding: 0 4px; border-radius: var(--r-xs); background: none; font: inherit; }
-.chip-zona .chip-togli { width: 24px; height: 24px; }
+.chip-zona .chip-togli { flex: none; width: 24px; height: 24px; }
 
 /* ==========================================================================
    Informazioni: pagina a tutta larghezza aperta dal menu in testata (non modale)
@@ -3126,5 +3126,5 @@ body.modo-emergenza #card-statistiche, body:has(.invito-clic) #card-statistiche 
 /* Desktop: chat e catalogo hanno già la loro voce nella barra di destra, nella barra strumenti sono doppioni */
 @media (min-width: 721px) {
   body:has(#rail-pannelli .rail-tab[data-pannello="chatbot"]) #barra-strumenti > #btn-chatbot,
-  body:has(#rail-pannelli .rail-tab[data-pannello="rndt"]) #barra-strumenti > #btn-rndt { display: none; }
+  body:not(.sp-aperta:not(.sp-layer)):has(#rail-pannelli .rail-tab[data-pannello="rndt"]) #barra-strumenti > #btn-rndt { display: none; }
 }

@@ -28,7 +28,7 @@ Description: «What appears over the map». It has **five switches**, each with 
 - **«CAD crosshair»** («Two axes that follow the mouse, like in AutoCAD»). **On at start.** When on, the mouse pointer over the map becomes two full-screen axes (red in the light theme, green in the dark one), limited to the part of the map not covered by panels. While you drag, rotate or tilt the map the axes disappear and the cursor comes back. It does not appear with a finger. It is different from the black crosshair marking the clicked point.
 - **«Automatic territory selection»** («Click the polygons of districts, neighbourhoods and UPLs to filter the area»). **Off at start**, so the first click opens the place card. When on, districts, neighbourhoods and UPLs highlight on hover (the cursor becomes a crosshair) and a click picks them as the area filter, switching on the next level's boundary; when off, the polygons do not react. It is the same switch as in the Filters tab (see `44-ricerca-e-filtri.md`).
 
-The summary on the right of the title counts the switches that are on out of five: at start **«4/5»**. This section has no «Restore defaults» button.
+The summary on the right of the title counts the switches that are on out of five: at start **«3/5»**. This section has no «Restore defaults» button.
 
 ---
 

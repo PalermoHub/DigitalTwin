@@ -20,7 +20,7 @@ Typical questions: Where are the controls? What is in the menu at the top? What 
 - **In the centre** the map. The **search** field and the «Reset» button (see `44-ricerca-e-filtri.md`).
 - **On the left** the layers bar with five tabs: «Basemap», «Layers», «RNDT», «My layers», «Filters» (see `45-barra-strati-legende-e-ordine.md`).
 - **On the right** the panels bar: «Profile» (it opens with a click on the map), «RNDT», «Geoimage», «Theme».
-- **At the top right** the vertical toolbar: initial view, my location, 3D view, Street View, layers in 3D, data table, RNDT catalogue, full screen, Talia, light/dark theme. The arrow at the top widens it and shows the name of each button.
+- **At the top right** the vertical toolbar: initial view, my location, 3D view, Street View, layers in 3D, data table, full screen, light/dark theme. The RNDT catalogue and Talia are in the right-hand bar (on a phone Talia stays in this toolbar and the catalogue is in the Layers sheet). The arrow at the top widens it and shows the name of each button.
 - **At the bottom** the legends of the layers that are switched on and the footer with the notice about legal value; on the map there is also the zoom slider.
 - **On a smartphone** a bar of four tabs at the bottom (Map, Layers, Add, Menu).
 

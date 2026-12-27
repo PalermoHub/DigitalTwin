@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { modelloCard, datiZona, inVista, conDivieto, senzaDoppioni, contaAree, asse, senzaConfini, ridotto } from '../../js/core/card-statistiche.js';
+import { modelloCard, datiZona, inVista, conDivieto, senzaDoppioni, contaAree, asse, senzaConfini, ridotto, azioneNascondi } from '../../js/core/card-statistiche.js';
 
 const zona = {
   popolazione: { res23: 1000, res21: 1008, str23: 40 },
@@ -107,4 +107,9 @@ test('con la scheda aperta il pannello è ridotto, finché non lo si espande', (
   assert.equal(ridotto(true, false), true);
   assert.equal(ridotto(true, true), false);
   assert.equal(ridotto(false, false), false);
+});
+
+test('espanso con la scheda aperta, la freccia in su rimpicciolisce senza salvare', () => {
+  assert.equal(azioneNascondi(true, true), 'riduci');
+  assert.equal(azioneNascondi(false, false), 'chiudi');
 });

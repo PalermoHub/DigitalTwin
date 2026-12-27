@@ -16,7 +16,7 @@ Parole chiave: aprire Talia, tab Talia, pulsante con il fumetto, barra di destra
 
 Domande tipiche: Dove trovo Talia? Come faccio una domanda a Talia? Come pulisco la conversazione?
 
-Il pulsante con il fumetto, nella barra degli strumenti in alto a destra, o il tab «Talia» della barra di destra aprono Talia. Si scrive la domanda nel campo in basso e si preme «Invia»; all'apertura Talia propone anche alcune domande da toccare. «Leggi tutto» espande una risposta lunga; se non trova nulla Talia lo dice e propone domande vicine; il cestino pulisce la conversazione.
+Il tab «Talia» della barra di destra (su telefono il pulsante con il fumetto) apre Talia. Si scrive la domanda nel campo in basso e si preme «Invia»; all'apertura Talia propone anche alcune domande da toccare. «Leggi tutto» espande una risposta lunga; se non trova nulla Talia lo dice e propone domande vicine; il cestino pulisce la conversazione.
 
 ---
 

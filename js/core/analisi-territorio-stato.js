@@ -11,7 +11,7 @@ const CAMPI = { circ: 'Circoscrizione', quart: 'Quartiere', upl: 'UPL' };
 export const livelloFigli = livello => (livello === '' ? LIVELLI[0] : LIVELLI[LIVELLI.indexOf(livello) + 1] ?? null);
 
 // Le zone della mappa si evidenziano e si scelgono con il clic? Sì se è acceso «Analizza il territorio»
-// oppure la «Selezione automatica del territorio» (zone-cliccabili.js, accesa di default).
+// oppure la «Selezione automatica del territorio» (zone-cliccabili.js, spenta di default).
 export function zoneCliccabili() {
   if (typeof document !== 'undefined' && document.getElementById('analisi-switch')?.getAttribute('aria-checked') === 'true') return true;
   return zoneAttive();

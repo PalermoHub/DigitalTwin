@@ -6,7 +6,7 @@ Parole chiave: layer RNDT, tab RNDT, barra di sinistra, pannello di sinistra, gr
 
 Domande tipiche: Dove trovo i layer che ho aggiunto dal catalogo RNDT? Come gestisco i layer RNDT nel pannello di sinistra? Cosa c'è nel tab RNDT della barra di sinistra?
 
-I layer aggiunti dal **Catalogo RNDT** si gestiscono nel tab **RNDT** della barra verticale di sinistra (gli altri tab sono «Base cartografica», «Layer», «I miei layer» e «Filtri»). Il gruppo si intitola **RNDT** e dice: «Dati aggiunti dal catalogo RNDT, anche richiamati dal salvataggio. Si aggiungono dal pulsante del catalogo nella barra strumenti.» Gli stessi layer compaiono anche tra gli **Argomenti**. Se non ne hai aggiunti, il gruppo dice «Nessun layer RNDT: cercalo nel catalogo.» In cima al gruppo c'è il pulsante **«＋ Dal catalogo RNDT»**, che apre il catalogo nella barra di destra (stesso effetto del pulsante «Catalogo RNDT: aggiungi dati alla mappa» nella barra degli strumenti).
+I layer aggiunti dal **Catalogo RNDT** si gestiscono nel tab **RNDT** della barra verticale di sinistra (gli altri tab sono «Base cartografica», «Layer», «I miei layer» e «Filtri»). Il gruppo si intitola **RNDT** e dice: «Dati aggiunti dal catalogo RNDT, anche richiamati dal salvataggio. Si aggiungono dal catalogo, nel tab RNDT della barra di destra.» Gli stessi layer compaiono anche tra gli **Argomenti**. Se non ne hai aggiunti, il gruppo dice «Nessun layer RNDT: cercalo nel catalogo.» In cima al gruppo c'è il pulsante **«＋ Dal catalogo RNDT»**, che apre il catalogo nella barra di destra (stesso effetto del tab RNDT della barra di destra).
 
 ---
 

@@ -26,6 +26,9 @@ const CARD = {
 // Con la scheda aperta resta solo la testata con la zona, salvo richiesta.
 export const ridotto = (schedaAperta, espansoInSessione) => schedaAperta && !espansoInSessione;
 
+// Espanso mentre la scheda è aperta, «nascondi» torna al ridotto: la preferenza salvata non si tocca.
+export const azioneNascondi = (schedaAperta, espansoInSessione) => (schedaAperta && espansoInSessione ? 'riduci' : 'chiudi');
+
 export const datiZona = (dati, { livello, chiave }) => (livello === '' ? dati.zone.citta : dati.zone[livello]?.[chiave]);
 
 const CONFINI = { circoscrizioni: 1, quartieri: 2, upl: 3 }; // parti della chiave UPL «Circ|Quartiere|UPL»
@@ -336,7 +339,10 @@ export function collegaCardStatistiche({ contenitore, zona, accesi, visibile, ca
     const voci = piccolo ? [] : [...riepilogo(vista, strati), ...strati.map(x => cardStrato(vista, x))];
     const nome = corrente.livello && LIVELLI.includes(corrente.livello) ? nomeBreve(corrente.livello, corrente.chiave) : t('analisi.radice');
     const zonaEl = el('li', 'card-stat card-stat--zona');
-    const nascondi = pulsante('card-stat-nascondi', '', t('card.chiudi'), () => imposta(true));
+    const riduce = azioneNascondi(schedaAperta(), espanso) === 'riduci';
+    const nascondi = pulsante('card-stat-nascondi', '', t(riduce ? 'card.riduci' : 'card.chiudi'), () => {
+      if (riduce) { espanso = false; disegna(); } else imposta(true);
+    });
     nascondi.innerHTML = ICONE.nascondi;
     const testi = el('div', 'card-stat-testi');
     testi.append(el('strong', null, nome), el('span', 'card-stat-ambito', t(vista?.stima ? 'card.vista.stima' : 'card.vista')));

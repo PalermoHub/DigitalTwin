@@ -6,7 +6,7 @@ Keywords: RNDT layers, RNDT tab, left-hand bar, left-hand panel, RNDT group, lay
 
 Typical questions: Where do I find the layers I added from the RNDT catalogue? How do I manage the RNDT layers in the left-hand panel? What is in the RNDT tab of the left-hand bar?
 
-The layers added from the **RNDT catalogue** are managed in the **RNDT** tab of the vertical left-hand bar (the other tabs are «Basemap», «Layers», «My layers» and «Filters»). The group is titled **RNDT** and says: «Data added from the RNDT catalogue, also restored from the saved state. They are added from the catalogue button in the toolbar.» The same layers also appear among the **Topics**. If you have not added any, the group says «No RNDT layers: look for one in the catalogue.» At the top of the group there is the **«＋ From the RNDT catalogue»** button, which opens the catalogue in the right-hand bar (same effect as the «RNDT catalogue: add data to the map» button in the toolbar).
+The layers added from the **RNDT catalogue** are managed in the **RNDT** tab of the vertical left-hand bar (the other tabs are «Basemap», «Layers», «My layers» and «Filters»). The group is titled **RNDT** and says: «Data added from the RNDT catalogue, also restored from the saved state. They are added from the catalogue, in the RNDT tab of the right-hand bar.» The same layers also appear among the **Topics**. If you have not added any, the group says «No RNDT layers: look for one in the catalogue.» At the top of the group there is the **«＋ From the RNDT catalogue»** button, which opens the catalogue in the right-hand bar (same effect as the RNDT tab of the right-hand bar).
 
 ---
 

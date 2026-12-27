@@ -16,7 +16,7 @@ Keywords: open Talia, Talia tab, speech-bubble button, right-hand bar, text fiel
 
 Typical questions: Where do I find Talia? How do I ask Talia a question? How do I clear the conversation?
 
-The speech-bubble button, in the toolbar at the top right, or the «Talia» tab of the right-hand bar open Talia. You type the question in the field at the bottom and press «Send»; on opening, Talia also offers a few questions to tap. «Read more» expands a long answer; if it finds nothing, Talia says so and suggests similar questions; the bin button clears the conversation.
+The «Talia» tab of the right-hand bar (on a phone, the speech-bubble button) opens Talia. You type the question in the field at the bottom and press «Send»; on opening, Talia also offers a few questions to tap. «Read more» expands a long answer; if it finds nothing, Talia says so and suggests similar questions; the bin button clears the conversation.
 
 ---
 
