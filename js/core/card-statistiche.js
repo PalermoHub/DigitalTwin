@@ -23,6 +23,9 @@ const CARD = {
   colonnine: conteggio('colonnine'),
 };
 
+// Con la scheda aperta resta solo la testata con la zona, salvo richiesta.
+export const ridotto = (schedaAperta, espansoInSessione) => schedaAperta && !espansoInSessione;
+
 export const datiZona = (dati, { livello, chiave }) => (livello === '' ? dati.zone.citta : dati.zone[livello]?.[chiave]);
 
 const CONFINI = { circoscrizioni: 1, quartieri: 2, upl: 3 }; // parti della chiave UPL «Circ|Quartiere|UPL»
@@ -190,13 +193,15 @@ const PERCORSI = {
 
 // `contenitore` = #card-statistiche; `accesi` restituisce [{ id, nome, spegni }]; `carica(percorso)` il JSON.
 // Ogni file si scarica solo quando serve a una card. Fuori dal desktop non scarica nulla.
-export function collegaCardStatistiche({ contenitore, zona, accesi, visibile, carica, storage = null, desktop = window.matchMedia(DESKTOP) }) {
+export function collegaCardStatistiche({ contenitore, zona, accesi, visibile, carica, storage = null, desktop = window.matchMedia(DESKTOP), scheda = null }) {
   let corrente = zona;
   const dati = {};
   const inCorso = {};
   let chiuse = false;
   const insiemi = {};
   let orizzontale = false;
+  let espanso = false; // vale finché la scheda resta aperta: non si salva
+  const schedaAperta = () => !!scheda && !scheda.hidden && !scheda.classList.contains('collassato');
   try { chiuse = storage?.getItem(CHIAVE_CARD) === '0'; orizzontale = storage?.getItem(CHIAVE_VERSO) === 'o'; } catch { /* storage bloccato */ }
   const verso = () => asse(orizzontale);
 
@@ -323,11 +328,12 @@ export function collegaCardStatistiche({ contenitore, zona, accesi, visibile, ca
       contenitore.hidden = false;
       return;
     }
-    const strati = senzaConfini(accesi());
+    const piccolo = ridotto(schedaAperta(), espanso);
+    const strati = piccolo ? [] : senzaConfini(accesi());
     richiedi('statistiche');
     richiedi('vista');
     const vista = dati.statistiche && dati.vista ? inVista(dati.vista, dati.statistiche, corrente, visibile) : null;
-    const voci = [...riepilogo(vista, strati), ...strati.map(x => cardStrato(vista, x))];
+    const voci = piccolo ? [] : [...riepilogo(vista, strati), ...strati.map(x => cardStrato(vista, x))];
     const nome = corrente.livello && LIVELLI.includes(corrente.livello) ? nomeBreve(corrente.livello, corrente.chiave) : t('analisi.radice');
     const zonaEl = el('li', 'card-stat card-stat--zona');
     const nascondi = pulsante('card-stat-nascondi', '', t('card.chiudi'), () => imposta(true));
@@ -336,17 +342,32 @@ export function collegaCardStatistiche({ contenitore, zona, accesi, visibile, ca
     testi.append(el('strong', null, nome), el('span', 'card-stat-ambito', t(vista?.stima ? 'card.vista.stima' : 'card.vista')));
     const gira = pulsante('card-stat-nascondi', '', t(orizzontale ? 'card.verticale' : 'card.orizzontale'), cambiaVerso);
     gira.innerHTML = orizzontale ? ICONE.inColonna : ICONE.inRiga;
-    zonaEl.append(testi, gira, nascondi);
+    if (piccolo) {
+      const espandi = pulsante('card-stat-nascondi', '', t('card.apri'), () => { espanso = true; disegna(); });
+      espandi.innerHTML = ICONE.giu;
+      zonaEl.append(testi, espandi);
+    } else zonaEl.append(testi, gira, nascondi);
     contenitore.classList.toggle('card-orizzontale', orizzontale);
     indietro.innerHTML = orizzontale ? ICONE.sinistra : ICONE.su;
     avanti.innerHTML = orizzontale ? ICONE.destra : ICONE.giu;
     lista.replaceChildren(zonaEl, ...voci);
     if (lista.parentNode !== contenitore) contenitore.replaceChildren(indietro, lista, avanti);
-    contenitore.hidden = voci.length === 0;
+    contenitore.hidden = !piccolo && voci.length === 0;
     aggiornaFrecce();
+    if (piccolo) indietro.hidden = avanti.hidden = true;
   }
 
   desktop.addEventListener?.('change', disegna);
+  if (scheda && typeof MutationObserver === 'function') {
+    let prima = schedaAperta();
+    new MutationObserver(() => {
+      const ora = schedaAperta();
+      if (ora === prima) return;
+      prima = ora;
+      if (!ora) espanso = false;
+      disegna();
+    }).observe(scheda, { attributes: true, attributeFilter: ['hidden', 'class'] });
+  }
   collegaTrascinamento(lista, verso);
   // la rotella verticale scorre anche il nastro orizzontale
   contenitore.addEventListener('wheel', e => {

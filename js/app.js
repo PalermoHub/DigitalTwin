@@ -268,6 +268,7 @@ map.once('style.load', async () => {
     contenitore: document.getElementById('card-statistiche'), zona: zone.corrente(),
     storage: (() => { try { return window.localStorage; } catch { return null; } })(),
     accesi: stratiAccesi,
+    scheda: document.getElementById('scheda'),
     visibile: (lon, lat) => {
       if (!map.getBounds().contains([lon, lat])) return false; // scarto rapido; poi lo schermo vero (rotazione, inclinazione)
       const { x, y } = map.project([lon, lat]);
