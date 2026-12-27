@@ -159,6 +159,7 @@ function mostra(contenitore, lngLat, dati, chiusura, adattaVista, pref, tabInizi
   const grafoBox = el('section', 'scheda-grafo');
   const grafoTesta = el('div', 'scheda-grafo-testa');
   grafoTesta.append(el('h3', null, tr('scheda.grafo.titolo')));
+  grafoTesta.title = tr('scheda.grafo.nota');
   const grafoAzioni = el('div', 'scheda-grafo-azioni');
   const grafoFinestra = el('button', 'scheda-grafo-toggle', tr('scheda.grafo.finestra'));
   grafoFinestra.type = 'button';
