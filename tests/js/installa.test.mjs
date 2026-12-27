@@ -2,10 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { collegaInstallazione, CHIAVE_INSTALLA } from '../../js/core/installa.js';
 
-function scenario({ dati = {}, telefono = true, app = false, ua = 'Android', search = '' } = {}) {
+function scenario({ dati = {}, telefono = true, app = false, ua = 'Android', search = '', coperto = false } = {}) {
+  dati['dt.visite'] ??= '1'; // non è la prima visita, salvo diversa indicazione
   const figli = [];
   const crea = () => ({ figli: [], ascolti: {}, addEventListener(t, f) { this.ascolti[t] = f; }, setAttribute() {}, append(...f) { this.figli.push(...f); }, remove() { const i = figli.indexOf(this); if (i >= 0) figli.splice(i, 1); } });
-  const doc = { createElement: crea, body: { append: e => figli.push(e) } };
+  const stato = { coperto };
+  const doc = { createElement: crea, body: { append: e => figli.push(e) }, querySelector: q => (stato.coperto && q.includes('#dt-consenso') ? {} : null) };
   const ascolti = {};
   const win = {
     matchMedia: q => ({ matches: q.includes('display-mode') ? app : telefono }),
@@ -14,7 +16,7 @@ function scenario({ dati = {}, telefono = true, app = false, ua = 'Android', sea
   const archivio = { getItem: k => dati[k] ?? null, setItem: (k, v) => { dati[k] = v; } };
   const timer = {};
   const opz = { ritardo: 5, adesso: (f, ms) => { timer.f = f; timer.ms = ms; } };
-  return { figli, doc, win, archivio, dati, ascolti, timer, opz };
+  return { stato, figli, doc, win, archivio, dati, ascolti, timer, opz };
 }
 const bottoni = s => s.figli[0].figli.at(-1).figli;
 
@@ -67,6 +69,29 @@ test('non compare su desktop né se il sito è già installato', () => {
 test('con ?installa=1 compare anche se spento, installato o su desktop', () => {
   const s = scenario({ telefono: false, app: true, dati: { [CHIAVE_INSTALLA]: '1' }, search: '?installa=1' });
   assert.ok(collegaInstallazione(s.doc, s.win, s.archivio, s.opz));
+  s.timer.f();
+  assert.equal(s.figli.length, 1);
+});
+
+test('alla prima visita non si propone: solo dalla seconda', () => {
+  const s = scenario({ dati: { 'dt.visite': '0' } });
+  assert.equal(collegaInstallazione(s.doc, s.win, s.archivio, s.opz), null);
+  assert.equal(s.dati['dt.visite'], '1');
+  assert.ok(collegaInstallazione(s.doc, s.win, s.archivio, s.opz));
+});
+
+test('con lo storage che lancia eccezioni vale come visita successiva', () => {
+  const s = scenario();
+  const rotto = { getItem() { throw new Error('bloccato'); }, setItem() { throw new Error('bloccato'); } };
+  assert.ok(collegaInstallazione(s.doc, s.win, rotto, s.opz));
+});
+
+test('se allo scadere c\'è ancora un avviso aperto, aspetta', () => {
+  const s = scenario({ coperto: true });
+  collegaInstallazione(s.doc, s.win, s.archivio, s.opz);
+  s.timer.f();
+  assert.equal(s.figli.length, 0);
+  s.stato.coperto = false;
   s.timer.f();
   assert.equal(s.figli.length, 1);
 });

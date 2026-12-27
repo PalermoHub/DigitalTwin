@@ -3,15 +3,17 @@ import assert from 'node:assert/strict';
 import { collegaInvito, CHIAVE_INVITO } from '../../js/core/invito.js';
 
 function scenario(dati = {}) {
+  dati['dt-consenso'] ??= 'no'; // cookie già scelti, salvo diversa indicazione (null = ancora da scegliere)
   const figli = [];
   const crea = () => ({ figli: [], ascolti: {}, addEventListener(t, f) { this.ascolti[t] = f; }, setAttribute() {}, append(...f) { this.figli.push(...f); }, remove() { const i = figli.indexOf(this); if (i >= 0) figli.splice(i, 1); } });
-  const doc = { createElement: crea, body: { append: e => figli.push(e) } };
+  const eventi = {};
+  const doc = { createElement: crea, body: { append: e => figli.push(e) }, addEventListener: (t, f) => { eventi[t] = f; }, removeEventListener: t => { delete eventi[t]; } };
   const ascolti = {};
   const map = { on: (t, f) => { ascolti[t] = f; }, off: t => { delete ascolti[t]; } };
   const archivio = { getItem: k => dati[k] ?? null, setItem: (k, v) => { dati[k] = v; } };
   const timer = { f: null, annullato: false };
   const opz = { adesso: (f, ms) => { timer.f = f; timer.ms = ms; return 1; }, annulla: () => { timer.annullato = true; } };
-  return { figli, map, ascolti, archivio, dati, timer, doc, opz };
+  return { eventi, figli, map, ascolti, archivio, dati, timer, doc, opz };
 }
 
 test('si mostra e sparisce al clic sulla mappa, senza ricordarlo: torna alla prossima apertura', () => {
@@ -69,4 +71,28 @@ test('senza storage funziona comunque', () => {
   assert.equal(s.figli.length, 1);
   s.ascolti.click();
   assert.equal(s.figli.length, 0);
+});
+
+test('aspetta la scelta sui cookie, poi compare', () => {
+  const s = scenario({ 'dt-consenso': null });
+  delete s.dati['dt-consenso'];
+  collegaInvito(s.map, s.doc, s.archivio, s.opz);
+  assert.equal(s.figli.length, 0);
+  s.eventi['dt:consenso']();
+  assert.equal(s.figli.length, 1);
+});
+
+test('un clic sulla mappa mentre aspetta lo annulla', () => {
+  const s = scenario();
+  delete s.dati['dt-consenso'];
+  collegaInvito(s.map, s.doc, s.archivio, s.opz);
+  s.ascolti.click();
+  assert.equal(s.eventi['dt:consenso'], undefined);
+  assert.equal(s.figli.length, 0);
+});
+
+test('con lo storage che lancia eccezioni compare subito', () => {
+  const s = scenario();
+  collegaInvito(s.map, s.doc, { getItem() { throw new Error('bloccato'); }, setItem() {} }, s.opz);
+  assert.equal(s.figli.length, 1);
 });

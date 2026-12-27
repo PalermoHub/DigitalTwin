@@ -3,6 +3,7 @@
 // Non compare se il sito è già aperto come app; «Non ora» o l'installazione riuscita lo spengono per sempre. Con ?installa=1 compare sempre (per provarlo).
 import { t } from './i18n.js';
 export const CHIAVE_INSTALLA = 'dt.installa.no';
+export const CHIAVE_VISITE = 'dt.visite';
 export const RITARDO_INSTALLA = 12000; // dopo l'invito a toccare la mappa, per non sovrapporli
 
 export function collegaInstallazione(doc, win, archivio, { ritardo = RITARDO_INSTALLA, adesso = (f, ms) => win.setTimeout(f, ms) } = {}) {
@@ -11,12 +12,20 @@ export function collegaInstallazione(doc, win, archivio, { ritardo = RITARDO_INS
   const app = win.matchMedia?.('(display-mode: standalone), (display-mode: fullscreen)').matches || win.navigator?.standalone === true;
   const telefono = win.matchMedia?.('(max-width: 720px), (pointer: coarse)').matches; // anche con «sito desktop» attivo sul telefono
   const forzato = /[?&]installa=1(&|$)/.test(win.location?.search ?? ''); // prova: mostra l'invito comunque
-  if (!forzato && (spento || app || !telefono)) return null;
+  let visite = 2; // senza storage non si sa: vale come visita successiva
+  try {
+    if (archivio) {
+      visite = (Number(archivio.getItem(CHIAVE_VISITE)) || 0) + 1;
+      archivio.setItem(CHIAVE_VISITE, String(visite));
+    }
+  } catch { visite = 2; }
+  if (!forzato && (spento || app || !telefono || visite < 2)) return null; // alla prima visita bastano cookie e invito
   let proposta = win.dtInstalla ?? null; // l'evento può arrivare prima di questo modulo: lo cattura un piccolo script in mappa.html
   win.addEventListener('beforeinstallprompt', e => { e.preventDefault(); proposta = e; });
   const ios = /iPhone|iPad|iPod/.test(win.navigator?.userAgent ?? '');
-  adesso(() => {
+  adesso(function proponi() {
     if (doc.querySelector?.('.invito-installa')) return;
+    if (!forzato && doc.querySelector?.('#dt-consenso, .invito-clic')) return adesso(proponi, ritardo); // un avviso per volta
     proposta = win.dtInstalla ?? proposta;
     const radice = doc.createElement('div');
     radice.className = 'invito-installa';

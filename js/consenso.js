@@ -45,6 +45,7 @@
     scrivi(v);
     if (banner) { banner.remove(); banner = null; }
     if (v === 'si') avviaAnalytics(); else fermaAnalytics();
+    document.dispatchEvent(new Event('dt:consenso')); // l'invito sulla mappa aspetta questa scelta
   }
 
   function mostra() {
