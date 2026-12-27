@@ -379,7 +379,7 @@ dialog li { margin: 4px 0; }
   .guida-pagina > .guida-indice li { margin: 4px 0; }
 }
 .guida-indice { margin: 0 0 14px; padding: 16px 18px; background: var(--surface-alt); border: 1px solid var(--border-ui); border-radius: var(--r-md); }
-.guida-indice ol { margin: 0; padding-left: 20px; font-size: var(--fs-md); line-height: 1.7; columns: 2 280px; }
+.guida-indice ol { margin: 0; padding-left: 20px; font-size: var(--fs-md); line-height: 1.7; columns: 2 280px; column-gap: 40px; } /* i numeri della seconda colonna stanno nello spazio tra le due */
 .info-sezione h2.pagina-sezione + .info-blocco { margin-top: 14px; }
 .guida-media { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 14px; }
 .guida-video { position: relative; display: block; min-width: 0; padding: 0; border: 1px solid var(--border); border-radius: var(--r-sm); overflow: hidden; background: linear-gradient(135deg, #0e141f, #24405f); cursor: pointer; aspect-ratio: 16 / 9; }
