@@ -1,18 +1,18 @@
 // «Selezione automatica del territorio»: i poligoni di circoscrizioni, quartieri e UPL si evidenziano al passaggio del mouse
-// e il clic li sceglie come filtro di zona. Acceso di default; la scelta resta in localStorage.
+// e il clic li sceglie come filtro di zona. Spento di default (il primo clic apre la scheda del luogo); la scelta resta in localStorage.
 // Lo stato è uno solo: l'interruttore del tab Opzioni e quello del tab Filtri si allineano con EVENTO_ZONE.
 import { t } from './i18n.js';
 
 export const CHIAVE_ZONE = 'dt-zone-cliccabili';
 export const EVENTO_ZONE = 'dt:zone-cliccabili'; // sul document a ogni cambio
 
-let attivo = true;
+let attivo = false;
 export const zoneAttive = () => attivo;
 
 export function caricaZone(storage = null) {
   let salvato = null;
   try { salvato = storage?.getItem(CHIAVE_ZONE); } catch { /* storage bloccato */ }
-  attivo = salvato !== '0'; // acceso di default
+  attivo = salvato === '1'; // spento di default
   if (typeof document !== 'undefined') document.dispatchEvent(new Event(EVENTO_ZONE));
   return attivo;
 }
