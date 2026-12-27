@@ -11,7 +11,7 @@ export function collegaZoom(map) {
   const badge = document.getElementById('zoom-badge');
   const mostra = z => {
     slider.value = z;
-    badge.textContent = Number.isInteger(z) ? String(z) : z.toFixed(1);
+    badge.textContent = z.toFixed(1);
   };
   [slider.min, slider.max] = ZOOM_SLIDER;
   slider.addEventListener('input', () => map.setZoom(+slider.value));

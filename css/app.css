@@ -1479,14 +1479,14 @@ label.strato.trascinato .strato-btn--trascina, .rndt-gruppo-riga.trascinato .str
 }
 .layer-sezione[open] { padding-bottom: 8px; }
 
-/* «Ordine layer in mappa»: una scheda con l'accento, perché si distingua dai gruppi di strati e si noti */
-.layer-sezione.ordine-strumento { margin: 8px 0 12px; border: 1px solid var(--accent); border-radius: var(--r-md); background: var(--accent-soft); }
+/* «Ordine layer in mappa»: una scheda neutra, l'accento resta sull'icona: i gruppi di strati pesano quanto lei */
+.layer-sezione.ordine-strumento { margin: 8px 0 12px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface-alt); }
 .ordine-strumento > summary { padding: 10px 12px; gap: 10px; }
 .ordine-strumento > summary::before { color: var(--accent-strong); }
 .ordine-ico { flex: none; display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: var(--r-pill); background: var(--accent); color: var(--accent-ink); }
 .ordine-testi { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-.ordine-strumento > summary h2 { flex: none; color: var(--accent-strong); font-weight: 700; }
-.ordine-strumento > summary:hover h2 { color: var(--accent-strong); }
+.ordine-strumento > summary h2 { flex: none; color: var(--text); font-weight: 700; }
+.ordine-strumento > summary:hover h2 { color: var(--text); }
 .ordine-sotto { color: var(--text-muted); font-size: var(--fs-xs); font-weight: 400; }
 .ordine-conta { flex: none; min-width: 20px; height: 20px; padding: 0 6px; border-radius: var(--r-pill); background: var(--accent); color: var(--accent-ink); font-size: var(--fs-2xs); font-weight: 700; line-height: 20px; text-align: center; }
 .ordine-conta[hidden] { display: none; }
@@ -1792,7 +1792,7 @@ body { grid-auto-rows: 0; } /* righe in più, se ce ne sono, non rubano spazio *
   box-sizing: border-box; min-height: 36px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 16px;
   background: var(--surface); border-top: 1px solid var(--border-ui); font-size: var(--fs-xs); color: var(--text-muted);
 }
-.piede-avviso { margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.piede-avviso { margin: 0; min-width: 0; padding-block: 4px; text-wrap: balance; } /* va a capo: «senza valore legale» non si tronca */
 .piede-avviso strong { color: var(--text); }
 #piede-coord { margin-left: auto; flex: none; font-family: ui-monospace, Consolas, monospace; font-weight: 500; }
 #piede-copyright { flex: 0 1 auto; min-width: 0; padding-block: 4px; }
@@ -3122,3 +3122,9 @@ body:has(#tabella-dati:not([hidden])) #card-statistiche { max-height: calc(100% 
 .card-orizzontale .card-stat-apri { margin-left: auto; }
 .card-stat-lista :is(button):focus-visible, .card-stat-freccia:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 body.modo-emergenza #card-statistiche, body:has(.invito-clic) #card-statistiche { display: none; } /* finché c'è il benvenuto, le card aspettano */
+
+/* Desktop: chat e catalogo hanno già la loro voce nella barra di destra, nella barra strumenti sono doppioni */
+@media (min-width: 721px) {
+  body:has(#rail-pannelli .rail-tab[data-pannello="chatbot"]) #barra-strumenti > #btn-chatbot,
+  body:has(#rail-pannelli .rail-tab[data-pannello="rndt"]) #barra-strumenti > #btn-rndt { display: none; }
+}
