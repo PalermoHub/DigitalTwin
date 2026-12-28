@@ -3115,13 +3115,14 @@ body:has(#tabella-dati:not([hidden])) #card-statistiche { max-height: calc(100% 
 /* verso orizzontale: un nastro in alto che parte da destra (zona) e si apre verso sinistra; `left` ne limita la lunghezza */
 #card-statistiche.card-orizzontale { left: calc(var(--sx) + 12px); width: auto; max-height: none; flex-direction: row; justify-content: flex-end; }
 .card-orizzontale .card-stat-lista { flex-direction: row-reverse; min-width: 0; }
-.card-orizzontale .card-stat { display: flex; flex-direction: column; align-items: stretch; gap: 2px; min-width: 112px; max-width: 208px; height: 86px; padding: 8px 14px; }
+.card-orizzontale .card-stat { display: flex; flex-direction: column; align-items: stretch; gap: 1px; min-width: 104px; max-width: 208px; height: 70px; padding: 5px 12px; }
 .card-orizzontale .card-stat + .card-stat { border-top: 0; border-right: 1px solid color-mix(in srgb, var(--text) 11%, transparent); }
 .card-orizzontale .card-stat--zona { left: auto; right: 0; flex-direction: row; align-items: center; max-width: 240px; }
-.card-orizzontale .card-stat-testa { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; height: 18px; }
+.card-orizzontale .card-stat-testa { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; height: 16px; }
 .card-orizzontale .card-stat-riga { display: flex; align-items: baseline; gap: 5px; white-space: nowrap; }
 .card-orizzontale :is(.card-stat-nome, .card-stat-unita, .card-stat-nota) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.card-orizzontale .card-stat-valore { font-size: 1.4rem; }
+.card-orizzontale .card-stat-valore { font-size: var(--fs-md); }
+.card-orizzontale :is(.card-stat-nome, .card-stat-unita, .card-stat-nota) { font-size: .7857rem; } /* 11 */
 .card-orizzontale .card-stat-barra { margin: 1px 0; }
 .card-orizzontale .card-stat-freccia { left: auto; top: 50%; bottom: auto; transform: translateY(-50%); }
 .card-orizzontale .card-stat-freccia--indietro { right: -8px; }
