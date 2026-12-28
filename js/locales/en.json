@@ -4527,6 +4527,8 @@
   "card.monumenti": "Monuments",
   "card.colonnine": "Charging points",
   "card.nota.variazione": "{n}% since 2021",
+  "card.nota.circoscrizione": "in {n} district",
+  "card.nota.circoscrizioni": "in {n} districts",
   "card.nota.quota": "{n}% of residents",
   "card.u.scuole": "schools",
   "card.u.seggi": "polling sites",

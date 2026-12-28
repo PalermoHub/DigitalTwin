@@ -9,8 +9,8 @@ const zona = {
 
 test('card nell\'ordine previsto, con lo zero mostrato', () => {
   const card = modelloCard(zona);
-  assert.deepEqual(card.map(c => c.id), ['residenti', 'stranieri', 'edifici', 'scuole', 'monumenti', 'colonnine']);
-  assert.equal(card.find(c => c.id === 'monumenti').valore, 0);
+  assert.deepEqual(card.map(c => c.id), ['residenti', 'stranieri', 'edifici']); // gli strati non entrano nel riepilogo di partenza
+  assert.equal(modelloCard({ edifici: { n: 0 } })[0].valore, 0);
 });
 
 test('variazione con un decimale e quota di stranieri sui residenti', () => {
@@ -20,7 +20,7 @@ test('variazione con un decimale e quota di stranieri sui residenti', () => {
 });
 
 test('zona senza una voce: la card si salta', () => {
-  assert.deepEqual(modelloCard({ scuole: { n: 1 } }).map(c => c.id), ['scuole']);
+  assert.deepEqual(modelloCard({ edifici: { n: 1 } }).map(c => c.id), ['edifici']);
   assert.deepEqual(modelloCard(undefined), []);
 });
 
@@ -41,7 +41,8 @@ const nessuna = { livello: '', chiave: '' };
 test('tutto sullo schermo: i totali, senza stime', () => {
   const v = inVista(vista, statistiche, nessuna, () => true);
   assert.equal(v.numeri.popolazione.res23, 140);
-  assert.equal(v.numeri.edifici.n, 6);
+  assert.deepEqual(modelloCard(v.numeri).find(c => c.id === 'edifici'), { id: 'edifici', valore: 6, nota: { chiave: 'circoscrizioni', valore: 2 } });
+  assert.deepEqual(inVista(vista, statistiche, nessuna, x => x < 2).conta('edificato').nota, { chiave: 'circoscrizione', valore: 1 });
   assert.equal(v.stima, false);
   assert.equal(v.conta('scuole').valore, 2);
   assert.equal(v.conta('upl').valore, 2);
@@ -71,7 +72,7 @@ test('terre bruciate: solo le particelle con divieto ancora attivo', () => {
 test('il riepilogo resta con i confini accesi e non ripete lo strato che dà già il numero', () => {
   const card = modelloCard(zona);
   assert.equal(senzaDoppioni(card, ['circoscrizioni']).length, card.length);
-  assert.deepEqual(senzaDoppioni(card, ['scuole', 'coropletico', 'edifici3d']).map(c => c.id), ['stranieri', 'monumenti', 'colonnine']);
+  assert.deepEqual(senzaDoppioni(card, ['scuole', 'coropletico', 'edifici3d']).map(c => c.id), ['stranieri']);
 });
 
 const aree = { upl: ['I|A|x', 'II|B|y'], strati: {
@@ -96,6 +97,8 @@ test('distinti contati una volta sola; media pesata, senza dati nessun numero', 
 test('il verso dell\'elenco sceglie l\'asse di scorrimento', () => {
   assert.equal(asse(true).pos, 'scrollLeft');
   assert.equal(asse(false).pos, 'scrollTop');
+  assert.deepEqual([asse(true).inizio, asse(true).segno], ['right', -1]); // il nastro parte da destra
+  assert.deepEqual([asse(false).inizio, asse(false).segno], ['top', 1]);
 });
 
 test('i confini accesi non fanno card', () => {

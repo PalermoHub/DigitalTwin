@@ -4527,6 +4527,8 @@
   "card.monumenti": "Monumenti",
   "card.colonnine": "Colonnine di ricarica",
   "card.nota.variazione": "{n}% dal 2021",
+  "card.nota.circoscrizione": "in {n} circoscrizione",
+  "card.nota.circoscrizioni": "in {n} circoscrizioni",
   "card.nota.quota": "{n}% dei residenti",
   "card.u.scuole": "scuole",
   "card.u.seggi": "sedi di seggio",

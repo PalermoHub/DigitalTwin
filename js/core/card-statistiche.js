@@ -12,15 +12,12 @@ export const CHIAVE_VERSO = 'dt-card-verso'; // 'o' = nastro orizzontale; altrim
 export const DESKTOP = '(min-width: 1000px)';
 
 const decimale = v => Math.round(v * 10) / 10;
-const conteggio = id => zona => (zona[id] ? { valore: zona[id].n } : null);
 
 const CARD = {
   residenti: ({ popolazione: p }) => p && { valore: p.res23, nota: p.res21 ? { chiave: 'variazione', valore: decimale(((p.res23 - p.res21) / p.res21) * 100) } : null },
   stranieri: ({ popolazione: p }) => p && { valore: p.str23, nota: p.res23 ? { chiave: 'quota', valore: decimale((p.str23 / p.res23) * 100) } : null },
-  edifici: conteggio('edifici'),
-  scuole: conteggio('scuole'),
-  monumenti: conteggio('monumenti'),
-  colonnine: conteggio('colonnine'),
+  // scuole, monumenti e colonnine compaiono solo con il loro strato acceso
+  edifici: ({ edifici: e }) => e && { valore: e.n, nota: e.circ ? { chiave: e.circ === 1 ? 'circoscrizione' : 'circoscrizioni', valore: e.circ } : null },
 };
 
 // Con la scheda aperta resta solo la testata con la zona, salvo richiesta.
@@ -101,22 +98,20 @@ export function inVista(vista, statistiche, zona, visibile) {
   });
   for (const k of Object.keys(pop)) pop[k] = Math.round(pop[k]);
   const quanti = id => vista.strati[id].filter(scelto).length;
+  // quante parti (circoscrizioni, quartieri, UPL) hanno edifici sullo schermo
+  const nomiVisti = id => new Set(vista.upl.filter((_, u) => viste[u]).map(k => k.split('|').slice(0, CONFINI[id]).slice(-1)[0])).size;
   const numeri = {
     popolazione: pop,
-    edifici: { n: viste.reduce((a, b) => a + b, 0) },
-    scuole: { n: quanti('scuole') }, monumenti: { n: quanti('monumenti') }, colonnine: { n: quanti('colonnine') },
+    edifici: { n: viste.reduce((a, b) => a + b, 0), circ: nomiVisti('circoscrizioni') },
   };
   return {
     numeri,
     stima,
     conta(id) {
       if (vista.strati[id]) return { valore: quanti(id), unita: id.startsWith('luoghi-osm-') ? 'luoghi' : id };
-      if (id in CONFINI) {
-        const nomi = vista.upl.filter((_, u) => viste[u]).map(k => k.split('|').slice(0, CONFINI[id]).slice(-1)[0]);
-        return { valore: new Set(nomi).size, unita: id };
-      }
+      if (id in CONFINI) return { valore: nomiVisti(id), unita: id };
       if (POPOLAZIONE.includes(id)) return { valore: pop.res23, unita: 'residenti', nota: CARD.residenti(numeri).nota, stima };
-      return EDIFICI.includes(id) ? { valore: numeri.edifici.n, unita: 'edifici' } : null;
+      return EDIFICI.includes(id) ? { valore: numeri.edifici.n, unita: 'edifici', nota: CARD.edifici(numeri).nota } : null;
     },
   };
 }
@@ -160,6 +155,7 @@ const ICONE = {
   inRiga: svg('M3 8h18v8H3zM9 8v8M15 8v8'),
   inColonna: svg('M8 3h8v18H8zM8 9h8M8 15h8'),
   nascondi: svg('M5 15l7-7 7 7'),
+  numeri: svg('M5 20V11M12 20V4M19 20v-6'),
 };
 
 // L'unità si scrive solo se aggiunge qualcosa al titolo («Scuole · 81 scuole» no, «Rischio · 1.186 ettari» sì).
@@ -182,10 +178,11 @@ function collegaTrascinamento(fila, verso) {
   fila.addEventListener('pointercancel', fine);
 }
 
-// Nomi delle proprietà da usare secondo il verso dell'elenco.
+// Nomi delle proprietà da usare secondo il verso dell'elenco. Il nastro orizzontale parte da destra (row-reverse):
+// scrollLeft va da 0 a valori negativi, `segno` dice da che parte si va avanti e `inizio` dove sta la zona.
 export const asse = orizzontale => (orizzontale
-  ? { punto: 'clientX', pos: 'scrollLeft', vista: 'clientWidth', tutto: 'scrollWidth', lato: 'left', fisso: 'offsetWidth' }
-  : { punto: 'clientY', pos: 'scrollTop', vista: 'clientHeight', tutto: 'scrollHeight', lato: 'top', fisso: 'offsetHeight' });
+  ? { punto: 'clientX', pos: 'scrollLeft', vista: 'clientWidth', tutto: 'scrollWidth', lato: 'left', inizio: 'right', segno: -1, fisso: 'offsetWidth' }
+  : { punto: 'clientY', pos: 'scrollTop', vista: 'clientHeight', tutto: 'scrollHeight', lato: 'top', inizio: 'top', segno: 1, fisso: 'offsetHeight' });
 
 const PERCORSI = {
   statistiche: 'territorio/zone-statistiche.json',
@@ -311,23 +308,26 @@ export function collegaCardStatistiche({ contenitore, zona, accesi, visibile, ca
   const lista = el('ul', 'card-stat-lista');
   const scorriDi = segno => () => {
     const a = verso();
-    lista.scrollBy({ [a.lato]: segno * lista[a.vista] * 0.8, behavior: 'smooth' });
+    lista.scrollBy({ [a.lato]: segno * a.segno * lista[a.vista] * 0.8, behavior: 'smooth' });
   };
   const indietro = pulsante('card-stat-freccia card-stat-freccia--indietro', '', t('card.indietro'), scorriDi(-1));
   const avanti = pulsante('card-stat-freccia card-stat-freccia--avanti', '', t('card.avanti'), scorriDi(1));
   // le frecce compaiono solo dal lato in cui c'è ancora qualcosa da vedere
   function aggiornaFrecce() {
     const a = verso();
-    indietro.hidden = lista[a.pos] <= 1;
-    avanti.hidden = lista[a.pos] >= lista[a.tutto] - lista[a.vista] - 1;
-    indietro.style.top = indietro.style.left = '';
-    indietro.style[a.lato] = `${Math.max(0, (lista.firstElementChild?.[a.fisso] ?? 0) - 12)}px`; // i18n-ok: CSS; dopo la zona, che resta ferma
+    const percorso = Math.abs(lista[a.pos]);
+    indietro.hidden = percorso <= 1;
+    avanti.hidden = percorso >= lista[a.tutto] - lista[a.vista] - 1;
+    indietro.style.top = indietro.style.right = '';
+    indietro.style[a.inizio] = `${Math.max(0, (lista.firstElementChild?.[a.fisso] ?? 0) - 12)}px`; // i18n-ok: CSS; dopo la zona, che resta ferma
   }
 
   function disegna() {
     if (!desktop.matches) { contenitore.hidden = true; return; }
     if (chiuse) {
-      contenitore.replaceChildren(pulsante('card-stat-apri', t('card.apri'), '', () => imposta(false)));
+      const apri = pulsante('card-stat-apri', '', t('card.apri'), () => imposta(false));
+      apri.innerHTML = ICONE.numeri;
+      contenitore.replaceChildren(apri);
       contenitore.hidden = false;
       return;
     }
@@ -343,19 +343,19 @@ export function collegaCardStatistiche({ contenitore, zona, accesi, visibile, ca
     const nascondi = pulsante('card-stat-nascondi', '', t(riduce ? 'card.riduci' : 'card.chiudi'), () => {
       if (riduce) { espanso = false; disegna(); } else imposta(true);
     });
-    nascondi.innerHTML = ICONE.nascondi;
+    nascondi.innerHTML = orizzontale ? ICONE.destra : ICONE.nascondi; // si richiude verso la zona
     const testi = el('div', 'card-stat-testi');
     testi.append(el('strong', null, nome), el('span', 'card-stat-ambito', t(vista?.stima ? 'card.vista.stima' : 'card.vista')));
     const gira = pulsante('card-stat-nascondi', '', t(orizzontale ? 'card.verticale' : 'card.orizzontale'), cambiaVerso);
     gira.innerHTML = orizzontale ? ICONE.inColonna : ICONE.inRiga;
     if (piccolo) {
       const espandi = pulsante('card-stat-nascondi', '', t('card.apri'), () => { espanso = true; disegna(); });
-      espandi.innerHTML = ICONE.giu;
+      espandi.innerHTML = orizzontale ? ICONE.sinistra : ICONE.giu;
       zonaEl.append(testi, espandi);
     } else zonaEl.append(testi, gira, nascondi);
     contenitore.classList.toggle('card-orizzontale', orizzontale);
-    indietro.innerHTML = orizzontale ? ICONE.sinistra : ICONE.su;
-    avanti.innerHTML = orizzontale ? ICONE.destra : ICONE.giu;
+    indietro.innerHTML = orizzontale ? ICONE.destra : ICONE.su;
+    avanti.innerHTML = orizzontale ? ICONE.sinistra : ICONE.giu;
     lista.replaceChildren(zonaEl, ...voci);
     if (lista.parentNode !== contenitore) contenitore.replaceChildren(indietro, lista, avanti);
     contenitore.hidden = !piccolo && voci.length === 0;
@@ -379,7 +379,7 @@ export function collegaCardStatistiche({ contenitore, zona, accesi, visibile, ca
   contenitore.addEventListener('wheel', e => {
     if (!orizzontale || lista.scrollWidth <= lista.clientWidth) return;
     e.preventDefault();
-    lista.scrollLeft += e.deltaY || e.deltaX;
+    lista.scrollLeft += e.deltaY ? -e.deltaY : e.deltaX; // rotella in giù = avanti, cioè verso sinistra
   }, { passive: false });
   lista.addEventListener('scroll', aggiornaFrecce, { passive: true });
   if (typeof ResizeObserver === 'function') new ResizeObserver(aggiornaFrecce).observe(lista);
